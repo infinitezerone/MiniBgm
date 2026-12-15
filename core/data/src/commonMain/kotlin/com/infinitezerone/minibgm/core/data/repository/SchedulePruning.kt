@@ -25,50 +25,74 @@ internal fun isStalePrunableSchedule(
 ): Boolean {
     if (entity.source != AirScheduleEntity.SOURCE_BGM_DATA) return false
 
-    // 回看宽限：最新事件或开播日落在 13 天长卷回看窗口（7 天，与 isActiveForSchedule 同宽）内
-    // 的条目绝不判僵尸——否则分话放送 OVA 播完当晚就会被整行删除，翻回上周页面再也找不回。
-    val lookbackMillis = nowMillis - 7 * DAY_MILLIS
     val latestEventMillis = events.maxOfOrNull { TimeUtils.epochMillisOfIso(it.airAtUtc) ?: 0L } ?: 0L
-    if (latestEventMillis >= lookbackMillis) return false
-    val graceBeginMillis = TimeUtils.epochMillisOfIso(entity.beginUtc)
-    if (graceBeginMillis != null && graceBeginMillis >= lookbackMillis) return false
+    if (isWithinLookbackGrace(entity, latestEventMillis, nowMillis)) return false
 
     val weekStartMillis = TimeUtils.cstWeekStartEpochMillis(nowMillis)
     if (events.isNotEmpty()) {
-        val hasActiveOrFutureEvent =
-            events.any { event ->
-                val millis = TimeUtils.epochMillisOfIso(event.airAtUtc) ?: 0L
-                millis >= weekStartMillis
-            }
-        if (hasActiveOrFutureEvent) return false
+        return isStaleWithEvents(entity, events, latestEventMillis, weekStartMillis)
+    }
+    return isStaleWithoutEvents(entity, weekStartMillis)
+}
 
-        // 没有本周或未来事件：仅当确已播完全部集数或总放送周期已结束时才视为过期条目
-        if (entity.totalEpisodes == 1) return true
-        if (entity.totalEpisodes > 1) {
-            if (events.size >= entity.totalEpisodes) return true
+/**
+ * 回看宽限：最新事件或开播日落在 13 天长卷回看窗口（7 天，与 isActiveForSchedule 同宽）内
+ * 的条目绝不判僵尸——否则分话放送 OVA 播完当晚就会被整行删除，翻回上周页面再也找不回。
+ */
+private fun isWithinLookbackGrace(
+    entity: AirScheduleEntity,
+    latestEventMillis: Long,
+    nowMillis: Long,
+): Boolean {
+    val lookbackMillis = nowMillis - 7 * DAY_MILLIS
+    if (latestEventMillis >= lookbackMillis) return true
+    val graceBeginMillis = TimeUtils.epochMillisOfIso(entity.beginUtc)
+    return graceBeginMillis != null && graceBeginMillis >= lookbackMillis
+}
+
+private fun isStaleWithEvents(
+    entity: AirScheduleEntity,
+    events: List<AirEventEntity>,
+    latestEventMillis: Long,
+    weekStartMillis: Long,
+): Boolean {
+    val hasActiveOrFutureEvent =
+        events.any { event ->
+            val millis = TimeUtils.epochMillisOfIso(event.airAtUtc) ?: 0L
+            millis >= weekStartMillis
+        }
+    if (hasActiveOrFutureEvent) return false
+
+    // 没有本周或未来事件：仅当确已播完全部集数或总放送周期已结束时才视为过期条目
+    return when {
+        entity.totalEpisodes == 1 -> true
+        entity.totalEpisodes > 1 -> {
+            events.size >= entity.totalEpisodes || isBroadcastSpanEnded(entity, weekStartMillis)
+        }
+        else -> latestEventMillis < weekStartMillis - 14 * DAY_MILLIS
+    }
+}
+
+private fun isStaleWithoutEvents(
+    entity: AirScheduleEntity,
+    weekStartMillis: Long,
+): Boolean =
+    when {
+        entity.totalEpisodes == 1 -> {
             val beginMillis = TimeUtils.epochMillisOfIso(entity.beginUtc)
-            if (beginMillis != null && beginMillis + entity.totalEpisodes * WEEK_MILLIS < weekStartMillis) {
-                return true
-            }
-            return false
+            beginMillis == null || beginMillis < weekStartMillis
         }
-        // totalEpisodes <= 0
-        val latestEventMillis = events.maxOfOrNull { TimeUtils.epochMillisOfIso(it.airAtUtc) ?: 0L } ?: 0L
-        return latestEventMillis < weekStartMillis - 14 * DAY_MILLIS
+        entity.totalEpisodes > 1 -> isBroadcastSpanEnded(entity, weekStartMillis)
+        else -> {
+            val beginMillis = TimeUtils.epochMillisOfIso(entity.beginUtc)
+            beginMillis != null && beginMillis < weekStartMillis - 14 * DAY_MILLIS
+        }
     }
 
-    // events 为空
-    if (entity.totalEpisodes == 1) {
-        val beginMillis = TimeUtils.epochMillisOfIso(entity.beginUtc) ?: return true
-        return beginMillis < weekStartMillis
-    }
-    if (entity.totalEpisodes > 1) {
-        val beginMillis = TimeUtils.epochMillisOfIso(entity.beginUtc)
-        if (beginMillis != null && beginMillis + entity.totalEpisodes * WEEK_MILLIS < weekStartMillis) {
-            return true
-        }
-        return false
-    }
+private fun isBroadcastSpanEnded(
+    entity: AirScheduleEntity,
+    weekStartMillis: Long,
+): Boolean {
     val beginMillis = TimeUtils.epochMillisOfIso(entity.beginUtc) ?: return false
-    return beginMillis < weekStartMillis - 14 * DAY_MILLIS
+    return beginMillis + entity.totalEpisodes * WEEK_MILLIS < weekStartMillis
 }
