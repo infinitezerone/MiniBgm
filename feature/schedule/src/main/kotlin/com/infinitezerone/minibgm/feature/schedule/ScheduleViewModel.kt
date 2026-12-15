@@ -13,6 +13,7 @@ import com.infinitezerone.minibgm.core.data.repository.ScheduleRepository
 import com.infinitezerone.minibgm.core.data.repository.SettingsRepository
 import com.infinitezerone.minibgm.core.model.AirSchedule
 import com.infinitezerone.minibgm.core.model.CollectionType
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
@@ -211,6 +212,7 @@ class ScheduleViewModel(
      * 跨日时刻的测试变成时间炸弹。注入后测试可钉死时间。
      */
     private val clock: () -> Long = { System.currentTimeMillis() },
+    private val computationDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
     /**
      * 今天。**按 CST 取，不用 `LocalDate.now()`**。
@@ -332,7 +334,7 @@ class ScheduleViewModel(
             }
 
             dayMap to weeklyMap
-        }.flowOn(Dispatchers.Default)
+        }.flowOn(computationDispatcher)
 
     // 响应式观察用户正在追番与想看的条目集合及收藏详情（【我的追番】包含在看与想看）
     private val userCollectionsFlow =

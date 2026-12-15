@@ -1,5 +1,6 @@
 package com.infinitezerone.minibgm.feature.schedule
 
+import androidx.lifecycle.viewModelScope
 import com.infinitezerone.minibgm.core.common.AppResult
 import com.infinitezerone.minibgm.core.model.AirSchedule
 import com.infinitezerone.minibgm.core.model.CollectionType
@@ -11,11 +12,13 @@ import com.infinitezerone.minibgm.core.testing.repository.FakeScheduleRepository
 import com.infinitezerone.minibgm.core.testing.repository.FakeSettingsRepository
 import com.infinitezerone.minibgm.core.testing.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -48,6 +51,14 @@ class ScheduleViewModelTest {
 
     private val today = cstDate().dayOfWeek.value
 
+    private val createdViewModels = mutableListOf<ScheduleViewModel>()
+
+    @After
+    fun tearDown() {
+        createdViewModels.forEach { it.viewModelScope.cancel() }
+        createdViewModels.clear()
+    }
+
     private fun createViewModel(
         repository: FakeScheduleRepository = FakeScheduleRepository(),
         collectionRepository: FakeCollectionRepository = FakeCollectionRepository(),
@@ -60,7 +71,8 @@ class ScheduleViewModelTest {
             settingsRepository = settingsRepository,
             authRepository = authRepository,
             clock = { fixedNow.toEpochMilli() },
-        )
+            computationDispatcher = mainDispatcherRule.testDispatcher,
+        ).also(createdViewModels::add)
 
     @Test
     fun initTriggersRefreshAndEmitsTodaySchedules() =
