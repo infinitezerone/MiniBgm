@@ -423,14 +423,14 @@ fn handle_native_mode(root: &Path, args: &[String]) {
             "-c" | "--check" => check_only = true,
             "-h" | "--help" => {
                 println!(
-                    r#"用法：jgate native [选项] [ech|torrent...]
+                    r#"用法：jgate native [选项] [ech|torrent|mpv...]
 
 选项：
   -f, --force   忽略源码指纹缓存，强制重新调用 cargo-ndk 编译
   -c, --check   仅校验现有 .so 产物与当前源码指纹是否一致（不编译）
   -h, --help    显示本帮助
 
-不指定目标时默认处理全部原生 crate（minibgm-ech 与 minibgm-torrent）。
+不指定目标时默认处理全部原生 crate（minibgm-ech、minibgm-torrent 与 minibgm-mpv）。
 目标 ABI 集合来自 native/abis.txt（唯一真源）。
 "#
                 );
@@ -449,6 +449,7 @@ fn handle_native_mode(root: &Path, args: &[String]) {
     if targets.is_empty() {
         targets.push(native::TARGET_ECH);
         targets.push(native::TARGET_TORRENT);
+        targets.push(native::TARGET_MPV);
     }
 
     let abis = match native::load_abis(root) {
