@@ -1,3 +1,4 @@
+import com.infinitezerone.minibgm.enableIosTargets
 import com.infinitezerone.minibgm.kmpAndroidLibrary
 
 plugins {
@@ -8,6 +9,8 @@ plugins {
 kmpAndroidLibrary {
     namespace = "com.infinitezerone.minibgm.core.model"
 }
+
+enableIosTargets()
 
 kotlin {
     sourceSets {

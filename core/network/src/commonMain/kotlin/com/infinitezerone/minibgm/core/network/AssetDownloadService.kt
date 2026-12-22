@@ -13,7 +13,7 @@ import io.ktor.http.contentLength
 import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
-import java.io.IOException
+import kotlinx.io.IOException
 
 /**
  * 资产与大文件 HTTP 流式下载网络服务契约。

@@ -48,7 +48,11 @@ object TimeUtils {
     fun formatShortDateTimeEpochMillis(millis: Long): String =
         try {
             val local = Instant.fromEpochMilliseconds(millis).toLocalDateTime(timeZoneCst)
-            "%02d-%02d %02d:%02d".format(local.month.number, local.day, local.hour, local.minute)
+            val mm = local.month.number.toString().padStart(2, '0')
+            val dd = local.day.toString().padStart(2, '0')
+            val hh = local.hour.toString().padStart(2, '0')
+            val min = local.minute.toString().padStart(2, '0')
+            "$mm-$dd $hh:$min"
         } catch (_: Exception) {
             ""
         }
@@ -181,7 +185,7 @@ object TimeUtils {
     /** 当前 CST 年月前缀（yyyy-MM），供本地 SQLite 对归一化 ISO 文本做按月前缀过滤 */
     fun currentCstMonthPrefix(): String {
         val (year, month) = currentCstYearMonth()
-        return "%04d-%02d".format(year, month)
+        return "${year.toString().padStart(4, '0')}-${month.toString().padStart(2, '0')}"
     }
 
     /**

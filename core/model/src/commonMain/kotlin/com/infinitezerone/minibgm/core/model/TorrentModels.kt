@@ -118,12 +118,22 @@ fun torrentEpisodeKey(
         else -> "name:${episodeName.trim()}"
     }
 
+/** 纯 Kotlin 保留一位小数格式化（避免依赖 JVM 专属 `String.format`） */
+private fun formatOneDecimal(value: Double): String {
+    val tenths = kotlin.math.round(value * 10.0).toLong()
+    val absTenths = if (tenths < 0L) -tenths else tenths
+    val whole = absTenths / 10L
+    val frac = absTenths % 10L
+    val sign = if (tenths < 0L) "-" else ""
+    return "$sign$whole.$frac"
+}
+
 /** 下载/上传速率的唯一格式化真源（任务卡片、合集视图与播放器流进度共用）。 */
 fun formatTransferSpeed(bytesPerSec: Long): String =
     when {
         bytesPerSec <= 0L -> "0 KB/s"
-        bytesPerSec >= 1024 * 1024 -> "%.1f MB/s".format(bytesPerSec / (1024.0 * 1024.0))
-        else -> "%d KB/s".format(bytesPerSec / 1024)
+        bytesPerSec >= 1024 * 1024 -> "${formatOneDecimal(bytesPerSec / (1024.0 * 1024.0))} MB/s"
+        else -> "${bytesPerSec / 1024} KB/s"
     }
 
 /**
@@ -140,9 +150,9 @@ fun formatDownloadProgressPair(
     val downloadedMb = downloadedBytes / (1024.0 * 1024.0)
     return if (totalBytes > 0L) {
         val totalMb = totalBytes / (1024.0 * 1024.0)
-        "%.1f MB / %.1f MB".format(downloadedMb, totalMb)
+        "${formatOneDecimal(downloadedMb)} MB / ${formatOneDecimal(totalMb)} MB"
     } else {
-        "%.1f MB".format(downloadedMb)
+        "${formatOneDecimal(downloadedMb)} MB"
     }
 }
 
@@ -281,14 +291,14 @@ data class DownloadStorageUsage(
             if (bytes <= 0L) return "0 B"
             val gb = bytes / (1024.0 * 1024.0 * 1024.0)
             if (gb >= 1.0) {
-                return "%.1f GB".format(gb)
+                return "${formatOneDecimal(gb)} GB"
             }
             val mb = bytes / (1024.0 * 1024.0)
             if (mb >= 1.0) {
-                return "%.1f MB".format(mb)
+                return "${formatOneDecimal(mb)} MB"
             }
             val kb = bytes / 1024.0
-            return "%.1f KB".format(kb)
+            return "${formatOneDecimal(kb)} KB"
         }
     }
 }

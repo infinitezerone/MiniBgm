@@ -1,7 +1,9 @@
 package com.infinitezerone.minibgm.core.database
 
+import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
+import androidx.room3.RoomDatabaseConstructor
 import com.infinitezerone.minibgm.core.database.dao.AirEventDao
 import com.infinitezerone.minibgm.core.database.dao.AirScheduleDao
 import com.infinitezerone.minibgm.core.database.dao.AniListMappingDao
@@ -46,6 +48,7 @@ import com.infinitezerone.minibgm.core.database.entity.UserCollectionEntity
     version = 3,
     exportSchema = false,
 )
+@ConstructedBy(BgmDatabaseConstructor::class)
 abstract class BgmDatabase : RoomDatabase() {
     abstract fun airScheduleDao(): AirScheduleDao
 
@@ -64,4 +67,12 @@ abstract class BgmDatabase : RoomDatabase() {
     abstract fun torrentTaskDao(): TorrentTaskDao
 
     abstract fun playbackHistoryDao(): PlaybackHistoryDao
+}
+
+/**
+ * Room 3 KMP 平台构造器：由 KSP 在各目标平台（Android / iOS）自动生成 `actual` 实现。
+ */
+@Suppress("NO_ACTUAL_FOR_EXPECT")
+expect object BgmDatabaseConstructor : RoomDatabaseConstructor<BgmDatabase> {
+    override fun initialize(): BgmDatabase
 }

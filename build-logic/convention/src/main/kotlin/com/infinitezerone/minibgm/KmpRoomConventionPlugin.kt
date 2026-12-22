@@ -24,6 +24,13 @@ class KmpRoomConventionPlugin : Plugin<Project> {
             // add("kspJvm", roomCompiler) // 桌面端暂未启用
         }
 
+        // 仅在模块显式开启了对应 iOS target 时挂载 Room KSP 编译器
+        listOf("kspIosArm64", "kspIosSimulatorArm64").forEach { configName ->
+            configurations.matching { it.name == configName }.configureEach {
+                dependencies.add(project.dependencies.create(roomCompiler))
+            }
+        }
+
         // AGP 的 host-test lint 任务会读取 KSP 生成目录，但当前插件组合未自动建立任务边。
         val kspAndroidHostTest = tasks.matching { it.name == "kspAndroidHostTest" }
         tasks.matching {

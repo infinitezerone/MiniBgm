@@ -331,12 +331,13 @@ class UserCollectionsViewModelTest {
                     epStatus = 12,
                     subject = sampleSubject.copy(totalEpisodes = 12, eps = 12),
                 )
-            // ongoing item: totalEpisodes = 12, epStatus = 3, airDate in future/recent
+            // ongoing item: totalEpisodes = 12, epStatus = 3, airDate 2 weeks ago (always airing)
+            val ongoingAirDate = java.time.LocalDate.now().minusDays(14).toString()
             val ongoingItem =
                 sampleUserCollection.copy(
                     subjectId = 102L,
                     epStatus = 3,
-                    subject = sampleSubject.copy(id = 102L, totalEpisodes = 12, eps = 12, date = "2026-10-01"),
+                    subject = sampleSubject.copy(id = 102L, totalEpisodes = 12, eps = 12, date = ongoingAirDate),
                 )
             collectionRepo.sendCollection(finishedItem)
             collectionRepo.sendCollection(ongoingItem)
@@ -366,17 +367,18 @@ class UserCollectionsViewModelTest {
     fun toggleBingeSubject_updatesBingeSubjectIdsAndFilters() =
         runTest {
             val collectionRepo = FakeCollectionRepository()
+            val ongoingAirDate = java.time.LocalDate.now().minusDays(14).toString()
             val item1 =
                 sampleUserCollection.copy(
                     subjectId = 101L,
                     epStatus = 2,
-                    subject = sampleSubject.copy(id = 101L, totalEpisodes = 12, eps = 12, date = "2026-10-01"),
+                    subject = sampleSubject.copy(id = 101L, totalEpisodes = 12, eps = 12, date = ongoingAirDate),
                 )
             val item2 =
                 sampleUserCollection.copy(
                     subjectId = 102L,
                     epStatus = 2,
-                    subject = sampleSubject.copy(id = 102L, totalEpisodes = 12, eps = 12, date = "2026-10-01"),
+                    subject = sampleSubject.copy(id = 102L, totalEpisodes = 12, eps = 12, date = ongoingAirDate),
                 )
             collectionRepo.sendCollection(item1)
             collectionRepo.sendCollection(item2)

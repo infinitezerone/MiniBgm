@@ -1,3 +1,4 @@
+import com.infinitezerone.minibgm.enableIosTargets
 import com.infinitezerone.minibgm.kmpAndroidLibrary
 import com.infinitezerone.minibgm.registerPrebuiltJniLibs
 
@@ -9,6 +10,8 @@ plugins {
 kmpAndroidLibrary {
     namespace = "com.infinitezerone.minibgm.core.network"
 }
+
+enableIosTargets()
 
 registerPrebuiltJniLibs(
     buildSubPath = "ech-native/jniLibs",
@@ -32,6 +35,9 @@ kotlin {
             implementation(libs.ktor.client.auth)
             implementation(libs.ktor.client.encoding)
             implementation(libs.koin.core)
+        }
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
