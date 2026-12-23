@@ -383,7 +383,7 @@ class FeatureDomainRulesTest : ArchitectureRuleTestSupport() {
         val sandboxFile =
             File(
                 projectRoot,
-                "core/data/src/commonMain/kotlin/com/infinitezerone/minibgm/core/data/repository/resolver/spider/JsSpiderSandbox.kt",
+                "core/data/src/androidMain/kotlin/com/infinitezerone/minibgm/core/data/repository/resolver/spider/JsSpiderSandbox.kt",
             )
         assertTrue(sandboxFile.isFile, "JsSpiderSandbox.kt 未找到")
         val content = KotlinSourceScanner.sanitize(sandboxFile.readText())
@@ -432,13 +432,13 @@ class FeatureDomainRulesTest : ArchitectureRuleTestSupport() {
             KotlinSourceScanner.sanitize(
                 File(
                     projectRoot,
-                    "core/data/src/commonMain/kotlin/com/infinitezerone/minibgm/core/data/repository/resolver/spider/TvBoxSpiderResolver.kt",
+                    "core/data/src/androidMain/kotlin/com/infinitezerone/minibgm/core/data/repository/resolver/spider/TvBoxSpiderResolver.kt",
                 ).readText(),
             )
         val resolverRaw =
             File(
                 projectRoot,
-                "core/data/src/commonMain/kotlin/com/infinitezerone/minibgm/core/data/repository/resolver/spider/TvBoxSpiderResolver.kt",
+                "core/data/src/androidMain/kotlin/com/infinitezerone/minibgm/core/data/repository/resolver/spider/TvBoxSpiderResolver.kt",
             ).readText()
         assertTrue(
             resolverRaw.contains("__bgm_call('init'") && resolverRaw.contains("encodeExtArgument(rule.ext)"),
@@ -448,7 +448,7 @@ class FeatureDomainRulesTest : ArchitectureRuleTestSupport() {
         val sandboxRaw =
             File(
                 projectRoot,
-                "core/data/src/commonMain/kotlin/com/infinitezerone/minibgm/core/data/repository/resolver/spider/JsSpiderSandbox.kt",
+                "core/data/src/androidMain/kotlin/com/infinitezerone/minibgm/core/data/repository/resolver/spider/JsSpiderSandbox.kt",
             ).readText()
         assertTrue(
             sandboxRaw.contains("globalThis.req = function"),

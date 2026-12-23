@@ -1,11 +1,10 @@
 package com.infinitezerone.minibgm.core.data.repository.resolver.parse
 
-import com.dokar.quickjs.QuickJs
 import com.infinitezerone.minibgm.core.common.bgmLogger
 import com.infinitezerone.minibgm.core.data.repository.WebViewCaptureService
 import com.infinitezerone.minibgm.core.data.repository.resolver.extractPlayableSources
 import com.infinitezerone.minibgm.core.data.repository.resolver.isPlayableMediaUrl
-import com.infinitezerone.minibgm.core.data.repository.resolver.spider.JsSpiderSandbox
+import com.infinitezerone.minibgm.core.data.repository.resolver.spider.executeJsParseScript
 import com.infinitezerone.minibgm.core.model.PlayableSource
 import com.infinitezerone.minibgm.core.model.PlaybackSourceRule
 import com.infinitezerone.minibgm.core.model.PlaylistEntryKind
@@ -42,13 +41,12 @@ interface TvBoxParseResolver {
  * 2. 依次匹配与试探可用的 [TvBoxParse]：
  *    - type 1 (JSON 接口)：直接请求解析端点，反序列化获取直链与自定义 headers；
  *    - type 0 (网页解析) / 2 (嗅探解析)：先走轻量静态 HTML 抽取，未命中再调用无头 WebView 深度拦截媒体流；
- *    - type 3 (脚本解析)：委托 [JsSpiderSandbox] 执行 JS 扩展解析；
+ *    - type 3 (脚本解析)：经 [executeJsParseScript] 委托平台 JS 沙盒执行（iOS/无视频端为空实现）；
  * 3. 单次解析施加超时看门狗保护，防止恶意或已失效解析服务挂起客户端。
  */
 class TvBoxParseResolverImpl(
     private val pageFetchService: PageFetchService,
     private val webViewCaptureService: WebViewCaptureService? = null,
-    private val jsSpiderSandbox: JsSpiderSandbox? = null,
 ) : TvBoxParseResolver {
     private val logger = bgmLogger("Bgm/TvBoxParseResolver")
 
@@ -196,33 +194,29 @@ class TvBoxParseResolverImpl(
         siteName: String,
         parse: TvBoxParse,
     ): List<PlayableSource> {
-        val sandbox = jsSpiderSandbox ?: return emptyList()
         val requestHeaders = requestHeadersFor(parse)
         val script = pageFetchService.fetchHtml(parse.url, requestHeaders)?.html ?: return emptyList()
         return runCatching {
-            sandbox.runInSandbox(script) { qjs: QuickJs ->
-                val res = qjs.evaluate<Any?>("__bgm_call('play', '', '$targetUrl');")
-                val resStr = res?.toString().orEmpty()
-                if (resStr.contains("http")) {
-                    val urlMatch = Regex("""https?://[^\s"',}]+""").find(resStr)?.value
-                    if (urlMatch != null) {
-                        listOf(
-                            PlayableSource(
-                                url = urlMatch,
-                                kind = PlaylistEntryKind.DIRECT,
-                                label = if (epNumber > 0f) "第 ${epNumber.toInt()} 话" else "",
-                                episodeSort = epNumber,
-                                siteName = siteName.ifBlank { parse.name },
-                                pageUrl = targetUrl,
-                                headers = requestHeaders,
-                            ),
-                        )
-                    } else {
-                        emptyList()
-                    }
+            val resStr = executeJsParseScript(pageFetchService, script, targetUrl).orEmpty()
+            if (resStr.contains("http")) {
+                val urlMatch = Regex("""https?://[^\s"',}]+""").find(resStr)?.value
+                if (urlMatch != null) {
+                    listOf(
+                        PlayableSource(
+                            url = urlMatch,
+                            kind = PlaylistEntryKind.DIRECT,
+                            label = if (epNumber > 0f) "第 ${epNumber.toInt()} 话" else "",
+                            episodeSort = epNumber,
+                            siteName = siteName.ifBlank { parse.name },
+                            pageUrl = targetUrl,
+                            headers = requestHeaders,
+                        ),
+                    )
                 } else {
                     emptyList()
                 }
+            } else {
+                emptyList()
             }
         }.getOrDefault(emptyList())
     }

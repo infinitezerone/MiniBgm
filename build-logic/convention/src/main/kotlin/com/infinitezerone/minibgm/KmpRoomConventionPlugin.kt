@@ -27,7 +27,7 @@ class KmpRoomConventionPlugin : Plugin<Project> {
         // 仅在模块显式开启了对应 iOS target 时挂载 Room KSP 编译器
         listOf("kspIosArm64", "kspIosSimulatorArm64").forEach { configName ->
             configurations.matching { it.name == configName }.configureEach {
-                dependencies.add(project.dependencies.create(roomCompiler))
+                project.dependencies.add(configName, roomCompiler)
             }
         }
 

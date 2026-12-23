@@ -283,7 +283,7 @@ internal class CollectionRepositoryImpl(
                     }
                     // 确保五大分类键值完整存在（无条目的分类置 0）
                     CollectionType.entries.forEach { type ->
-                        counts.putIfAbsent(type, 0)
+                        if (type !in counts) counts[type] = 0
                     }
                     val resultMap = counts.toMap()
                     countsMutex.withLock {

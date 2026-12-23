@@ -31,11 +31,11 @@ import kotlinx.serialization.json.jsonPrimitive
 class TvBoxSpiderResolver(
     private val sandbox: JsSpiderSandbox,
     private val pageFetchService: PageFetchService,
-) {
+) : SpiderResolver {
     private val logger = bgmLogger("Bgm/TvBoxSpiderResolver")
     private val scriptCache = mutableMapOf<String, String>()
 
-    suspend fun resolveSpider(
+    override suspend fun resolveSpider(
         rule: PlaybackSourceRule,
         title: String,
         epNumber: Float,

@@ -192,7 +192,7 @@ class OpenAiWireClient(
         var error: WireError? = null
         val content = StringBuilder()
         val reasoning = StringBuilder()
-        val toolCallAccumulators = sortedMapOf<Int, WireToolCallAccumulator>()
+        val toolCallAccumulators = mutableMapOf<Int, WireToolCallAccumulator>()
         val dataLines = StringBuilder()
         var sawDataLine = false
 
@@ -257,8 +257,9 @@ class OpenAiWireClient(
         }
 
         val toolCalls =
-            toolCallAccumulators.values
-                .map { acc ->
+            toolCallAccumulators.entries
+                .sortedBy { it.key }
+                .map { (_, acc) ->
                     WireToolCall(
                         id = acc.id.ifBlank { null },
                         function = WireFunctionCall(name = acc.name.toString(), arguments = acc.arguments.toString()),

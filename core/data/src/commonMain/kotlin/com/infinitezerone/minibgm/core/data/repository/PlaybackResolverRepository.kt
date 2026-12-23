@@ -15,8 +15,8 @@ import com.infinitezerone.minibgm.core.data.repository.resolver.parse.TvBoxParse
 import com.infinitezerone.minibgm.core.data.repository.resolver.parseStreamManifest
 import com.infinitezerone.minibgm.core.data.repository.resolver.probeSampleEpisodeUrl
 import com.infinitezerone.minibgm.core.data.repository.resolver.sniffPageOrSubPages
-import com.infinitezerone.minibgm.core.data.repository.resolver.spider.JsSpiderSandbox
-import com.infinitezerone.minibgm.core.data.repository.resolver.spider.TvBoxSpiderResolver
+import com.infinitezerone.minibgm.core.data.repository.resolver.spider.SpiderResolver
+import com.infinitezerone.minibgm.core.data.repository.resolver.spider.createDefaultSpiderResolver
 import com.infinitezerone.minibgm.core.model.MacCmsProbeResult
 import com.infinitezerone.minibgm.core.model.NetworkAuditTrace
 import com.infinitezerone.minibgm.core.model.PageInspectionResult
@@ -163,10 +163,8 @@ internal class PlaybackResolverRepositoryImpl(
     private val playbackRuleEngine: PlaybackRuleEngine = PlaybackRuleEngineImpl(pageFetchService),
     private val webViewCaptureService: WebViewCaptureService? = null,
     private val kitsuMappingResolver: KitsuMappingResolver = KitsuMappingResolverImpl(pageFetchService),
-    private val tvBoxSpiderResolver: TvBoxSpiderResolver =
-        TvBoxSpiderResolver(JsSpiderSandbox(pageFetchService), pageFetchService),
-    private val tvBoxParseResolver: TvBoxParseResolver =
-        TvBoxParseResolverImpl(pageFetchService, webViewCaptureService, JsSpiderSandbox(pageFetchService)),
+    private val tvBoxSpiderResolver: SpiderResolver = createDefaultSpiderResolver(pageFetchService),
+    private val tvBoxParseResolver: TvBoxParseResolver = TvBoxParseResolverImpl(pageFetchService, webViewCaptureService),
 ) : PlaybackResolverRepository {
     override suspend fun resolvePages(
         pageUrls: List<String>,

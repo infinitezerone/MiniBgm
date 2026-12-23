@@ -380,7 +380,7 @@ internal suspend fun runPiAgent(
         // 死循环防护：按完整调用签名计数，能同时拦住连续重复（A,A,A）与交替循环（A,B,A,B）。
         // 同一签名第 2 次出现时注入引导提示（不再执行），第 3 次直接跳出循环转入总结。
         val callsSig = toolCalls.joinToString("|") { "${it.function.name}:${it.function.arguments.orEmpty()}" }
-        val sigCount = callsSigCounts.getOrDefault(callsSig, 0) + 1
+        val sigCount = (callsSigCounts[callsSig] ?: 0) + 1
         callsSigCounts[callsSig] = sigCount
         if (sigCount >= 3) {
             agentLogger.w { "⚠️ 检测到同一工具调用签名已出现 $sigCount 次（含交替循环），跳出死循环进行总结" }
