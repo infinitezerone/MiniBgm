@@ -1,19 +1,12 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.swiftexport.ExperimentalSwiftExportDsl
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
 }
 
 kotlin {
-    listOf(
-        iosArm64(),
-        iosSimulatorArm64(),
-    ).forEach { iosTarget ->
-        iosTarget.binaries.framework {
-            baseName = "MiniBgmShared"
-            isStatic = true
-        }
-    }
+    iosArm64()
+    iosSimulatorArm64()
 
     sourceSets {
         commonMain.dependencies {
@@ -27,6 +20,18 @@ kotlin {
 
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.koin.core)
+        }
+    }
+
+    @OptIn(ExperimentalSwiftExportDsl::class)
+    export {
+        swift {
+            moduleName = "MiniBgmShared"
+            rootPackage = "com.infinitezerone.minibgm.shared"
+
+            swiftPackageIntegration {
+                outputDirectory = layout.projectDirectory.dir("SwiftPackage")
+            }
         }
     }
 }

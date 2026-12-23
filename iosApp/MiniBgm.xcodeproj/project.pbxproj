@@ -11,7 +11,7 @@
 		A10000020000000000000001 /* ScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000020000000000000001 /* ScheduleView.swift */; };
 		A10000030000000000000001 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000030000000000000001 /* SearchView.swift */; };
 		A10000040000000000000001 /* SubjectDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000040000000000000001 /* SubjectDetailView.swift */; };
-		A10000050000000000000001 /* MiniBgmShared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000060000000000000001 /* MiniBgmShared.framework */; };
+		A10000050000000000000001 /* MiniBgmSharedLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = A90000020000000000000001 /* MiniBgmSharedLibrary */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -20,7 +20,6 @@
 		A20000030000000000000001 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
 		A20000040000000000000001 /* SubjectDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubjectDetailView.swift; sourceTree = "<group>"; };
 		A20000050000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		A20000060000000000000001 /* MiniBgmShared.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MiniBgmShared.framework; path = "../shared-ios/build/bin/iosSimulatorArm64/debugFramework/MiniBgmShared.framework"; sourceTree = "<group>"; };
 		A20000070000000000000001 /* MiniBgm.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MiniBgm.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -29,7 +28,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A10000050000000000000001 /* MiniBgmShared.framework in Frameworks */,
+				A10000050000000000000001 /* MiniBgmSharedLibrary in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -40,7 +39,6 @@
 			isa = PBXGroup;
 			children = (
 				A40000020000000000000001 /* MiniBgm */,
-				A40000030000000000000001 /* Frameworks */,
 				A40000040000000000000001 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -55,14 +53,6 @@
 				A20000050000000000000001 /* Info.plist */,
 			);
 			path = MiniBgm;
-			sourceTree = "<group>";
-		};
-		A40000030000000000000001 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				A20000060000000000000001 /* MiniBgmShared.framework */,
-			);
-			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		A40000040000000000000001 /* Products */ = {
@@ -88,6 +78,9 @@
 			dependencies = (
 			);
 			name = MiniBgm;
+			packageProductDependencies = (
+				A90000020000000000000001 /* MiniBgmSharedLibrary */,
+			);
 			productName = MiniBgm;
 			productReference = A20000070000000000000001 /* MiniBgm.app */;
 			productType = "com.apple.product-type.application";
@@ -111,6 +104,9 @@
 				Base,
 			);
 			mainGroup = A40000010000000000000001;
+			packageReferences = (
+				A90000010000000000000001 /* XCLocalSwiftPackageReference "../shared-ios/SwiftPackage/Debug" */,
+			);
 			productRefGroup = A40000040000000000000001 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -141,7 +137,7 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 			};
@@ -153,7 +149,7 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 			};
@@ -163,10 +159,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGNING_ALLOWED = NO;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(SRCROOT)/../shared-ios/build/bin/iosSimulatorArm64/debugFramework",
-				);
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MiniBgm/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -188,10 +180,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGNING_ALLOWED = NO;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(SRCROOT)/../shared-ios/build/bin/iosSimulatorArm64/debugFramework",
-				);
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MiniBgm/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -231,6 +219,21 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A90000010000000000000001 /* XCLocalSwiftPackageReference "../shared-ios/SwiftPackage/Debug" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../shared-ios/SwiftPackage/Debug;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A90000020000000000000001 /* MiniBgmSharedLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A90000010000000000000001 /* XCLocalSwiftPackageReference "../shared-ios/SwiftPackage/Debug" */;
+			productName = MiniBgmSharedLibrary;
+		};
+/* End XCSwiftPackageProductDependency section */
 
 	};
 	rootObject = A50000020000000000000001 /* Project object */;
