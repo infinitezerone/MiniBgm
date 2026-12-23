@@ -1454,4 +1454,54 @@ class CollectionRepositoryImplTest {
             assertIs<AppResult.Success<UserCollection?>>(result)
             assertEquals(1, harness.api.getCollectionCallCount)
         }
+
+    @Test
+    fun saveLocalCollection_whenLoggedOut_persistsToGuestBucketAsPendingUploadAndClampsEpisode() =
+        runTest {
+            val harness = Harness()
+
+            harness.repository.saveLocalCollection(
+                subjectId = 999L,
+                title = "葬送的芙莉莲",
+                coverUrl = "https://lain.bgm.tv/pic/cover/l/demo.jpg",
+                totalEpisodes = 28,
+                type = CollectionType.DOING,
+                epStatus = 99,
+            )
+
+            val list = harness.repository.observeLocalCollections(CollectionType.DOING).first()
+            assertEquals(1, list.size)
+            val saved = list.single()
+            assertEquals(999L, saved.subjectId)
+            assertEquals("葬送的芙莉莲", saved.title)
+            assertEquals(28, saved.epStatus)
+            assertTrue(saved.isPendingUpload)
+            assertEquals(1, harness.repository.observePendingUploadCount().first())
+        }
+
+    @Test
+    fun removeLocalCollection_deletesRecordAndUpdatesPendingCount() =
+        runTest {
+            val harness = Harness()
+            harness.repository.saveLocalCollection(
+                subjectId = 888L,
+                title = "孤独摇滚！",
+                coverUrl = "",
+                totalEpisodes = 12,
+                type = CollectionType.WISH,
+                epStatus = 0,
+            )
+            assertEquals(1, harness.repository.observePendingUploadCount().first())
+
+            harness.repository.removeLocalCollection(888L)
+
+            assertTrue(harness.repository.observeLocalCollections(CollectionType.WISH).first().isEmpty())
+            assertEquals(0, harness.repository.observePendingUploadCount().first())
+        }
+
+    @Test
+    fun collectionStatusCalculator_marksFinishedWhenCollectedOrCompleted() {
+        assertTrue(CollectionStatusCalculator.isFinished(CollectionType.COLLECT.value, epStatus = 0, totalEpisodes = 12, airDateStr = ""))
+        assertTrue(CollectionStatusCalculator.isFinished(CollectionType.DOING.value, epStatus = 12, totalEpisodes = 12, airDateStr = ""))
+    }
 }
