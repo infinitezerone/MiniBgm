@@ -65,7 +65,7 @@ struct ScheduleView: View {
                                         store.selectDate(day.dateString)
                                     } label: {
                                         VStack(spacing: 2) {
-                                            Text(day.isToday ? "今天" : "周\(day.weekdayLabel)")
+                                            Text(day.isToday ? "今天" : weekdayText(day.weekday))
                                                 .font(.caption.weight(.semibold))
                                             Text(day.shortDate)
                                                 .font(.caption2.monospacedDigit())
@@ -148,6 +148,19 @@ struct ScheduleView: View {
         .task {
             store.refresh(force: false)
             await store.observe()
+        }
+    }
+
+    private func weekdayText(_ weekday: Int32) -> String {
+        switch weekday {
+        case 1: return "周一"
+        case 2: return "周二"
+        case 3: return "周三"
+        case 4: return "周四"
+        case 5: return "周五"
+        case 6: return "周六"
+        case 7: return "周日"
+        default: return ""
         }
     }
 }
