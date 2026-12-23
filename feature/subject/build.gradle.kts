@@ -26,6 +26,7 @@ registerPrebuiltJniLibsForLibrary(
 )
 
 dependencies {
+    api(project(":shared-presentation"))
     // PiP 进入转场信号（PictureInPictureUiStateCompat.isTransitioningToPip）
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)

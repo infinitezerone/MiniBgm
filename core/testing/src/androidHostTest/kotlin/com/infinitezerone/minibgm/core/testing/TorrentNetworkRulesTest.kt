@@ -649,7 +649,7 @@ class TorrentNetworkRulesTest : ArchitectureRuleTestSupport() {
 
         // 2. 去重键必须收敛到 dedupeKey
         listOf(
-            "feature/subject/src/main/kotlin/com/infinitezerone/minibgm/feature/subject/SubjectDetailViewModel.kt",
+            "feature/subject/src/main/kotlin/com/infinitezerone/minibgm/feature/subject/SubjectTorrentSourcesController.kt",
             "feature/subject/src/main/kotlin/com/infinitezerone/minibgm/feature/subject/EpisodeDetailViewModel.kt",
         ).forEach { path ->
             val content = read(path)
