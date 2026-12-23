@@ -8,6 +8,7 @@ import com.infinitezerone.minibgm.core.common.runCatchingCancellable
 import com.infinitezerone.minibgm.core.database.dao.UserCollectionDao
 import com.infinitezerone.minibgm.core.database.entity.LOCAL_GUEST_USER_ID
 import com.infinitezerone.minibgm.core.database.entity.SYNC_STATE_PENDING_UPLOAD
+import com.infinitezerone.minibgm.core.database.entity.SYNC_STATE_SYNCED
 import com.infinitezerone.minibgm.core.database.entity.UserCollectionEntity
 import com.infinitezerone.minibgm.core.model.CollectionType
 import com.infinitezerone.minibgm.core.model.LocalCollectionRecord
@@ -157,7 +158,23 @@ interface CollectionRepository : UserDataClearable {
 
     /** 删除指定条目的本地追番/收藏记录 */
     suspend fun removeLocalCollection(subjectId: Long) = Unit
+
+    /**
+     * 将访客区（`LOCAL_GUEST_USER_ID`）的待上传记录迁移至当前登录账号，
+     * 并按 `localUpdatedAt` 顺序将所有 `PENDING_UPLOAD` 条目推送至远端：
+     * - 成功：置回 `SYNC_STATE_SYNCED`；
+     * - 失败：保留 `SYNC_STATE_PENDING_UPLOAD` 等待下次重试；
+     * - 冲突：若登录账号侧已有更新的 `PENDING_UPLOAD` 记录，保留登录账号侧改动。
+     */
+    suspend fun flushPendingUploads(): AppResult<OutboxFlushResult> = AppResult.Success(OutboxFlushResult())
 }
+
+/** Outbox 批量上传结果摘要。 */
+data class OutboxFlushResult(
+    val migratedCount: Int = 0,
+    val uploadedCount: Int = 0,
+    val failedCount: Int = 0,
+)
 
 /**
  * 追番足迹：基于本地「在看」收藏的轻量聚合统计。
@@ -849,6 +866,63 @@ internal class CollectionRepositoryImpl(
         val targetUserId = activeUserIdFlow.first() ?: LOCAL_GUEST_USER_ID
         userCollectionDao.deleteBySubjectId(targetUserId, subjectId)
     }
+
+    override suspend fun flushPendingUploads(): AppResult<OutboxFlushResult> =
+        withContext(NonCancellable) {
+            val activeUid = tokenProvider.activeUserId.first()
+                ?: return@withContext AppResult.Error(IllegalStateException("请先登录 Bangumi 账号"))
+
+            var migratedCount = 0
+            val guestPending = userCollectionDao.observePendingUploadCollections(LOCAL_GUEST_USER_ID).first()
+            for (guestItem in guestPending) {
+                val existing = userCollectionDao.getCollectionBySubjectId(activeUid, guestItem.subjectId).first()
+                val shouldOverwrite =
+                    existing == null ||
+                        existing.syncState != SYNC_STATE_PENDING_UPLOAD ||
+                        guestItem.localUpdatedAt >= existing.localUpdatedAt
+                if (shouldOverwrite) {
+                    userCollectionDao.insertCollection(
+                        guestItem.copy(
+                            userId = activeUid,
+                            syncState = SYNC_STATE_PENDING_UPLOAD,
+                        ),
+                    )
+                }
+                userCollectionDao.deleteBySubjectId(LOCAL_GUEST_USER_ID, guestItem.subjectId)
+                migratedCount++
+            }
+
+            var uploadedCount = 0
+            var failedCount = 0
+            val pending = userCollectionDao.observePendingUploadCollections(activeUid).first()
+            for (item in pending) {
+                try {
+                    apiService.updateCollection(
+                        subjectId = item.subjectId,
+                        type = item.type,
+                        epStatus = item.epStatus,
+                    )
+                    userCollectionDao.insertCollection(item.copy(syncState = SYNC_STATE_SYNCED))
+                    uploadedCount++
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Throwable) {
+                    failedCount++
+                }
+            }
+
+            if (uploadedCount > 0) {
+                clearCountsCache()
+            }
+
+            AppResult.Success(
+                OutboxFlushResult(
+                    migratedCount = migratedCount,
+                    uploadedCount = uploadedCount,
+                    failedCount = failedCount,
+                ),
+            )
+        }
 
     private companion object {
         const val COLLECTIONS_SYNC_THROTTLE_MILLIS = 6L * 60L * 60L * 1000L // 6 小时节流

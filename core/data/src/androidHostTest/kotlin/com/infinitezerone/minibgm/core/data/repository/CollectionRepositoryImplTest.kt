@@ -261,6 +261,8 @@ class CollectionRepositoryImplTest {
             return collectionToReturn
         }
 
+        var failingUpdateSubjectIds: Set<Long> = emptySet()
+
         override suspend fun updateCollection(
             subjectId: Long,
             type: Int,
@@ -271,7 +273,7 @@ class CollectionRepositoryImplTest {
             tags: List<String>?,
         ) {
             onBeforeUpdateCollection?.invoke()
-            if (shouldThrowOnUpdateCollection) {
+            if (shouldThrowOnUpdateCollection || subjectId in failingUpdateSubjectIds) {
                 throw BgmNetworkException.ServerError(500, "Mock server error")
             }
             updateCollectionCalls.add(UpdateCollectionCall(subjectId, type, rate, comment, private, epStatus, tags))
@@ -1504,4 +1506,142 @@ class CollectionRepositoryImplTest {
         assertTrue(CollectionStatusCalculator.isFinished(CollectionType.COLLECT.value, epStatus = 0, totalEpisodes = 12, airDateStr = ""))
         assertTrue(CollectionStatusCalculator.isFinished(CollectionType.DOING.value, epStatus = 12, totalEpisodes = 12, airDateStr = ""))
     }
+
+    @Test
+    fun flushPendingUploads_whenLoggedOut_returnsErrorAndKeepsGuestRecords() =
+        runTest {
+            val harness = Harness()
+            harness.repository.saveLocalCollection(
+                subjectId = 701L,
+                title = "灵能百分百",
+                coverUrl = "",
+                totalEpisodes = 12,
+                type = CollectionType.DOING,
+                epStatus = 5,
+            )
+
+            val result = harness.repository.flushPendingUploads()
+
+            assertTrue(result is AppResult.Error)
+            assertEquals(1, harness.repository.observePendingUploadCount().first())
+            assertTrue(harness.api.updateCollectionCalls.isEmpty())
+        }
+
+    @Test
+    fun flushPendingUploads_migratesGuestRecordsAndMarksSynced() =
+        runTest {
+            val harness = Harness()
+            harness.repository.saveLocalCollection(
+                subjectId = 702L,
+                title = "葬送的芙莉莲",
+                coverUrl = "",
+                totalEpisodes = 28,
+                type = CollectionType.DOING,
+                epStatus = 8,
+            )
+            harness.tokenProvider.setActiveUser(42L)
+
+            val result = harness.repository.flushPendingUploads()
+
+            assertEquals(
+                AppResult.Success(OutboxFlushResult(migratedCount = 1, uploadedCount = 1, failedCount = 0)),
+                result,
+            )
+            assertEquals(1, harness.api.updateCollectionCalls.size)
+            val call = harness.api.updateCollectionCalls.single()
+            assertEquals(702L, call.subjectId)
+            assertEquals(CollectionType.DOING.value, call.type)
+            assertEquals(8, call.epStatus)
+            assertEquals(0, harness.repository.observePendingUploadCount().first())
+            assertTrue(
+                harness.dao
+                    .observePendingUploadCollections(0L)
+                    .first()
+                    .isEmpty(),
+            )
+            val synced = harness.repository.observeLocalCollection(702L).first()
+            assertEquals(8, synced?.epStatus)
+            assertEquals(false, synced?.isPendingUpload)
+        }
+
+    @Test
+    fun flushPendingUploads_keepsNewerLoggedInPendingOverOlderGuestRecord() =
+        runTest {
+            val harness = Harness()
+            harness.dao.insertCollection(
+                UserCollectionEntity(
+                    userId = 0L,
+                    subjectId = 703L,
+                    subjectType = 2,
+                    type = CollectionType.DOING.value,
+                    epStatus = 3,
+                    updatedAt = "2026-12-20T00:00:00Z",
+                    syncState = com.infinitezerone.minibgm.core.database.entity.SYNC_STATE_PENDING_UPLOAD,
+                    localUpdatedAt = 1_000L,
+                    title = "旧访客进度",
+                ),
+            )
+            harness.dao.insertCollection(
+                UserCollectionEntity(
+                    userId = 42L,
+                    subjectId = 703L,
+                    subjectType = 2,
+                    type = CollectionType.DOING.value,
+                    epStatus = 9,
+                    updatedAt = "2026-12-21T00:00:00Z",
+                    syncState = com.infinitezerone.minibgm.core.database.entity.SYNC_STATE_PENDING_UPLOAD,
+                    localUpdatedAt = 2_000L,
+                    title = "新账号进度",
+                ),
+            )
+            harness.tokenProvider.setActiveUser(42L)
+
+            val result = harness.repository.flushPendingUploads()
+
+            assertEquals(
+                AppResult.Success(OutboxFlushResult(migratedCount = 1, uploadedCount = 1, failedCount = 0)),
+                result,
+            )
+            assertEquals(9, harness.api.updateCollectionCalls.single().epStatus)
+            assertTrue(
+                harness.dao
+                    .observePendingUploadCollections(0L)
+                    .first()
+                    .isEmpty(),
+            )
+        }
+
+    @Test
+    fun flushPendingUploads_onPartialFailure_keepsFailedItemPendingForRetry() =
+        runTest {
+            val harness = Harness()
+            harness.tokenProvider.setActiveUser(42L)
+            harness.repository.saveLocalCollection(
+                subjectId = 704L,
+                title = "成功条目",
+                coverUrl = "",
+                totalEpisodes = 12,
+                type = CollectionType.DOING,
+                epStatus = 4,
+            )
+            harness.repository.saveLocalCollection(
+                subjectId = 705L,
+                title = "失败条目",
+                coverUrl = "",
+                totalEpisodes = 12,
+                type = CollectionType.DOING,
+                epStatus = 6,
+            )
+            harness.api.failingUpdateSubjectIds = setOf(705L)
+
+            val result = harness.repository.flushPendingUploads()
+
+            assertEquals(
+                AppResult.Success(OutboxFlushResult(migratedCount = 0, uploadedCount = 1, failedCount = 1)),
+                result,
+            )
+            assertEquals(false, harness.repository.observeLocalCollection(704L).first()?.isPendingUpload)
+            assertEquals(true, harness.repository.observeLocalCollection(705L).first()?.isPendingUpload)
+            assertEquals(1, harness.repository.observePendingUploadCount().first())
+        }
 }
