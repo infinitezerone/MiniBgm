@@ -20,9 +20,26 @@ import com.infinitezerone.minibgm.core.model.Subject
 import com.infinitezerone.minibgm.core.network.BgmAuthConfig
 import com.infinitezerone.minibgm.core.network.di.networkModule
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import org.koin.core.Koin
 import org.koin.core.context.startKoin
+
+/** SwiftUI 侧登录态与当前账号信息模型。 */
+data class IosAuthState(
+    val isLoggedIn: Boolean,
+    val userId: Long,
+    val username: String,
+    val nickname: String,
+    val avatarUrl: String,
+)
+
+/** SwiftUI 侧 Outbox 同步结果摘要。 */
+data class IosOutboxFlushResult(
+    val migratedCount: Int,
+    val uploadedCount: Int,
+    val failedCount: Int,
+)
 
 /** SwiftUI 侧轻量搜索结果模型。 */
 data class IosSubjectSummary(
@@ -67,12 +84,15 @@ data class IosCollectionItem(
  */
 object MiniBgmIosBridge {
     private var koin: Koin? = null
+    private var configuredOAuthProxyUrl: String = ""
 
     fun start(
         userAgent: String = "MiniBgm-iOS/0.1.0",
         oauthProxyUrl: String = "",
     ) {
         if (koin != null) return
+        val trimmedProxy = oauthProxyUrl.trim()
+        configuredOAuthProxyUrl = trimmedProxy
         val app =
             startKoin {
                 modules(
@@ -81,7 +101,7 @@ object MiniBgmIosBridge {
                     networkModule(
                         enableNetworkLogging = false,
                         userAgent = userAgent,
-                        authConfig = BgmAuthConfig(tokenProxyUrl = oauthProxyUrl.trim()),
+                        authConfig = BgmAuthConfig(tokenProxyUrl = trimmedProxy),
                     ),
                     dataModule(),
                     platformDataModule,
@@ -90,6 +110,8 @@ object MiniBgmIosBridge {
             }
         koin = app.koin
     }
+
+    fun isOAuthConfigured(): Boolean = configuredOAuthProxyUrl.isNotBlank()
 
     private fun requireKoin(): Koin =
         koin ?: run {
@@ -186,6 +208,61 @@ object MiniBgmIosBridge {
         requireKoin()
             .get<CollectionRepository>()
             .removeLocalCollection(subjectId)
+    }
+
+    suspend fun flushPendingUploads(): IosOutboxFlushResult =
+        when (val result = requireKoin().get<CollectionRepository>().flushPendingUploads()) {
+            is AppResult.Success ->
+                IosOutboxFlushResult(
+                    migratedCount = result.data.migratedCount,
+                    uploadedCount = result.data.uploadedCount,
+                    failedCount = result.data.failedCount,
+                )
+            is AppResult.Error -> throw IllegalStateException(result.message, result.throwable)
+            AppResult.Loading -> IosOutboxFlushResult(0, 0, 0)
+        }
+
+    // ── Bangumi 登录与账号管理（统一经 AuthRepository + Keychain） ──
+
+    fun observeAuthState(): Flow<IosAuthState> {
+        val auth = requireKoin().get<AuthRepository>()
+        return combine(auth.isLoggedIn, auth.activeProfile) { loggedIn, profile ->
+            IosAuthState(
+                isLoggedIn = loggedIn,
+                userId = profile?.id ?: 0L,
+                username = profile?.username.orEmpty(),
+                nickname = profile?.displayName.orEmpty(),
+                avatarUrl = profile?.avatar?.bestAvatar.orEmpty(),
+            )
+        }
+    }
+
+    suspend fun beginOAuthLogin(): String =
+        requireKoin().get<AuthRepository>().beginLogin()
+
+    suspend fun completeOAuthLogin(
+        code: String?,
+        state: String?,
+    ) {
+        when (val result = requireKoin().get<AuthRepository>().completeLogin(code = code, state = state)) {
+            is AppResult.Success -> Unit
+            is AppResult.Error -> throw IllegalStateException(result.message, result.throwable)
+            AppResult.Loading -> Unit
+        }
+    }
+
+    suspend fun loginWithToken(token: String) {
+        val trimmed = token.trim()
+        if (trimmed.isEmpty()) throw IllegalArgumentException("请输入个人访问令牌")
+        when (val result = requireKoin().get<AuthRepository>().loginWithPersonalAccessToken(trimmed)) {
+            is AppResult.Success -> Unit
+            is AppResult.Error -> throw IllegalStateException(result.message, result.throwable)
+            AppResult.Loading -> Unit
+        }
+    }
+
+    suspend fun logout() {
+        requireKoin().get<AuthRepository>().logout()
     }
 
     private fun Subject.toIosSummary(): IosSubjectSummary =

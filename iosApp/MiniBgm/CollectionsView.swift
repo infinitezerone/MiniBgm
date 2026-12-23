@@ -6,6 +6,14 @@ struct CollectionsView: View {
     @State private var selectedType: Int32 = 3
     @State private var items: [IosCollectionItem] = []
     @State private var pendingCount: Int32 = 0
+    @State private var authState = IosAuthState(
+        isLoggedIn: false,
+        userId: 0,
+        username: "",
+        nickname: "",
+        avatarUrl: ""
+    )
+    @State private var showAccountSheet = false
 
     private let tabs: [(Int32, String)] = [
         (3, "在看"),
@@ -26,14 +34,23 @@ struct CollectionsView: View {
                 .padding(.vertical, 8)
 
                 if pendingCount > 0 {
-                    HStack(spacing: 6) {
-                        Image(systemName: "arrow.trianglehead.2.clockwise.rotate.90.icloud")
+                    Button {
+                        showAccountSheet = true
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "arrow.trianglehead.2.clockwise.rotate.90.icloud")
+                                .font(.caption)
+                            Text(
+                                authState.isLoggedIn
+                                    ? "有 \(pendingCount) 部待同步，点此立即上传"
+                                    : "本地待同步 \(pendingCount) 部（点击绑定账号上传）"
+                            )
                             .font(.caption)
-                        Text("本地待同步 \(pendingCount) 部（绑定 Bangumi 后可上传）")
-                            .font(.caption)
+                        }
+                        .foregroundStyle(.orange)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .buttonStyle(.plain)
                     .padding(.horizontal)
                     .padding(.bottom, 6)
                 }
@@ -57,13 +74,40 @@ struct CollectionsView: View {
                     .listStyle(.plain)
                 }
             }
-            .navigationTitle("本地收藏")
+            .navigationTitle(authState.isLoggedIn ? "我的收藏" : "本地收藏")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showAccountSheet = true
+                    } label: {
+                        Image(systemName: authState.isLoggedIn ? "person.crop.circle.fill" : "person.crop.circle")
+                    }
+                }
+            }
+            .sheet(isPresented: $showAccountSheet) {
+                AccountSheetView(authState: authState, pendingCount: pendingCount)
+            }
         }
         .task(id: selectedType) {
             await observeCollections(type: selectedType)
         }
         .task {
             await observePendingCount()
+        }
+        .task {
+            await observeAuthState()
+        }
+    }
+
+    private func observeAuthState() async {
+        do {
+            for try await state in MiniBgmIosBridge.shared.observeAuthState().asAsyncSequence() {
+                authState = state
+            }
+        } catch is CancellationError {
+            // 正常取消
+        } catch {
+            // 忽略
         }
     }
 

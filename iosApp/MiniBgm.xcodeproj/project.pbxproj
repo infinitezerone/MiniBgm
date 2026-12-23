@@ -12,6 +12,7 @@
 		A10000030000000000000001 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000030000000000000001 /* SearchView.swift */; };
 		A10000040000000000000001 /* SubjectDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000040000000000000001 /* SubjectDetailView.swift */; };
 		A10000060000000000000001 /* CollectionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000080000000000000001 /* CollectionsView.swift */; };
+		A10000070000000000000001 /* AccountSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000090000000000000001 /* AccountSheetView.swift */; };
 		A10000050000000000000001 /* MiniBgmSharedLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = A90000020000000000000001 /* MiniBgmSharedLibrary */; };
 /* End PBXBuildFile section */
 
@@ -21,6 +22,7 @@
 		A20000030000000000000001 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
 		A20000040000000000000001 /* SubjectDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubjectDetailView.swift; sourceTree = "<group>"; };
 		A20000080000000000000001 /* CollectionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionsView.swift; sourceTree = "<group>"; };
+		A20000090000000000000001 /* AccountSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSheetView.swift; sourceTree = "<group>"; };
 		A20000050000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A20000070000000000000001 /* MiniBgm.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MiniBgm.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -53,6 +55,7 @@
 				A20000030000000000000001 /* SearchView.swift */,
 				A20000040000000000000001 /* SubjectDetailView.swift */,
 				A20000080000000000000001 /* CollectionsView.swift */,
+				A20000090000000000000001 /* AccountSheetView.swift */,
 				A20000050000000000000001 /* Info.plist */,
 			);
 			path = MiniBgm;
@@ -129,6 +132,7 @@
 				A10000030000000000000001 /* SearchView.swift in Sources */,
 				A10000040000000000000001 /* SubjectDetailView.swift in Sources */,
 				A10000060000000000000001 /* CollectionsView.swift in Sources */,
+				A10000070000000000000001 /* AccountSheetView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
