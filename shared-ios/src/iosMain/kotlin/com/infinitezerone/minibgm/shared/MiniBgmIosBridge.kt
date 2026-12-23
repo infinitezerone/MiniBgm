@@ -11,6 +11,7 @@ import com.infinitezerone.minibgm.core.data.repository.SearchRepository
 import com.infinitezerone.minibgm.core.data.repository.SettingsRepository
 import com.infinitezerone.minibgm.core.data.repository.SubjectRepository
 import com.infinitezerone.minibgm.shared.presentation.schedule.SharedScheduleViewModel
+import com.infinitezerone.minibgm.shared.presentation.search.SharedSearchViewModel
 import com.infinitezerone.minibgm.core.database.di.databaseModule
 import com.infinitezerone.minibgm.core.datastore.di.datastoreModule
 import com.infinitezerone.minibgm.core.model.CollectionType
@@ -105,6 +106,19 @@ object MiniBgmIosBridge {
                     collectionRepository = k.get<CollectionRepository>(),
                     settingsRepository = k.get<SettingsRepository>(),
                     authRepository = k.get<AuthRepository>(),
+                ),
+        )
+    }
+
+    fun createSearchViewModel(): IosSearchViewModel {
+        val k = requireKoin()
+        return IosSearchViewModel(
+            shared =
+                SharedSearchViewModel(
+                    searchRepository = k.get<SearchRepository>(),
+                    collectionRepository = k.get<CollectionRepository>(),
+                    authRepository = k.get<AuthRepository>(),
+                    scheduleRepository = k.get<ScheduleRepository>(),
                 ),
         )
     }

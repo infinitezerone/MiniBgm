@@ -6,6 +6,7 @@ import com.infinitezerone.minibgm.core.model.LocalSubjectMatch
 import com.infinitezerone.minibgm.core.model.Rating
 import com.infinitezerone.minibgm.core.model.SearchResult
 import com.infinitezerone.minibgm.core.model.SubjectType
+import com.infinitezerone.minibgm.shared.presentation.search.SharedSearchUserMessage
 import com.infinitezerone.minibgm.core.testing.data.sampleSubject
 import com.infinitezerone.minibgm.core.testing.repository.FakeAuthRepository
 import com.infinitezerone.minibgm.core.testing.repository.FakeCollectionRepository
@@ -388,10 +389,9 @@ class SearchViewModelTest {
 
             // 验证 0ms 乐观更新成功
             assertEquals(CollectionType.DOING, viewModel.uiState.value.userCollections[888L])
-            // 验证动词为书籍对应的“在读”；一次性提示走 Channel（userMessage 资源载体），不在状态流里
+            // 验证语义事件下发（由 UI 层解析为本地化动词文案），不在状态流里
             val message = viewModel.userMessage.first()
-            assertEquals(R.string.feature_search_msg_marked_format, message.resId)
-            assertEquals(listOf<Any>("在读"), message.formatArgs)
+            assertEquals(SharedSearchUserMessage.Marked(CollectionType.DOING, SubjectType.BOOK), message)
         }
 
     @Test

@@ -35,6 +35,7 @@ import com.infinitezerone.minibgm.feature.search.components.SearchNoResultsState
 import com.infinitezerone.minibgm.feature.search.components.SearchResultsList
 import com.infinitezerone.minibgm.feature.search.components.SearchSkeletonLoading
 import com.infinitezerone.minibgm.feature.search.components.SearchTopHeader
+import com.infinitezerone.minibgm.shared.presentation.search.SharedSearchUserMessage
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -62,7 +63,17 @@ fun SearchScreen(
 
     val resources = LocalContext.current.resources
     ObserveAsEvents(viewModel.userMessage) { msg ->
-        snackbarHostState.showSnackbar(msg.serverMessage ?: resources.getString(msg.resId, *msg.formatArgs.toTypedArray()))
+        val text =
+            when (msg) {
+                is SharedSearchUserMessage.Marked ->
+                    resources.getString(
+                        R.string.feature_search_msg_marked_format,
+                        msg.collectionType.getVerb(msg.subjectType),
+                    )
+                is SharedSearchUserMessage.CheckinFailed ->
+                    msg.serverMessage ?: resources.getString(R.string.feature_search_msg_checkin_failed)
+            }
+        snackbarHostState.showSnackbar(text)
     }
 
     LaunchedEffect(initialQuery) {
@@ -162,7 +173,10 @@ fun SearchScreen(
                             onLoadMore = viewModel::loadMore,
                             onSubjectClick = onSubjectClick,
                             localMatches = uiState.localMatches,
-                            offlineNotice = uiState.offlineNotice,
+                            offlineNotice =
+                                uiState.offlineNotice?.ifBlank {
+                                    stringResource(R.string.feature_search_offline_fallback)
+                                },
                             initialListScrollIndex = viewModel.listScrollIndex,
                             initialListScrollOffset = viewModel.listScrollOffset,
                             initialGridScrollIndex = viewModel.gridScrollIndex,

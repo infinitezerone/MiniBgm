@@ -4,6 +4,7 @@
     <string name="feature_search_msg_marked_format">已标记为「%1$s」</string>
     <string name="feature_search_msg_checkin_failed">打卡失败，请重试</string>
     <string name="feature_search_msg_load_more_failed">加载更多失败</string>
+    <string name="feature_search_offline_fallback">网络异常，已展示本地索引命中</string>
     <!-- 1. 探索页壳与顶部栏 -->
     <string name="feature_search_explore_title">探索发现</string>
     <string name="feature_search_cd_back_to_featured">返回精选</string>

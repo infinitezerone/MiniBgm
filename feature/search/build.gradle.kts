@@ -11,6 +11,7 @@ androidLibrary {
 }
 
 dependencies {
+    api(project(":shared-presentation"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
 }
