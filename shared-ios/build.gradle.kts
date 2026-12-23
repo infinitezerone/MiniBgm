@@ -17,6 +17,7 @@ kotlin {
             implementation(project(":core:network"))
             implementation(project(":core:data"))
             implementation(project(":core:ai"))
+            implementation(project(":shared-presentation"))
 
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.koin.core)

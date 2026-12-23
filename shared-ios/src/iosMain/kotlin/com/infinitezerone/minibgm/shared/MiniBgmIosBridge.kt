@@ -4,10 +4,13 @@ import com.infinitezerone.minibgm.core.ai.di.aiModule
 import com.infinitezerone.minibgm.core.common.AppResult
 import com.infinitezerone.minibgm.core.data.di.dataModule
 import com.infinitezerone.minibgm.core.data.di.platformDataModule
+import com.infinitezerone.minibgm.core.data.repository.AuthRepository
 import com.infinitezerone.minibgm.core.data.repository.CollectionRepository
 import com.infinitezerone.minibgm.core.data.repository.ScheduleRepository
 import com.infinitezerone.minibgm.core.data.repository.SearchRepository
+import com.infinitezerone.minibgm.core.data.repository.SettingsRepository
 import com.infinitezerone.minibgm.core.data.repository.SubjectRepository
+import com.infinitezerone.minibgm.shared.presentation.schedule.SharedScheduleViewModel
 import com.infinitezerone.minibgm.core.database.di.databaseModule
 import com.infinitezerone.minibgm.core.datastore.di.datastoreModule
 import com.infinitezerone.minibgm.core.model.CollectionType
@@ -93,10 +96,18 @@ object MiniBgmIosBridge {
             checkNotNull(koin) { "MiniBgmIosBridge Koin failed to initialize" }
         }
 
-    fun createScheduleViewModel(): IosScheduleViewModel =
-        IosScheduleViewModel(
-            scheduleRepository = requireKoin().get<ScheduleRepository>(),
+    fun createScheduleViewModel(): IosScheduleViewModel {
+        val k = requireKoin()
+        return IosScheduleViewModel(
+            shared =
+                SharedScheduleViewModel(
+                    scheduleRepository = k.get<ScheduleRepository>(),
+                    collectionRepository = k.get<CollectionRepository>(),
+                    settingsRepository = k.get<SettingsRepository>(),
+                    authRepository = k.get<AuthRepository>(),
+                ),
         )
+    }
 
     suspend fun searchSubjects(query: String): List<IosSubjectSummary> {
         val trimmed = query.trim()

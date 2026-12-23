@@ -142,8 +142,19 @@ fun DateCapsule(
                 5 -> stringResource(R.string.feature_schedule_weekday_short_fri)
                 6 -> stringResource(R.string.feature_schedule_weekday_short_sat)
                 7 -> stringResource(R.string.feature_schedule_weekday_short_sun)
-                else -> item.weekdayLabel.takeLast(1)
+                else -> ""
             }
+        }
+    val weekdayFullLabel =
+        when (item.weekday) {
+            1 -> stringResource(R.string.feature_schedule_weekday_mon)
+            2 -> stringResource(R.string.feature_schedule_weekday_tue)
+            3 -> stringResource(R.string.feature_schedule_weekday_wed)
+            4 -> stringResource(R.string.feature_schedule_weekday_thu)
+            5 -> stringResource(R.string.feature_schedule_weekday_fri)
+            6 -> stringResource(R.string.feature_schedule_weekday_sat)
+            7 -> stringResource(R.string.feature_schedule_weekday_sun)
+            else -> ""
         }
 
     // 读屏语义合并：视觉上被移除的日期数字与更新圆点在此对读屏完整可见
@@ -154,7 +165,7 @@ fun DateCapsule(
             null
         }
     val capsuleContentDescription =
-        listOf(item.dateLabel, item.weekdayLabel, updatesLabel)
+        listOf(item.dateLabel, weekdayFullLabel, updatesLabel)
             .filter { !it.isNullOrBlank() }
             .joinToString("，")
     val capsuleSemantics =

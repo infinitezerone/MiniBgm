@@ -1,22 +1,8 @@
 package com.infinitezerone.minibgm.shared
 
-import com.infinitezerone.minibgm.core.common.AppResult
-import com.infinitezerone.minibgm.core.common.BgmDispatchers
-import com.infinitezerone.minibgm.core.common.TimeUtils
-import com.infinitezerone.minibgm.core.data.repository.ScheduleRepository
-import com.infinitezerone.minibgm.core.data.schedule.ScheduleDayProjector
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
-import kotlinx.datetime.isoDayNumber
-import kotlin.time.Clock
+import com.infinitezerone.minibgm.shared.presentation.schedule.SharedScheduleViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /** SwiftUI 侧排期自然日模型（不含本地化文案，由 UI 层映射）。 */
 data class IosScheduleDay(
@@ -49,50 +35,28 @@ data class IosScheduleUiState(
 )
 
 /**
- * 表现层排期状态持有者（归属于 `:shared-ios`，不污染 `:core:data`）。
- *
- * iOS 在 `@Observable` 包装器的 `deinit` 中调用 [clear] 释放协程作用域。
+ * Swift Export 薄适配器：100% 委托给 `:shared-presentation` 的 [SharedScheduleViewModel]，
+ * 自身不持有任何业务状态、投影或刷新逻辑；仅将共享状态映射为扁平 Swift DTO。
  */
 class IosScheduleViewModel internal constructor(
-    private val scheduleRepository: ScheduleRepository,
-    private val dispatchers: BgmDispatchers = BgmDispatchers(),
-    private val allowAdult: Boolean = false,
+    private val shared: SharedScheduleViewModel,
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + dispatchers.main)
-    private val initialToday = ScheduleDayProjector.currentCstDate()
-    private val initialDays = ScheduleDayProjector.buildDayTabs(initialToday).map { it.toIosDay() }
-    private val selectedDate = MutableStateFlow(initialToday.toString())
-    private val isRefreshing = MutableStateFlow(false)
-    private val errorMessage = MutableStateFlow<String?>(null)
-
-    val uiState: StateFlow<IosScheduleUiState> =
-        combine(
-            scheduleRepository.getAllSchedulesStream(),
-            scheduleRepository.getAllAirEventsStream(),
-            selectedDate,
-            isRefreshing,
-            errorMessage,
-        ) { rawSchedules, allAirEvents, currentDateStr, refreshing, error ->
-            val currentToday = ScheduleDayProjector.currentCstDate()
-            val tabs = ScheduleDayProjector.buildDayTabs(currentToday)
-            val targetTab = tabs.firstOrNull { it.dateString == currentDateStr } ?: tabs.first { it.isToday }
-            val todayWeekday = currentToday.dayOfWeek.isoDayNumber
-            val currentWeekRange = (-todayWeekday + 1)..(7 - todayWeekday)
-            val nowIsoUtc = TimeUtils.isoUtcFromEpochMillis(Clock.System.now().toEpochMilliseconds())
-            val entries =
-                ScheduleDayProjector.projectEntriesForDate(
-                    rawSchedules = rawSchedules,
-                    allAirEvents = allAirEvents,
-                    targetDay = targetTab,
-                    nowIsoUtc = nowIsoUtc,
-                    allowAdult = allowAdult,
-                    currentWeekRange = currentWeekRange,
-                )
+    val uiState: Flow<IosScheduleUiState> =
+        shared.uiState.map { state ->
+            val selectedDay = state.dateItems.getOrNull(state.selectedPageIndex)
             IosScheduleUiState(
-                days = tabs.map { it.toIosDay() },
-                selectedDateString = targetTab.dateString,
+                days =
+                    state.dateItems.map { day ->
+                        IosScheduleDay(
+                            dateString = day.dateString,
+                            weekday = day.weekday,
+                            shortDate = day.shortDate,
+                            isToday = day.isToday,
+                        )
+                    },
+                selectedDateString = selectedDay?.dateString.orEmpty(),
                 items =
-                    entries.map { entry ->
+                    state.currentDayEntries.map { entry ->
                         IosScheduleItem(
                             bgmId = entry.bgmId,
                             title = entry.title,
@@ -105,55 +69,14 @@ class IosScheduleViewModel internal constructor(
                             isAired = entry.isAired,
                         )
                     },
-                isRefreshing = refreshing,
-                errorMessage = if (entries.isEmpty()) error else null,
+                isRefreshing = state.isRefreshing || state.isLoading,
+                errorMessage = if (state.currentDayEntries.isEmpty()) state.error else null,
             )
-        }.flowOn(dispatchers.default)
-            .stateIn(
-                scope = scope,
-                started = SharingStarted.Eagerly,
-                initialValue =
-                    IosScheduleUiState(
-                        days = initialDays,
-                        selectedDateString = initialToday.toString(),
-                        items = emptyList(),
-                        isRefreshing = false,
-                        errorMessage = null,
-                    ),
-            )
-
-    fun selectDate(dateString: String) {
-        if (selectedDate.value != dateString) {
-            selectedDate.value = dateString
         }
-    }
 
-    fun refresh(force: Boolean) {
-        if (isRefreshing.value) return
-        scope.launch {
-            isRefreshing.value = true
-            errorMessage.value = null
-            try {
-                when (val result = scheduleRepository.refreshAllSchedules(force = force)) {
-                    is AppResult.Success -> errorMessage.value = null
-                    is AppResult.Error -> errorMessage.value = result.message
-                    AppResult.Loading -> Unit
-                }
-            } finally {
-                isRefreshing.value = false
-            }
-        }
-    }
+    fun selectDate(dateString: String) = shared.selectDate(dateString)
 
-    fun clear() {
-        scope.cancel()
-    }
+    fun refresh(force: Boolean) = shared.refresh(force)
 
-    private fun com.infinitezerone.minibgm.core.data.schedule.ScheduleDay.toIosDay(): IosScheduleDay =
-        IosScheduleDay(
-            dateString = dateString,
-            weekday = weekday,
-            shortDate = shortDate,
-            isToday = isToday,
-        )
+    fun clear() = shared.clear()
 }

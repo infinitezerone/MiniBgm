@@ -1,547 +1,74 @@
 package com.infinitezerone.minibgm.feature.schedule
 
-import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.infinitezerone.minibgm.core.common.TimeUtils
-import com.infinitezerone.minibgm.core.common.onError
-import com.infinitezerone.minibgm.core.common.onSuccess
 import com.infinitezerone.minibgm.core.data.repository.AuthRepository
 import com.infinitezerone.minibgm.core.data.repository.CollectionRepository
 import com.infinitezerone.minibgm.core.data.repository.ScheduleRepository
 import com.infinitezerone.minibgm.core.data.repository.SettingsRepository
-import com.infinitezerone.minibgm.core.data.schedule.ScheduleDayProjector
-import com.infinitezerone.minibgm.core.model.AirSchedule
-import com.infinitezerone.minibgm.core.model.CollectionType
+import com.infinitezerone.minibgm.shared.presentation.schedule.ScheduleUserMessage
+import com.infinitezerone.minibgm.shared.presentation.schedule.SharedScheduleViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import com.infinitezerone.minibgm.shared.presentation.schedule.ScheduleUiState as SharedScheduleUiState
+import com.infinitezerone.minibgm.shared.presentation.schedule.WeekdayDateItem as SharedWeekdayDateItem
 
-/** 星期与真实日期模型 */
-@Immutable
-data class WeekdayDateItem(
-    val weekday: Int, // 1=周一, ..., 7=周日
-    val weekdayLabel: String, // "周一", "周二" ...
-    val dateLabel: String, // "9/3"
-    val isToday: Boolean,
-    val pageIndex: Int = 0,
-    val dateString: String = "",
-    val dayOffset: Int = 0,
-)
+typealias WeekdayDateItem = SharedWeekdayDateItem
+typealias ScheduleUiState = SharedScheduleUiState
 
 /**
- * 一次性用户提示语义事件：ViewModel 不持有 Android `R.string` / `@StringRes`，
- * 仅下发语义类型（服务端原始文案经 [WatchFailed.serverMessage] 透传），由 UI 层映射为本地化文案。
- */
-sealed interface ScheduleUserMessage {
-    data object WatchingAdded : ScheduleUserMessage
-
-    data object WatchingRemoved : ScheduleUserMessage
-
-    data class WatchFailed(
-        val serverMessage: String? = null,
-    ) : ScheduleUserMessage
-}
-
-/** 「放送」Tab 的单一不可变 UI 状态 */
-@Immutable
-data class ScheduleUiState(
-    val isLoading: Boolean = false,
-    val isRefreshing: Boolean = false,
-    val error: String? = null,
-    val selectedPageIndex: Int = ScheduleViewModel.TODAY_PAGE_INDEX,
-    val selectedWeekday: Int = ScheduleViewModel.currentLocalDate().dayOfWeek.value,
-    val todayWeekday: Int = ScheduleViewModel.currentLocalDate().dayOfWeek.value,
-    val todayPageIndex: Int = ScheduleViewModel.TODAY_PAGE_INDEX,
-    /** 当前年份（CST 口径），供时间线卡片关键词做「本季新番」判定 */
-    val todayYear: Int = ScheduleViewModel.currentLocalDate().year,
-    val dateItems: List<WeekdayDateItem> = emptyList(),
-    val daySchedules: Map<Int, List<AirSchedule>> = emptyMap(),
-    val weeklySchedules: Map<Int, List<AirSchedule>> = emptyMap(),
-    val watchingSubjectIds: Set<Long> = emptySet(),
-    val onlyWatching: Boolean = false,
-    val showLoginPromptDialog: Boolean = false,
-    val isLoggedIn: Boolean = false,
-) {
-    /** 兼容旧接口：当前所选星期的原始番剧列表 */
-    val schedules: List<AirSchedule>
-        get() = daySchedules[selectedPageIndex] ?: weeklySchedules[selectedWeekday].orEmpty()
-
-    /** 本地是否已有时刻表数据（用于本地优先策略，有数据时绝不展示全屏骨架图） */
-    val hasSchedules: Boolean
-        get() = daySchedules.values.any { it.isNotEmpty() } || weeklySchedules.values.any { it.isNotEmpty() }
-
-    /** 是否处于离线缓存展示状态：有网络错误发生但本地有缓存数据 */
-    val isOfflineCache: Boolean
-        get() = error != null && hasSchedules
-
-    /** 当前选中天经过筛选与时间线排序后的条目 */
-    val currentDaySchedules: List<AirSchedule>
-        get() = getSortedSchedulesForPage(selectedPageIndex, onlyWatching)
-
-    /** 获取指定天（pageIndex）过滤并排序后的条目 */
-    fun getSortedSchedulesForPage(
-        pageIndex: Int,
-        onlyWatchingFilter: Boolean = onlyWatching,
-    ): List<AirSchedule> {
-        val raw =
-            daySchedules[pageIndex] ?: run {
-                val weekday = dateItems.getOrNull(pageIndex)?.weekday ?: selectedWeekday
-                weeklySchedules[weekday].orEmpty()
-            }
-        val list =
-            if (onlyWatchingFilter) {
-                raw.filter { watchingSubjectIds.contains(it.bgmId) }
-            } else {
-                raw
-            }
-        return list.sortedWith(
-            compareBy<AirSchedule> {
-                val time = it.timeCst.ifBlank { it.timeJst }
-                if (time.isNotBlank()) 0 else 1
-            }.thenBy {
-                it.timeCst.ifBlank { it.timeJst }
-            },
-        )
-    }
-
-    fun getTimedSchedulesForPage(pageIndex: Int): List<AirSchedule> =
-        getSortedSchedulesForPage(pageIndex).filter {
-            (it.timeCst.ifBlank { it.timeJst }).isNotBlank()
-        }
-
-    fun getTimeGroupedSchedulesForPage(pageIndex: Int): Map<String, List<AirSchedule>> {
-        val timed = getTimedSchedulesForPage(pageIndex)
-        val linkedMap = linkedMapOf<String, MutableList<AirSchedule>>()
-        for (item in timed) {
-            val timeKey = item.timeCst.ifBlank { item.timeJst }
-            linkedMap.getOrPut(timeKey) { mutableListOf() }.add(item)
-        }
-        return linkedMap
-    }
-
-    fun getAllDaySchedulesForPage(pageIndex: Int): List<AirSchedule> =
-        getSortedSchedulesForPage(pageIndex).filter {
-            (it.timeCst.ifBlank { it.timeJst }).isBlank()
-        }
-
-    fun getWatchingCountForPage(pageIndex: Int): Int {
-        val list =
-            daySchedules[pageIndex] ?: run {
-                val weekday = dateItems.getOrNull(pageIndex)?.weekday ?: 1
-                weeklySchedules[weekday].orEmpty()
-            }
-        return list.distinctBy { it.bgmId }.count { watchingSubjectIds.contains(it.bgmId) }
-    }
-
-    fun getTotalCountForPage(pageIndex: Int): Int {
-        val list =
-            daySchedules[pageIndex] ?: run {
-                val weekday = dateItems.getOrNull(pageIndex)?.weekday ?: 1
-                weeklySchedules[weekday].orEmpty()
-            }
-        return list.distinctBy { it.bgmId }.size
-    }
-
-    /** 兼容旧接口：获取指定星期过滤并排序后的条目 */
-    fun getSortedSchedulesForWeekday(
-        weekday: Int,
-        onlyWatchingFilter: Boolean = onlyWatching,
-    ): List<AirSchedule> {
-        val pageIndex = findPageIndexForWeekday(weekday)
-        return getSortedSchedulesForPage(pageIndex, onlyWatchingFilter)
-    }
-
-    fun getTimedSchedulesForWeekday(weekday: Int): List<AirSchedule> = getTimedSchedulesForPage(findPageIndexForWeekday(weekday))
-
-    fun getTimeGroupedSchedulesForWeekday(weekday: Int): Map<String, List<AirSchedule>> =
-        getTimeGroupedSchedulesForPage(findPageIndexForWeekday(weekday))
-
-    fun getAllDaySchedulesForWeekday(weekday: Int): List<AirSchedule> = getAllDaySchedulesForPage(findPageIndexForWeekday(weekday))
-
-    fun getWatchingCountForWeekday(weekday: Int): Int = getWatchingCountForPage(findPageIndexForWeekday(weekday))
-
-    fun getTotalCountForWeekday(weekday: Int): Int = getTotalCountForPage(findPageIndexForWeekday(weekday))
-
-    private fun findPageIndexForWeekday(weekday: Int): Int {
-        val currentWeekRange = (-todayWeekday + 1)..(7 - todayWeekday)
-        return dateItems
-            .indexOfFirst { it.weekday == weekday && it.dayOffset in currentWeekRange }
-            .takeIf { it >= 0 }
-            ?: dateItems
-                .indexOfFirst { it.weekday == weekday }
-                .takeIf { it >= 0 }
-            ?: (weekday - 1).coerceIn(0, (dateItems.size - 1).coerceAtLeast(0))
-    }
-}
-
-/**
- * 每周放送时刻表 ViewModel：
- * - 聚合每周 7 天全部番剧，支持单流连续时间长卷与快速锚点跳转；
- * - 响应式监听用户在看收藏，支持“我追的更新”过滤与卡片 1 键追番；
- * - 智能提取“昨日/前天在追待补更新”与“昨日播映速览”，实现今日首屏极速消费；
- * - 提供时间段聚合槽逻辑，释放空间并消除同时间冗余；
- * - 离线优先展示，支持下拉刷新。
- *
- * 遵循 feature/search `SeasonalGuideViewModel` 类 KDoc 声明的响应式 UDF 规范（全仓 ViewModel 迁移标杆）：
- * 可变状态只剩用户意图（选日页索引 / 筛选 / 刷新触发器），UI 状态是 `combine(意图流, 仓库流)` 的
- * 投影；打卡与追番为「写仓 → 仓库流回读」（规范第 3 条），不存在乐观旁路与手动回滚。
+ * Android 端 `ScheduleViewModel` 生命周期宿主：
+ * 全部状态机、排期投影、筛选与语义事件已下沉至 `:shared-presentation` 的 [SharedScheduleViewModel]，
+ * 此处仅负责注入 `viewModelScope` 并向 Compose UI 转发接口。
  */
 class ScheduleViewModel(
-    private val scheduleRepository: ScheduleRepository,
-    private val collectionRepository: CollectionRepository,
-    private val settingsRepository: SettingsRepository,
-    private val authRepository: AuthRepository,
-    /**
-     * 时钟注入点，默认取系统时间。
-     *
-     * 排期相关判定全是"今天/这一周"的日期比较，直接调 `System.currentTimeMillis()` 会让
-     * 跨日时刻的测试变成时间炸弹。注入后测试可钉死时间。
-     */
-    private val clock: () -> Long = { System.currentTimeMillis() },
-    private val computationDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    scheduleRepository: ScheduleRepository,
+    collectionRepository: CollectionRepository,
+    settingsRepository: SettingsRepository,
+    authRepository: AuthRepository,
+    clock: () -> Long = { System.currentTimeMillis() },
+    computationDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
-    /**
-     * 今天。**按 CST 取，不用 `LocalDate.now()`**。
-     *
-     * `LocalDate.now()` 走 JVM 默认时区，而排期时间本身在 CST 坐标系里算（`CST_ZONE_ID`）：
-     * CI 跑在 UTC，本地在 CST(+8)，跨日那几小时两边会差一天，同一份排期一边算"今天"、
-     * 一边算"明天"，判定随之分叉。日期与时间必须同源。
-     */
-    private fun today(): LocalDate = Instant.ofEpochMilli(clock()).atZone(CST_ZONE_ID).toLocalDate()
-
-    // ---- 用户意图流（规范第 2 条：可变状态只剩用户意图）----
-
-    /**
-     * 单一选日意图：13 天长卷上的页索引。
-     *
-     * `selectedWeekday` 不再单独持流——weekday 是页索引在 [calculateDateItems] 上的投影，
-     * 在 baseUiState 投影处换算；[selectWeekday] 对外保留星期语义、内部换算为页索引，
-     * 消除两流双向同步的冗余。
-     */
-    private val selectedPageIndex = MutableStateFlow(TODAY_PAGE_INDEX)
-    private val onlyWatching = MutableStateFlow(false)
-    private val showLoginPromptDialog = MutableStateFlow(false)
-
-    /**
-     * 刷新触发器意图：[refresh] 只发射请求，仓库刷新在收集侧执行（规范第 2 条，无手动 Job 管理）。
-     *
-     * `replay = 1` 保证 init 阶段收集器订阅完成前发出的首刷不丢；连续触发时保留最新意图
-     * （DROP_OLDEST）——刷新幂等，折叠无害。
-     */
-    private val refreshRequests =
-        MutableSharedFlow<Boolean>(
-            replay = 1,
-            extraBufferCapacity = 1,
-            onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    private val shared =
+        SharedScheduleViewModel(
+            scheduleRepository = scheduleRepository,
+            collectionRepository = collectionRepository,
+            settingsRepository = settingsRepository,
+            authRepository = authRepository,
+            clock = clock,
+            computationDispatcher = computationDispatcher,
+            externalScope = viewModelScope,
         )
 
-    /**
-     * 刷新会话命令态（isRefreshing / isSyncing / error），归入规范第 5 条：这不是仓库数据的投影，
-     * 而是「一次刷新动作」的意图驱动会话态（命令密集型会话允许保留显式命令层，数据侧仍投影化）。
-     * 触发走 [refreshRequests]，执行与状态回收收敛在唯一的收集协程里天然串行；
-     * error 由下一次成功刷新经流回读清空。
-     */
-    private val refreshState = MutableStateFlow(RefreshState())
+    val uiState: StateFlow<ScheduleUiState> get() = shared.uiState
+    val userMessage: Flow<ScheduleUserMessage> get() = shared.userMessage
 
-    private val isLoggedIn =
-        authRepository.isLoggedIn
-            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    fun selectPage(pageIndex: Int) = shared.selectPage(pageIndex)
 
-    private val _userMessage = Channel<ScheduleUserMessage>(Channel.BUFFERED)
-    val userMessage: Flow<ScheduleUserMessage> = _userMessage.receiveAsFlow()
+    fun selectWeekday(weekday: Int) = shared.selectWeekday(weekday)
 
-    // 监听全量放送流与播出事件，聚合生成 13 天时刻表（以今天为中心锚点，前6天 + 今天 + 后6天）
-    private val scheduleDataFlow: Flow<Pair<Map<Int, List<AirSchedule>>, Map<Int, List<AirSchedule>>>> =
-        combine(
-            scheduleRepository.getAllSchedulesStream(),
-            scheduleRepository.getAllAirEventsStream(),
-            settingsRepository.settings,
-        ) { rawSchedules, allAirEvents, userSettings ->
-            val allSchedules = if (userSettings.showRestrictedContent) rawSchedules else rawSchedules.filter { !it.isAdult }
-            val currentToday = today()
-            val todayKmpDate = kotlinx.datetime.LocalDate(currentToday.year, currentToday.monthValue, currentToday.dayOfMonth)
-            val scheduleDays = ScheduleDayProjector.buildDayTabs(todayKmpDate)
-            val todayWeekday = currentToday.dayOfWeek.value
-            val currentWeekRange = (-todayWeekday + 1)..(7 - todayWeekday)
+    fun toggleOnlyWatching() = shared.toggleOnlyWatching()
 
-            val dayMap =
-                scheduleDays.mapIndexed { pageIndex, targetDay ->
-                    pageIndex to
-                        ScheduleDayProjector.projectSchedulesForDay(
-                            rawSchedules = rawSchedules,
-                            allAirEvents = allAirEvents,
-                            targetDay = targetDay,
-                            allowAdult = userSettings.showRestrictedContent,
-                            currentWeekRange = currentWeekRange,
-                        )
-                }.toMap()
+    fun toggleWatching(subjectId: Long) = shared.toggleWatching(subjectId)
 
-            // 保持对 1..7 周视图的向下兼容
-            val weeklyMap = (1..7).associateWith { mutableListOf<AirSchedule>() }
-            allSchedules.forEach { schedule ->
-                weeklyMap[schedule.weekday]?.add(schedule)
-            }
+    fun dismissLoginPrompt() = shared.dismissLoginPrompt()
 
-            dayMap to weeklyMap
-        }.flowOn(computationDispatcher)
-
-    // 响应式观察用户正在追番与想看的条目集合及收藏详情（【我的追番】包含在看与想看）
-    private val userCollectionsFlow =
-        combine(
-            collectionRepository.getCollectionsByTypeStream(CollectionType.DOING),
-            collectionRepository.getCollectionsByTypeStream(CollectionType.WISH),
-        ) { doing, wish ->
-            (doing + wish).distinctBy { it.subjectId }
-        }.distinctUntilChanged()
-
-    // 收藏状态直接从仓库流投影（规范第 3 条「写后读」）：打卡 / 追番写仓后，收藏流自动重发，
-    // 在看集合与进度随之更新——不存在本地乐观旁路，也无需回滚代码。
-    private val collectionsStateFlow =
-        userCollectionsFlow
-            .map { userCollections ->
-                userCollections.map { it.subjectId }.toSet() to userCollections.associateBy { it.subjectId }
-            }.distinctUntilChanged()
-
-    private val filterFlow =
-        combine(selectedPageIndex, onlyWatching) { pageIndex, onlyWatch ->
-            pageIndex to onlyWatch
-        }
-
-    private data class ExtraScheduleState(
-        val showLogin: Boolean,
-        val loggedIn: Boolean,
-    )
-
-    private val extraStateFlow =
-        combine(
-            showLoginPromptDialog,
-            isLoggedIn,
-        ) { showLogin, loggedIn ->
-            ExtraScheduleState(showLogin, loggedIn)
-        }
-
-    private val baseUiState: StateFlow<ScheduleUiState> =
-        combine(
-            scheduleDataFlow,
-            collectionsStateFlow,
-            filterFlow,
-            refreshState,
-            extraStateFlow,
-        ) {
-            (daySchedules, weeklySchedules),
-            (watchingIds, collectionMap),
-            (pageIndex, onlyWatch),
-            (refreshing, syncing, error),
-            extra,
-            ->
-            val (showLogin, loggedIn) = extra
-            val currentToday = today()
-            val currentWeekday = currentToday.dayOfWeek.value
-            val currentDateItems = calculateDateItems(currentToday)
-            val selectedWeekday = currentDateItems.getOrNull(pageIndex)?.weekday ?: currentWeekday
-
-            ScheduleUiState(
-                isLoading =
-                    (syncing || refreshing) && daySchedules.values.all { it.isEmpty() } && weeklySchedules.values.all { it.isEmpty() },
-                isRefreshing = refreshing,
-                error = error,
-                selectedPageIndex = pageIndex,
-                selectedWeekday = selectedWeekday,
-                todayWeekday = currentWeekday,
-                todayYear = currentToday.year,
-                todayPageIndex = TODAY_PAGE_INDEX,
-                dateItems = currentDateItems,
-                daySchedules = daySchedules,
-                weeklySchedules = weeklySchedules,
-                watchingSubjectIds = watchingIds,
-                onlyWatching = onlyWatch,
-                showLoginPromptDialog = showLogin,
-                isLoggedIn = loggedIn,
-            )
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue =
-                run {
-                    val initialToday = today()
-                    val initialWeekday = initialToday.dayOfWeek.value
-                    ScheduleUiState(
-                        isLoading = false,
-                        isRefreshing = false,
-                        selectedPageIndex = TODAY_PAGE_INDEX,
-                        selectedWeekday = initialWeekday,
-                        todayWeekday = initialWeekday,
-                        todayYear = initialToday.year,
-                        todayPageIndex = TODAY_PAGE_INDEX,
-                        dateItems = calculateDateItems(initialToday),
-                        isLoggedIn = false,
-                    )
-                },
-        )
-
-    val uiState: StateFlow<ScheduleUiState> = baseUiState
-
-    init {
-        viewModelScope.launch {
-            // 刷新执行收敛在唯一收集协程里（无手动 Job 管理）；runCatching 防御仓库意外抛出，
-            // 保证触发器收集器不会被单次异常杀死（performRefresh 的 finally 已回收命令态）
-            refreshRequests.collect { force -> runCatching { performRefresh(force) } }
-        }
-        viewModelScope.launch {
-            if (scheduleRepository.getScheduleDefaultOnlyWatching()) {
-                onlyWatching.value = true
-            }
-        }
-        refresh()
-    }
-
-    fun selectPage(pageIndex: Int) {
-        selectedPageIndex.value = pageIndex.coerceIn(0, TOTAL_SCHEDULE_DAYS - 1)
-    }
-
-    /** 对外保持星期语义；内部换算成 13 天长卷的页索引写入单一选日意图流 */
-    fun selectWeekday(weekday: Int) {
-        val currentToday = today()
-        val dateItems = calculateDateItems(currentToday)
-        val currentWeekday = currentToday.dayOfWeek.value
-        val currentWeekRange = (-currentWeekday + 1)..(7 - currentWeekday)
-        val targetIndex =
-            dateItems
-                .indexOfFirst { it.weekday == weekday && it.dayOffset in currentWeekRange }
-                .takeIf { it >= 0 }
-                ?: dateItems
-                    .indexOfFirst { it.weekday == weekday }
-                    .takeIf { it >= 0 }
-                ?: TODAY_PAGE_INDEX
-        selectedPageIndex.value = targetIndex
-    }
-
-    fun toggleOnlyWatching() {
-        if (!isLoggedIn.value && !onlyWatching.value) {
-            showLoginPromptDialog.value = true
-            return
-        }
-        val next = !onlyWatching.value
-        onlyWatching.value = next
-        viewModelScope.launch {
-            scheduleRepository.setScheduleDefaultOnlyWatching(next)
-        }
-    }
-
-    /**
-     * 1-tap 快捷追番/移出追番（规范第 3 条「写后读」：写仓后由收藏流回读新状态，无本地乐观旁路；
-     * 仓库层本地优先写库 + 失败回滚，NonCancellable 约束在 CollectionRepository 内）。
-     * 未登录时拦截弹窗；写失败仅弹 Snackbar 提示。
-     */
-    fun toggleWatching(subjectId: Long) {
-        if (!isLoggedIn.value) {
-            showLoginPromptDialog.value = true
-            return
-        }
-
-        val isWatching = uiState.value.watchingSubjectIds.contains(subjectId)
-        val targetType = if (isWatching) CollectionType.DROPPED else CollectionType.DOING
-
-        viewModelScope.launch {
-            collectionRepository
-                .updateCollectionStatus(subjectId, targetType)
-                .onSuccess {
-                    val msg =
-                        if (targetType == CollectionType.DOING) {
-                            ScheduleUserMessage.WatchingAdded
-                        } else {
-                            ScheduleUserMessage.WatchingRemoved
-                        }
-                    _userMessage.send(msg)
-                }.onError { _, message ->
-                    _userMessage.send(
-                        ScheduleUserMessage.WatchFailed(
-                            serverMessage = message.ifBlank { null },
-                        ),
-                    )
-                }
-        }
-    }
-
-    fun dismissLoginPrompt() {
-        showLoginPromptDialog.value = false
-    }
-
-    /** [force] = 下拉刷新等用户显式动作；页面重建触发的静默刷新走仓库层 12 小时节流 */
-    fun refresh(force: Boolean = false) {
-        refreshRequests.tryEmit(force)
-    }
-
-    /** 刷新执行体：仅在 [refreshRequests] 的收集协程里运行，天然串行，无需手动 Job 管理 */
-    private suspend fun performRefresh(force: Boolean) {
-        if (force) {
-            refreshState.update { it.copy(isRefreshing = true) }
-        }
-        refreshState.update { it.copy(isSyncing = true) }
-        try {
-            if (isLoggedIn.value) {
-                viewModelScope.launch {
-                    collectionRepository.syncWatchingCollections(force = force)
-                }
-            }
-            // 全量快照管线：单次 CDN 快照直拉并直接入库
-            scheduleRepository
-                .refreshAllSchedules(force = force)
-                .onSuccess { refreshState.update { state -> state.copy(error = null) } }
-                .onError { _, message -> refreshState.update { state -> state.copy(error = message) } }
-        } finally {
-            refreshState.update { it.copy(isSyncing = false, isRefreshing = false) }
-        }
-    }
+    fun refresh(force: Boolean = false) = shared.refresh(force)
 
     companion object {
-        const val TODAY_PAGE_INDEX = 6
-        const val TOTAL_SCHEDULE_DAYS = 13
+        const val TODAY_PAGE_INDEX = SharedScheduleViewModel.TODAY_PAGE_INDEX
+        const val TOTAL_SCHEDULE_DAYS = SharedScheduleViewModel.TOTAL_SCHEDULE_DAYS
         val CST_ZONE_ID: ZoneId = ZoneId.of("Asia/Shanghai")
 
         fun currentLocalDate(): LocalDate = LocalDate.now(CST_ZONE_ID)
 
-        fun calculateDateItems(today: LocalDate): List<WeekdayDateItem> {
-            val kmpToday = kotlinx.datetime.LocalDate(today.year, today.monthValue, today.dayOfMonth)
-            return ScheduleDayProjector
-                .buildDayTabs(kmpToday)
-                .mapIndexed { index, day ->
-                    val date = today.plusDays(day.dayOffset.toLong())
-                    WeekdayDateItem(
-                        weekday = day.weekday,
-                        weekdayLabel = TimeUtils.weekdayCnLabel(day.weekday),
-                        dateLabel = "${date.monthValue}/${date.dayOfMonth}",
-                        isToday = day.isToday,
-                        pageIndex = index,
-                        dateString = day.dateString,
-                        dayOffset = day.dayOffset,
-                    )
-                }
-        }
+        fun calculateDateItems(today: LocalDate): List<WeekdayDateItem> =
+            SharedScheduleViewModel.calculateDateItems(
+                kotlinx.datetime.LocalDate(today.year, today.monthValue, today.dayOfMonth),
+            )
     }
-
-/** 一次刷新动作的命令态快照，归类说明见 [ScheduleViewModel.refreshState] */
-    private data class RefreshState(
-        val isRefreshing: Boolean = false,
-        val isSyncing: Boolean = true,
-        val error: String? = null,
-    )
 }

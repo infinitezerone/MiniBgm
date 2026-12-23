@@ -63,6 +63,7 @@ import com.infinitezerone.minibgm.feature.schedule.components.ScheduleNowIndicat
 import com.infinitezerone.minibgm.feature.schedule.components.ScheduleTimelineSkeleton
 import com.infinitezerone.minibgm.feature.schedule.components.ScheduleUntimedSection
 import com.infinitezerone.minibgm.feature.schedule.components.TIMELINE_SLOT_SPACING
+import com.infinitezerone.minibgm.shared.presentation.schedule.ScheduleUserMessage
 import com.infinitezerone.minibgm.feature.schedule.components.TimelineSlotRow
 import com.infinitezerone.minibgm.feature.schedule.components.getCurrentMinutesCst
 import com.infinitezerone.minibgm.feature.schedule.components.parseTimeMinutesCst
