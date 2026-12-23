@@ -39,6 +39,7 @@ graph TB
     :core:navigation[navigation]:::android-library
     :core:network[network]:::kmp-library
   end
+  :shared-presentation[shared-presentation]:::kmp-library
 
   :core:data -.->|commonMainImplementation| :core:common
   :core:data -.->|commonMainImplementation| :core:database
@@ -60,6 +61,10 @@ graph TB
   :feature:subject -.-> :core:designsystem
   :feature:subject -.-> :core:model
   :feature:subject -.-> :core:navigation
+  :feature:subject --> :shared-presentation
+  :shared-presentation -.->|commonMainImplementation| :core:common
+  :shared-presentation -.->|commonMainApi| :core:data
+  :shared-presentation -.->|commonMainApi| :core:model
 
 classDef android-application fill:#CAFFBF,stroke:#000,stroke-width:2px,color:#000;
 classDef android-feature fill:#FFD6A5,stroke:#000,stroke-width:2px,color:#000;

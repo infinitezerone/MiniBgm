@@ -48,6 +48,7 @@ graph TB
     :core:network[network]:::kmp-library
     :core:webview[webview]:::android-library
   end
+  :shared-presentation[shared-presentation]:::kmp-library
   :app[app]:::android-application
 
   :app -.-> :core:ai
@@ -99,26 +100,33 @@ graph TB
   :feature:schedule -.-> :core:designsystem
   :feature:schedule -.-> :core:model
   :feature:schedule -.-> :core:navigation
+  :feature:schedule --> :shared-presentation
   :feature:search -.-> :core:common
   :feature:search -.-> :core:data
   :feature:search -.-> :core:designsystem
   :feature:search -.-> :core:model
   :feature:search -.-> :core:navigation
+  :feature:search --> :shared-presentation
   :feature:subject -.-> :core:common
   :feature:subject -.-> :core:data
   :feature:subject -.-> :core:designsystem
   :feature:subject -.-> :core:model
   :feature:subject -.-> :core:navigation
+  :feature:subject --> :shared-presentation
   :feature:user -.-> :core:common
   :feature:user -.-> :core:data
   :feature:user -.-> :core:designsystem
   :feature:user -.-> :core:model
   :feature:user -.-> :core:navigation
+  :feature:user --> :shared-presentation
   :feature:widget -.-> :core:common
   :feature:widget -.-> :core:data
   :feature:widget -.-> :core:designsystem
   :feature:widget -.-> :core:model
   :feature:widget -.-> :core:navigation
+  :shared-presentation -.->|commonMainImplementation| :core:common
+  :shared-presentation -.->|commonMainApi| :core:data
+  :shared-presentation -.->|commonMainApi| :core:model
   :sync:work -.-> :core:common
   :sync:work -.-> :core:data
   :sync:work -.-> :core:datastore
