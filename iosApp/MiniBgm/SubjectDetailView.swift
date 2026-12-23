@@ -88,24 +88,21 @@ struct SubjectDetailView: View {
         }
         .navigationTitle(detail?.title ?? initialTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            loadDetail()
+        .task(id: subjectId) {
+            await loadDetail()
         }
     }
 
-    private func loadDetail() {
+    private func loadDetail() async {
         isLoading = true
+        defer { isLoading = false }
         errorMessage = nil
-        MiniBgmIosBridge.shared.getSubjectDetail(
-            subjectId: subjectId,
-            onSuccess: { data in
-                detail = data
-                isLoading = false
-            },
-            onError: { err in
-                errorMessage = err
-                isLoading = false
-            }
-        )
+        do {
+            detail = try await MiniBgmIosBridge.shared.getSubjectDetail(subjectId: subjectId)
+        } catch is CancellationError {
+            // 忽略正常取消
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 }

@@ -35,7 +35,7 @@ struct ScheduleView: View {
                             Text(errorMessage)
                         } actions: {
                             Button("重试") {
-                                refresh()
+                                Task { await refresh() }
                             }
                         }
                     } else if items.isEmpty {
@@ -50,7 +50,7 @@ struct ScheduleView: View {
                         }
                         .listStyle(.plain)
                         .refreshable {
-                            await refreshAsync()
+                            await refresh()
                         }
                     }
                 }
@@ -59,7 +59,7 @@ struct ScheduleView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        refresh()
+                        Task { await refresh() }
                     } label: {
                         Image(systemName: "arrow.clockwise")
                     }
@@ -67,59 +67,43 @@ struct ScheduleView: View {
                 }
             }
         }
-        .onAppear {
+        // 切换星期时自动取消上一条 Kotlin Flow 订阅并切换到新的 Room 响应式流
+        .task(id: selectedWeekday) {
+            await observeWeekday(selectedWeekday)
+        }
+        .task {
+            await refresh()
+        }
+    }
+
+    private func observeWeekday(_ weekday: Int32) async {
+        do {
+            for try await list in MiniBgmIosBridge.shared.observeSchedulesForWeekday(weekday: weekday).asAsyncSequence() {
+                items = list
+                errorMessage = nil
+            }
+        } catch is CancellationError {
+            // 切换星期触发的正常取消
+        } catch {
             if items.isEmpty {
-                refresh()
+                errorMessage = error.localizedDescription
             }
-        }
-        .onChange(of: selectedWeekday) { _, newDay in
-            loadCached(weekday: newDay)
         }
     }
 
-    private func loadCached(weekday: Int32) {
-        errorMessage = nil
-        MiniBgmIosBridge.shared.loadSchedulesForWeekday(
-            weekday: weekday,
-            onSuccess: { list in
-                items = list
-            },
-            onError: { err in
-                errorMessage = err
-            }
-        )
-    }
-
-    private func refresh() {
+    private func refresh() async {
         isLoading = true
+        defer { isLoading = false }
         errorMessage = nil
-        MiniBgmIosBridge.shared.refreshAndLoadSchedules(
-            weekday: selectedWeekday,
-            onSuccess: { list in
-                items = list
-                isLoading = false
-            },
-            onError: { err in
-                errorMessage = err
-                isLoading = false
+        do {
+            let list = try await MiniBgmIosBridge.shared.refreshAndLoadSchedules(weekday: selectedWeekday)
+            items = list
+        } catch is CancellationError {
+            // 忽略正常取消
+        } catch {
+            if items.isEmpty {
+                errorMessage = error.localizedDescription
             }
-        )
-    }
-
-    private func refreshAsync() async {
-        await withCheckedContinuation { continuation in
-            MiniBgmIosBridge.shared.refreshAndLoadSchedules(
-                weekday: selectedWeekday,
-                onSuccess: { list in
-                    items = list
-                    errorMessage = nil
-                    continuation.resume()
-                },
-                onError: { err in
-                    errorMessage = err
-                    continuation.resume()
-                }
-            )
         }
     }
 

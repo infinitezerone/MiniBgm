@@ -12,11 +12,9 @@ import com.infinitezerone.minibgm.core.datastore.di.datastoreModule
 import com.infinitezerone.minibgm.core.model.AirSchedule
 import com.infinitezerone.minibgm.core.model.Subject
 import com.infinitezerone.minibgm.core.network.di.networkModule
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.map
 import org.koin.core.Koin
 import org.koin.core.context.startKoin
 
@@ -56,13 +54,13 @@ data class IosSubjectDetail(
 )
 
 /**
- * MiniBgm iOS 无视频版共享业务入口（Koin + Repository Facade）。
+ * MiniBgm iOS 无视频版共享业务入口（Koin + Kotlin 2.5 Swift Export 协程 API）。
  *
- * 所有回调统一派发回主线程，方便 SwiftUI 直接更新状态。
+ * 借助 Swift Export 内置的 `KotlinCoroutineSupport`，所有 `suspend` 与 `Flow` 直接桥接为
+ * Swift 原生 `async throws` 与 `AsyncSequence`。
  */
 object MiniBgmIosBridge {
     private var koin: Koin? = null
-    private val scope: CoroutineScope = MainScope()
 
     fun start(userAgent: String = "MiniBgm-iOS/0.1.0") {
         if (koin != null) return
@@ -89,74 +87,49 @@ object MiniBgmIosBridge {
             checkNotNull(koin) { "MiniBgmIosBridge Koin failed to initialize" }
         }
 
-    fun refreshAndLoadSchedules(
-        weekday: Int,
-        onSuccess: (List<IosScheduleItem>) -> Unit,
-        onError: (String) -> Unit,
-    ) {
-        scope.launch {
-            val repo = requireKoin().get<ScheduleRepository>()
-            val refreshResult = repo.refreshAllSchedules(force = false)
-            if (refreshResult is AppResult.Error) {
-                val cached = runCatching { repo.getSchedulesByWeekday(weekday).first() }.getOrDefault(emptyList())
-                if (cached.isNotEmpty()) {
-                    onSuccess(cached.map { it.toIosItem() })
-                } else {
-                    onError(refreshResult.message)
-                }
-                return@launch
+    fun observeSchedulesForWeekday(weekday: Int): Flow<List<IosScheduleItem>> =
+        requireKoin()
+            .get<ScheduleRepository>()
+            .getSchedulesByWeekday(weekday)
+            .map { list -> list.map { it.toIosItem() } }
+
+    suspend fun refreshAndLoadSchedules(weekday: Int): List<IosScheduleItem> {
+        val repo = requireKoin().get<ScheduleRepository>()
+        val refreshResult = repo.refreshAllSchedules(force = false)
+        if (refreshResult is AppResult.Error) {
+            val cached = runCatching { repo.getSchedulesByWeekday(weekday).first() }.getOrDefault(emptyList())
+            if (cached.isNotEmpty()) {
+                return cached.map { it.toIosItem() }
             }
-            runCatching { repo.getSchedulesByWeekday(weekday).first() }
-                .onSuccess { list -> onSuccess(list.map { it.toIosItem() }) }
-                .onFailure { err -> onError(err.message ?: "Load schedule failed") }
+            throw IllegalStateException(refreshResult.message, refreshResult.throwable)
+        }
+        return repo.getSchedulesByWeekday(weekday).first().map { it.toIosItem() }
+    }
+
+    suspend fun loadSchedulesForWeekday(weekday: Int): List<IosScheduleItem> =
+        requireKoin()
+            .get<ScheduleRepository>()
+            .getSchedulesByWeekday(weekday)
+            .first()
+            .map { it.toIosItem() }
+
+    suspend fun searchSubjects(query: String): List<IosSubjectSummary> {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return emptyList()
+        val repo = requireKoin().get<SearchRepository>()
+        return when (val result = repo.searchSubjects(query = trimmed, type = 2, limit = 20, offset = 0)) {
+            is AppResult.Success -> result.data.list.map { it.toIosSummary() }
+            is AppResult.Error -> throw IllegalStateException(result.message, result.throwable)
+            AppResult.Loading -> emptyList()
         }
     }
 
-    fun loadSchedulesForWeekday(
-        weekday: Int,
-        onSuccess: (List<IosScheduleItem>) -> Unit,
-        onError: (String) -> Unit,
-    ) {
-        scope.launch {
-            val repo = requireKoin().get<ScheduleRepository>()
-            runCatching { repo.getSchedulesByWeekday(weekday).first() }
-                .onSuccess { list -> onSuccess(list.map { it.toIosItem() }) }
-                .onFailure { err -> onError(err.message ?: "Load schedule failed") }
-        }
-    }
-
-    fun searchSubjects(
-        query: String,
-        onSuccess: (List<IosSubjectSummary>) -> Unit,
-        onError: (String) -> Unit,
-    ) {
-        scope.launch {
-            val trimmed = query.trim()
-            if (trimmed.isEmpty()) {
-                onSuccess(emptyList())
-                return@launch
-            }
-            val repo = requireKoin().get<SearchRepository>()
-            when (val result = repo.searchSubjects(query = trimmed, type = 2, limit = 20, offset = 0)) {
-                is AppResult.Success -> onSuccess(result.data.list.map { it.toIosSummary() })
-                is AppResult.Error -> onError(result.message)
-                AppResult.Loading -> Unit
-            }
-        }
-    }
-
-    fun getSubjectDetail(
-        subjectId: Long,
-        onSuccess: (IosSubjectDetail) -> Unit,
-        onError: (String) -> Unit,
-    ) {
-        scope.launch {
-            val repo = requireKoin().get<SubjectRepository>()
-            when (val result = repo.fetchSubjectDetail(subjectId)) {
-                is AppResult.Success -> onSuccess(result.data.toIosDetail())
-                is AppResult.Error -> onError(result.message)
-                AppResult.Loading -> Unit
-            }
+    suspend fun getSubjectDetail(subjectId: Long): IosSubjectDetail {
+        val repo = requireKoin().get<SubjectRepository>()
+        return when (val result = repo.fetchSubjectDetail(subjectId)) {
+            is AppResult.Success -> result.data.toIosDetail()
+            is AppResult.Error -> throw IllegalStateException(result.message, result.throwable)
+            AppResult.Loading -> throw IllegalStateException("Subject detail is still loading")
         }
     }
 

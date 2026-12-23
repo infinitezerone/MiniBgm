@@ -71,29 +71,26 @@ struct SearchView: View {
             .navigationTitle("搜索")
             .searchable(text: $query, prompt: "输入番剧名称")
             .onSubmit(of: .search) {
-                runSearch()
+                Task { await runSearch() }
             }
         }
     }
 
-    private func runSearch() {
+    private func runSearch() async {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             results = []
             return
         }
         isSearching = true
+        defer { isSearching = false }
         errorMessage = nil
-        MiniBgmIosBridge.shared.searchSubjects(
-            query: trimmed,
-            onSuccess: { list in
-                results = list
-                isSearching = false
-            },
-            onError: { err in
-                errorMessage = err
-                isSearching = false
-            }
-        )
+        do {
+            results = try await MiniBgmIosBridge.shared.searchSubjects(query: trimmed)
+        } catch is CancellationError {
+            // 忽略正常取消
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 }
