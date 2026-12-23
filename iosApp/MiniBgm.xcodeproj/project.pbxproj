@@ -1,0 +1,237 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* MiniBgmApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000001 /* MiniBgmApp.swift */; };
+		A10000020000000000000001 /* ScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000020000000000000001 /* ScheduleView.swift */; };
+		A10000030000000000000001 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000030000000000000001 /* SearchView.swift */; };
+		A10000040000000000000001 /* SubjectDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000040000000000000001 /* SubjectDetailView.swift */; };
+		A10000050000000000000001 /* MiniBgmShared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000060000000000000001 /* MiniBgmShared.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A20000010000000000000001 /* MiniBgmApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniBgmApp.swift; sourceTree = "<group>"; };
+		A20000020000000000000001 /* ScheduleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleView.swift; sourceTree = "<group>"; };
+		A20000030000000000000001 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
+		A20000040000000000000001 /* SubjectDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubjectDetailView.swift; sourceTree = "<group>"; };
+		A20000050000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A20000060000000000000001 /* MiniBgmShared.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MiniBgmShared.framework; path = "../shared-ios/build/bin/iosSimulatorArm64/debugFramework/MiniBgmShared.framework"; sourceTree = "<group>"; };
+		A20000070000000000000001 /* MiniBgm.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MiniBgm.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A30000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000050000000000000001 /* MiniBgmShared.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A40000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A40000020000000000000001 /* MiniBgm */,
+				A40000030000000000000001 /* Frameworks */,
+				A40000040000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A40000020000000000000001 /* MiniBgm */ = {
+			isa = PBXGroup;
+			children = (
+				A20000010000000000000001 /* MiniBgmApp.swift */,
+				A20000020000000000000001 /* ScheduleView.swift */,
+				A20000030000000000000001 /* SearchView.swift */,
+				A20000040000000000000001 /* SubjectDetailView.swift */,
+				A20000050000000000000001 /* Info.plist */,
+			);
+			path = MiniBgm;
+			sourceTree = "<group>";
+		};
+		A40000030000000000000001 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				A20000060000000000000001 /* MiniBgmShared.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		A40000040000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A20000070000000000000001 /* MiniBgm.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A50000010000000000000001 /* MiniBgm */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A70000020000000000000001 /* Build configuration list for PBXNativeTarget "MiniBgm" */;
+			buildPhases = (
+				A60000010000000000000001 /* Sources */,
+				A30000010000000000000001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MiniBgm;
+			productName = MiniBgm;
+			productReference = A20000070000000000000001 /* MiniBgm.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A50000020000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = A70000010000000000000001 /* Build configuration list for PBXProject "MiniBgm" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				zh_CN,
+				Base,
+			);
+			mainGroup = A40000010000000000000001;
+			productRefGroup = A40000040000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A50000010000000000000001 /* MiniBgm */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A60000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* MiniBgmApp.swift in Sources */,
+				A10000020000000000000001 /* ScheduleView.swift in Sources */,
+				A10000030000000000000001 /* SearchView.swift in Sources */,
+				A10000040000000000000001 /* SubjectDetailView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A80000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A80000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A80000030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../shared-ios/build/bin/iosSimulatorArm64/debugFramework",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MiniBgm/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lsqlite3",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.infinitezerone.minibgm.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A80000040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../shared-ios/build/bin/iosSimulatorArm64/debugFramework",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MiniBgm/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lsqlite3",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.infinitezerone.minibgm.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A70000010000000000000001 /* Build configuration list for PBXProject "MiniBgm" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A80000010000000000000001 /* Debug */,
+				A80000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A70000020000000000000001 /* Build configuration list for PBXNativeTarget "MiniBgm" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A80000030000000000000001 /* Debug */,
+				A80000040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = A50000020000000000000001 /* Project object */;
+}

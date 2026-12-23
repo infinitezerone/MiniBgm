@@ -46,3 +46,8 @@ target/
 
 # 本地 Agent 评审截图与布局快照
 .codex-artifacts/
+
+# iOS build artifacts
+iosApp/build/
+iosApp/*.xcodeproj/xcuserdata/
+iosApp/*.xcodeproj/project.xcworkspace/xcuserdata/
