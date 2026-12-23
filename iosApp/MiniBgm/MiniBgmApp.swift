@@ -4,7 +4,7 @@ import MiniBgmShared
 @main
 struct MiniBgmApp: App {
     init() {
-        MiniBgmIosBridge.shared.start(userAgent: "MiniBgm-iOS/0.1.0")
+        MiniBgmIosBridge.shared.start(userAgent: "MiniBgm-iOS/0.1.0", oauthProxyUrl: "")
     }
 
     var body: some Scene {

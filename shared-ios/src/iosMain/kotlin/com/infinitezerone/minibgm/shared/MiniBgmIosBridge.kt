@@ -14,6 +14,7 @@ import com.infinitezerone.minibgm.core.model.AirSchedule
 import com.infinitezerone.minibgm.core.model.CollectionType
 import com.infinitezerone.minibgm.core.model.LocalCollectionRecord
 import com.infinitezerone.minibgm.core.model.Subject
+import com.infinitezerone.minibgm.core.network.BgmAuthConfig
 import com.infinitezerone.minibgm.core.network.di.networkModule
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -77,7 +78,10 @@ data class IosCollectionItem(
 object MiniBgmIosBridge {
     private var koin: Koin? = null
 
-    fun start(userAgent: String = "MiniBgm-iOS/0.1.0") {
+    fun start(
+        userAgent: String = "MiniBgm-iOS/0.1.0",
+        oauthProxyUrl: String = "",
+    ) {
         if (koin != null) return
         val app =
             startKoin {
@@ -87,6 +91,7 @@ object MiniBgmIosBridge {
                     networkModule(
                         enableNetworkLogging = false,
                         userAgent = userAgent,
+                        authConfig = BgmAuthConfig(tokenProxyUrl = oauthProxyUrl.trim()),
                     ),
                     dataModule(),
                     platformDataModule,
