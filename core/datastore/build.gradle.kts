@@ -26,6 +26,9 @@ kotlin {
             implementation(libs.androidx.datastore)
             implementation(libs.koin.android)
         }
+        iosMain.dependencies {
+            implementation(libs.androidx.datastore.core.okio)
+        }
         matching { it.name == "androidHostTest" }.configureEach {
             dependencies {
                 implementation(libs.kotlin.test)

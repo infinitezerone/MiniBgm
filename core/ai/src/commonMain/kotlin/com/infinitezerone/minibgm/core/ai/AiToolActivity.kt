@@ -3,6 +3,7 @@ package com.infinitezerone.minibgm.core.ai
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.time.Clock
 
 /** 一次智能体运行中的单条活动记录：工具调用或状态说明 */
 data class AiActivityEvent(
@@ -44,7 +45,7 @@ object AiToolActivity {
 
     private fun append(text: String) {
         _current.value = text
-        _events.value = _events.value + AiActivityEvent(text = text, timestampMs = System.currentTimeMillis())
+        _events.value = _events.value + AiActivityEvent(text = text, timestampMs = Clock.System.now().toEpochMilliseconds())
     }
 
     fun report(
