@@ -116,10 +116,18 @@ fun ScheduleScreen(
         }
     }
 
-    // 监听 ViewModel 提示消息（如快捷追番或标记已看反馈）；文案资源在非组合回调经 resources 解析
+    // 监听 ViewModel 语义提示事件（如快捷追番或标记已看反馈）；文案资源在非组合回调经 resources 解析
     val resources = LocalContext.current.resources
     ObserveAsEvents(viewModel.userMessage) { message ->
-        val text = message.serverMessage ?: resources.getString(message.resId, *message.formatArgs.toTypedArray())
+        val text =
+            when (message) {
+                ScheduleUserMessage.WatchingAdded ->
+                    resources.getString(R.string.feature_schedule_msg_watching_added)
+                ScheduleUserMessage.WatchingRemoved ->
+                    resources.getString(R.string.feature_schedule_msg_watching_removed)
+                is ScheduleUserMessage.WatchFailed ->
+                    message.serverMessage ?: resources.getString(R.string.feature_schedule_msg_watch_failed)
+            }
         snackbarHostState.showSnackbar(text)
     }
 

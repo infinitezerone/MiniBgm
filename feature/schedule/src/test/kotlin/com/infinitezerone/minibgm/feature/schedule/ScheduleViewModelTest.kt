@@ -209,7 +209,7 @@ class ScheduleViewModelTest {
             assertEquals(1, collectionRepository.updateCollectionCallCount)
 
             val message = viewModel.userMessage.first()
-            assertEquals(R.string.feature_schedule_msg_watching_added, message.resId)
+            assertEquals(ScheduleUserMessage.WatchingAdded, message)
         }
 
     @Test
@@ -235,7 +235,7 @@ class ScheduleViewModelTest {
             )
 
             val message = viewModel.userMessage.first()
-            assertEquals(R.string.feature_schedule_msg_watching_added, message.resId)
+            assertEquals(ScheduleUserMessage.WatchingAdded, message)
             assertTrue(
                 viewModel.uiState.value.watchingSubjectIds
                     .contains(101L),
@@ -261,7 +261,7 @@ class ScheduleViewModelTest {
             viewModel.toggleWatching(101L)
 
             val message = viewModel.userMessage.first()
-            assertEquals("网络异常", message.serverMessage)
+            assertEquals(ScheduleUserMessage.WatchFailed(serverMessage = "网络异常"), message)
             // 写仓失败：fake 仓库流从未发射新收藏，uiState 终态保持原样（不存在乐观残留需要回滚）
             assertFalse(
                 viewModel.uiState.value.watchingSubjectIds

@@ -482,7 +482,7 @@ class ModuleBoundaryRulesTest : ArchitectureRuleTestSupport() {
                 (findCjkLiteralsInCallArgs(content, "ShowSnackbar(") + cjkInSend).forEach { (lineNumber, literal) ->
                     violations.add(
                         "$relPath:$lineNumber 一次性事件内联用户文案 -> \"$literal\"。" +
-                            "文案必须以 @StringRes + formatArgs 下发、UI 侧解析（服务端运行时消息经 message 字段透传），" +
+                            "文案必须以语义事件或 @StringRes + formatArgs 下发、UI 侧解析（服务端运行时消息经 message 字段透传），" +
                             "严禁在 ViewModel 直写用户可见文案绕开资源体系",
                     )
                 }

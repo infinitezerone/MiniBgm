@@ -31,7 +31,7 @@ MiniBgm：Bangumi（bgm.tv）追番排期与收藏管理客户端。模块化 Cl
    - 修饰符严禁 `Modifier.composed`，微交互基于 `Modifier.Node` 且 Element 必须为 data class（`custom_modifiers_must_never_use_legacy_modifier_composed`、`modifier_node_elements_must_be_data_classes_or_implement_value_equality`）。
 2. 瞬态交互收敛：
    - UI 浮层统一由 `BgmOverlayHost` + `overlayHostState.await(...)` 挂起承接，严禁散落 `var showDialog`；通用登录提示收口 `BgmLoginPromptDialog`。
-   - 一次性事件严禁裸 `collect`，须 `ObserveAsEvents`（STARTED）；事件文案一律 `@StringRes` + 格式化参数下发、UI 解析（服务端消息经 message 透传），严禁 VM 内联文案。
+   - 一次性事件严禁裸 `collect`，须 `ObserveAsEvents`（STARTED）；禁 VM 内联文案，须语义事件或 `@StringRes` 下发、UI 解析（服务端消息透传）。
    - Composable 内禁止 `LocalContext.current.getString(...)`：静态文案用 `stringResource`，非 Composable 上下文经 `resources.getString`。
    - 线路选择只走 `PlayerSourcesBottomSheet`（复用 `BgmSourcesBottomSheet`，横竖屏抽屉同源主题 token，禁硬编码黑底；卡片行/空态一律 `BgmSourceActionCard` / `SourceEmptyStateCard`，红线 `player_sources_panel_*`）；选集抽屉专注选集。
    - 分集微操作与播放源收敛于 `SubjectSourcesBottomSheet`（支持原位切集，禁抽屉套抽屉）；多按钮横排显式 `contentPadding`；底栏空态与跳转真源 `BgmSourceActionCard`，跳外部界面经 `runAfterDismiss` / `onDismissAndRun`。

@@ -69,45 +69,48 @@ object ScheduleDayProjector {
 
     fun currentCstDate(): LocalDate = Clock.System.now().toLocalDateTime(cstTimeZone).date
 
-    fun projectEntriesForDate(
+    /**
+     * 按真实 CST 自然日投影出完整的 [AirSchedule] 列表（保留全部字段供 Android / iOS 共用）。
+     *
+     * 命中 `air_events` 的条目严格按事件自然日归类；无 `air_events` 的兜底条目按
+     * `nextEpisodeAtUtc` 自然日归类，或仅在当周按 `weekday` 兜底。
+     */
+    fun projectSchedulesForDay(
         rawSchedules: List<AirSchedule>,
         allAirEvents: List<AirScheduleEvent>,
         targetDay: ScheduleDay,
-        nowIsoUtc: String,
         allowAdult: Boolean = false,
         currentWeekRange: IntRange = -6..6,
-    ): List<ScheduleEntry> {
+    ): List<AirSchedule> {
         val allSchedules = if (allowAdult) rawSchedules else rawSchedules.filter { !it.isAdult }
         val schedulesByBgmId = allSchedules.associateBy { it.bgmId }
-        val eventsOnThisDay = allAirEvents.filter { TimeUtils.formatIsoToCstDate(it.airAtUtc) == targetDay.dateString }
+        val eventsByDate = allAirEvents.groupBy { TimeUtils.formatIsoToCstDate(it.airAtUtc) }
         val subjectIdsWithEvents = allAirEvents.map { it.subjectId }.toSet()
 
-        val result = mutableListOf<ScheduleEntry>()
+        val result = mutableListOf<AirSchedule>()
         val seenOnThisDay = mutableSetOf<Long>()
 
-        eventsOnThisDay.groupBy { it.subjectId }.forEach { (subId, events) ->
-            val schedule = schedulesByBgmId[subId] ?: return@forEach
-            seenOnThisDay.add(subId)
-            events
-                .distinctBy { it.episode }
-                .sortedBy { it.episode }
-                .forEach { event ->
-                    val timeText = TimeUtils.formatToCstTime(event.airAtUtc).ifBlank { schedule.timeCst.ifBlank { schedule.timeJst } }
-                    result.add(
-                        ScheduleEntry(
-                            bgmId = schedule.bgmId,
-                            title = schedule.displayName,
-                            coverUrl = schedule.coverUrl,
-                            timeText = timeText,
-                            episodeNumber = event.episode,
-                            totalEpisodes = schedule.totalEpisodes,
-                            ratingScore = schedule.ratingScore,
-                            airDateString = targetDay.dateString,
-                            isAired = event.airAtUtc.isNotBlank() && event.airAtUtc <= nowIsoUtc,
-                        ),
-                    )
-                }
-        }
+        eventsByDate[targetDay.dateString]
+            .orEmpty()
+            .groupBy { it.subjectId }
+            .forEach { (subId, events) ->
+                val schedule = schedulesByBgmId[subId] ?: return@forEach
+                seenOnThisDay.add(subId)
+                events
+                    .distinctBy { it.episode }
+                    .sortedBy { it.episode }
+                    .forEach { event ->
+                        result.add(
+                            schedule.copy(
+                                weekday = targetDay.weekday,
+                                nextEpisodeNumber = event.episode,
+                                nextEpisodeAtUtc = event.airAtUtc,
+                                timeCst = TimeUtils.formatToCstTime(event.airAtUtc).ifBlank { schedule.timeCst },
+                                timeJst = TimeUtils.formatToJstTime(event.airAtUtc).ifBlank { schedule.timeJst },
+                            ),
+                        )
+                    }
+            }
 
         allSchedules.forEach { schedule ->
             if (schedule.bgmId in seenOnThisDay) return@forEach
@@ -115,37 +118,48 @@ object ScheduleDayProjector {
 
             if (schedule.nextEpisodeAtUtc.isNotBlank()) {
                 if (TimeUtils.formatIsoToCstDate(schedule.nextEpisodeAtUtc) == targetDay.dateString) {
-                    result.add(
-                        ScheduleEntry(
-                            bgmId = schedule.bgmId,
-                            title = schedule.displayName,
-                            coverUrl = schedule.coverUrl,
-                            timeText = schedule.timeCst.ifBlank { schedule.timeJst },
-                            episodeNumber = schedule.nextEpisodeNumber,
-                            totalEpisodes = schedule.totalEpisodes,
-                            ratingScore = schedule.ratingScore,
-                            airDateString = targetDay.dateString,
-                            isAired = schedule.nextEpisodeAtUtc <= nowIsoUtc,
-                        ),
-                    )
+                    result.add(schedule.copy(weekday = targetDay.weekday))
                 }
             } else if (schedule.weekday == targetDay.weekday && targetDay.dayOffset in currentWeekRange) {
-                result.add(
-                    ScheduleEntry(
-                        bgmId = schedule.bgmId,
-                        title = schedule.displayName,
-                        coverUrl = schedule.coverUrl,
-                        timeText = schedule.timeCst.ifBlank { schedule.timeJst },
-                        episodeNumber = schedule.nextEpisodeNumber,
-                        totalEpisodes = schedule.totalEpisodes,
-                        ratingScore = schedule.ratingScore,
-                        airDateString = targetDay.dateString,
-                        isAired = targetDay.dayOffset < 0,
-                    ),
-                )
+                result.add(schedule)
             }
         }
 
-        return result.sortedWith(compareBy({ it.timeText.ifBlank { "99:99" } }, { it.bgmId }))
+        return result
     }
+
+    fun projectEntriesForDate(
+        rawSchedules: List<AirSchedule>,
+        allAirEvents: List<AirScheduleEvent>,
+        targetDay: ScheduleDay,
+        nowIsoUtc: String,
+        allowAdult: Boolean = false,
+        currentWeekRange: IntRange = -6..6,
+    ): List<ScheduleEntry> =
+        projectSchedulesForDay(
+            rawSchedules = rawSchedules,
+            allAirEvents = allAirEvents,
+            targetDay = targetDay,
+            allowAdult = allowAdult,
+            currentWeekRange = currentWeekRange,
+        ).map { schedule ->
+            val timeText = schedule.timeCst.ifBlank { schedule.timeJst }
+            val isAired =
+                if (schedule.nextEpisodeAtUtc.isNotBlank()) {
+                    schedule.nextEpisodeAtUtc <= nowIsoUtc
+                } else {
+                    targetDay.dayOffset < 0
+                }
+            ScheduleEntry(
+                bgmId = schedule.bgmId,
+                title = schedule.displayName,
+                coverUrl = schedule.coverUrl,
+                timeText = timeText,
+                episodeNumber = schedule.nextEpisodeNumber,
+                totalEpisodes = schedule.totalEpisodes,
+                ratingScore = schedule.ratingScore,
+                airDateString = targetDay.dateString,
+                isAired = isAired,
+            )
+        }.sortedWith(compareBy({ it.timeText.ifBlank { "99:99" } }, { it.bgmId }))
 }

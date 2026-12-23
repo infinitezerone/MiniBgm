@@ -1,6 +1,5 @@
 package com.infinitezerone.minibgm.feature.schedule
 
-import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,6 +10,7 @@ import com.infinitezerone.minibgm.core.data.repository.AuthRepository
 import com.infinitezerone.minibgm.core.data.repository.CollectionRepository
 import com.infinitezerone.minibgm.core.data.repository.ScheduleRepository
 import com.infinitezerone.minibgm.core.data.repository.SettingsRepository
+import com.infinitezerone.minibgm.core.data.schedule.ScheduleDayProjector
 import com.infinitezerone.minibgm.core.model.AirSchedule
 import com.infinitezerone.minibgm.core.model.CollectionType
 import kotlinx.coroutines.CoroutineDispatcher
@@ -47,14 +47,18 @@ data class WeekdayDateItem(
 )
 
 /**
- * 一次性用户提示：资源文案 + 格式化参数，UI 侧解析；
- * 服务端原始文案经 [serverMessage] 透传，非空时 UI 优先展示（红线「事件文案一律 @StringRes 下发」）。
+ * 一次性用户提示语义事件：ViewModel 不持有 Android `R.string` / `@StringRes`，
+ * 仅下发语义类型（服务端原始文案经 [WatchFailed.serverMessage] 透传），由 UI 层映射为本地化文案。
  */
-data class ScheduleUserMessage(
-    @get:StringRes val resId: Int,
-    val formatArgs: List<Any> = emptyList(),
-    val serverMessage: String? = null,
-)
+sealed interface ScheduleUserMessage {
+    data object WatchingAdded : ScheduleUserMessage
+
+    data object WatchingRemoved : ScheduleUserMessage
+
+    data class WatchFailed(
+        val serverMessage: String? = null,
+    ) : ScheduleUserMessage
+}
 
 /** 「放送」Tab 的单一不可变 UI 状态 */
 @Immutable
@@ -273,59 +277,22 @@ class ScheduleViewModel(
         ) { rawSchedules, allAirEvents, userSettings ->
             val allSchedules = if (userSettings.showRestrictedContent) rawSchedules else rawSchedules.filter { !it.isAdult }
             val currentToday = today()
-            val dateItems = calculateDateItems(currentToday)
+            val todayKmpDate = kotlinx.datetime.LocalDate(currentToday.year, currentToday.monthValue, currentToday.dayOfMonth)
+            val scheduleDays = ScheduleDayProjector.buildDayTabs(todayKmpDate)
             val todayWeekday = currentToday.dayOfWeek.value
             val currentWeekRange = (-todayWeekday + 1)..(7 - todayWeekday)
 
-            val schedulesByBgmId = allSchedules.associateBy { it.bgmId }
-            val eventsByDate = allAirEvents.groupBy { TimeUtils.formatIsoToCstDate(it.airAtUtc) }
-            val subjectIdsWithEvents = allAirEvents.map { it.subjectId }.toSet()
-
-            val dayMap = (0 until TOTAL_SCHEDULE_DAYS).associateWith { mutableListOf<AirSchedule>() }
-
-            dateItems.forEachIndexed { pageIndex, item ->
-                val dateStr = item.dateString
-                val weekday = item.weekday
-                val list = dayMap[pageIndex]!!
-
-                // 1. 命中当天具体 air_events 的条目
-                val eventsOnThisDay = eventsByDate[dateStr].orEmpty()
-                val seenSubjectIdsOnThisDay = mutableSetOf<Long>()
-
-                eventsOnThisDay.groupBy { it.subjectId }.forEach { (subId, events) ->
-                    val schedule = schedulesByBgmId[subId]
-                    if (schedule != null) {
-                        seenSubjectIdsOnThisDay.add(subId)
-                        val distinctEvents = events.distinctBy { it.episode }.sortedBy { it.episode }
-                        distinctEvents.forEach { event ->
-                            list.add(
-                                schedule.copy(
-                                    weekday = weekday,
-                                    nextEpisodeNumber = event.episode,
-                                    nextEpisodeAtUtc = event.airAtUtc,
-                                    timeCst = TimeUtils.formatToCstTime(event.airAtUtc).ifBlank { schedule.timeCst },
-                                    timeJst = TimeUtils.formatToJstTime(event.airAtUtc).ifBlank { schedule.timeJst },
-                                ),
-                            )
-                        }
-                    }
-                }
-
-                // 2. 没有在 air_events 出现过的番剧（如纯静态 bangumi-data 或单周兜底）
-                allSchedules.forEach { schedule ->
-                    if (schedule.bgmId in seenSubjectIdsOnThisDay) return@forEach
-                    if (schedule.bgmId in subjectIdsWithEvents) return@forEach
-
-                    if (schedule.nextEpisodeAtUtc.isNotBlank()) {
-                        val scheduleDate = TimeUtils.formatIsoToCstDate(schedule.nextEpisodeAtUtc)
-                        if (scheduleDate == dateStr) {
-                            list.add(schedule.copy(weekday = weekday))
-                        }
-                    } else if (schedule.weekday == weekday && item.dayOffset in currentWeekRange) {
-                        list.add(schedule)
-                    }
-                }
-            }
+            val dayMap =
+                scheduleDays.mapIndexed { pageIndex, targetDay ->
+                    pageIndex to
+                        ScheduleDayProjector.projectSchedulesForDay(
+                            rawSchedules = rawSchedules,
+                            allAirEvents = allAirEvents,
+                            targetDay = targetDay,
+                            allowAdult = userSettings.showRestrictedContent,
+                            currentWeekRange = currentWeekRange,
+                        )
+                }.toMap()
 
             // 保持对 1..7 周视图的向下兼容
             val weeklyMap = (1..7).associateWith { mutableListOf<AirSchedule>() }
@@ -499,15 +466,14 @@ class ScheduleViewModel(
                 .onSuccess {
                     val msg =
                         if (targetType == CollectionType.DOING) {
-                            ScheduleUserMessage(R.string.feature_schedule_msg_watching_added)
+                            ScheduleUserMessage.WatchingAdded
                         } else {
-                            ScheduleUserMessage(R.string.feature_schedule_msg_watching_removed)
+                            ScheduleUserMessage.WatchingRemoved
                         }
                     _userMessage.send(msg)
                 }.onError { _, message ->
                     _userMessage.send(
-                        ScheduleUserMessage(
-                            R.string.feature_schedule_msg_watch_failed,
+                        ScheduleUserMessage.WatchFailed(
                             serverMessage = message.ifBlank { null },
                         ),
                     )
@@ -553,21 +519,23 @@ class ScheduleViewModel(
 
         fun currentLocalDate(): LocalDate = LocalDate.now(CST_ZONE_ID)
 
-        fun calculateDateItems(today: LocalDate): List<WeekdayDateItem> =
-            (-6..6).mapIndexed { index, offset ->
-                val date = today.plusDays(offset.toLong())
-                val weekday = date.dayOfWeek.value
-                val weekdayLabel = TimeUtils.weekdayCnLabel(weekday)
-                WeekdayDateItem(
-                    weekday = weekday,
-                    weekdayLabel = weekdayLabel,
-                    dateLabel = "${date.monthValue}/${date.dayOfMonth}",
-                    isToday = offset == 0,
-                    pageIndex = index,
-                    dateString = date.toString(),
-                    dayOffset = offset,
-                )
-            }
+        fun calculateDateItems(today: LocalDate): List<WeekdayDateItem> {
+            val kmpToday = kotlinx.datetime.LocalDate(today.year, today.monthValue, today.dayOfMonth)
+            return ScheduleDayProjector
+                .buildDayTabs(kmpToday)
+                .mapIndexed { index, day ->
+                    val date = today.plusDays(day.dayOffset.toLong())
+                    WeekdayDateItem(
+                        weekday = day.weekday,
+                        weekdayLabel = TimeUtils.weekdayCnLabel(day.weekday),
+                        dateLabel = "${date.monthValue}/${date.dayOfMonth}",
+                        isToday = day.isToday,
+                        pageIndex = index,
+                        dateString = day.dateString,
+                        dayOffset = day.dayOffset,
+                    )
+                }
+        }
     }
 
 /** 一次刷新动作的命令态快照，归类说明见 [ScheduleViewModel.refreshState] */
