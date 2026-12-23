@@ -719,11 +719,14 @@ fn main() {
         let build_path = root.join(m).join("build.gradle.kts");
         if build_path.exists() {
             let task_prefix = format!(":{}", m.replace('/', ":"));
-            spotless_targets.push(format!("{}:spotlessApply", task_prefix));
             let content = fs::read_to_string(&build_path).unwrap_or_default();
+            // 纯 iOS KMP 导出壳模块（无 Android / minibgm convention 插件）不挂载 Android 单测与 spotless
+            if content.contains("minibgm.") || content.contains("spotless") {
+                spotless_targets.push(format!("{}:spotlessApply", task_prefix));
+            }
             if content.contains("minibgm.kmp") {
                 test_tasks.push(format!("{}:testAndroid", task_prefix));
-            } else {
+            } else if content.contains("minibgm.android") {
                 test_tasks.push(format!("{}:testDebugUnitTest", task_prefix));
             }
         }
@@ -1131,7 +1134,7 @@ fn handle_quick_mode(root: &Path, opts: &CliOptions) {
             let content = fs::read_to_string(&build_file).unwrap_or_default();
             if content.contains("minibgm.kmp") {
                 tasks.push(format!("{}:testAndroid", task_prefix));
-            } else {
+            } else if content.contains("minibgm.android") {
                 tasks.push(format!("{}:testDebugUnitTest", task_prefix));
             }
         } else {

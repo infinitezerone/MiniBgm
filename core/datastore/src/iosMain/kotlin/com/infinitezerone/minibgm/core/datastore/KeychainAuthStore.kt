@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import platform.CoreFoundation.CFDictionaryRef
 import platform.CoreFoundation.CFTypeRefVar
 import platform.Foundation.CFBridgingRelease
@@ -51,7 +50,6 @@ private const val KEYCHAIN_ACCOUNT = "auth_tokens_state"
 class KeychainAuthStore :
     TokenProvider,
     SecureSecretStore {
-    private val json = Json { ignoreUnknownKeys = true }
     private val stateFlow = MutableStateFlow(readState())
 
     override val hasTokens: Flow<Boolean> =
@@ -152,7 +150,7 @@ class KeychainAuthStore :
         if (updated == AuthTokensState()) {
             deleteKeychainValue()
         } else {
-            writeKeychainValue(json.encodeToString(AuthTokensState.serializer(), updated))
+            writeKeychainValue(datastoreJson.encodeToString(AuthTokensState.serializer(), updated))
         }
         stateFlow.value = updated
     }
@@ -160,7 +158,7 @@ class KeychainAuthStore :
     private fun readState(): AuthTokensState {
         val raw = readKeychainValue() ?: return AuthTokensState()
         return runCatching {
-            json.decodeFromString(AuthTokensState.serializer(), raw)
+            datastoreJson.decodeFromString(AuthTokensState.serializer(), raw)
         }.getOrDefault(AuthTokensState())
     }
 

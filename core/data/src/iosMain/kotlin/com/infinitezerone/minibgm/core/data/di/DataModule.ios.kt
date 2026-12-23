@@ -10,18 +10,18 @@ import com.infinitezerone.minibgm.core.data.download.TorrentStreamEngine
 import com.infinitezerone.minibgm.core.data.repository.TorrentRepository
 import com.infinitezerone.minibgm.core.data.repository.UpdateRepository
 import com.infinitezerone.minibgm.core.data.repository.UpdateRepositoryImpl
+import com.infinitezerone.minibgm.core.data.seasonal.IosSeasonalDiskCache
 import com.infinitezerone.minibgm.core.data.seasonal.SeasonalDiskCache
+import com.infinitezerone.minibgm.core.data.util.IosNetworkMonitor
 import com.infinitezerone.minibgm.core.data.util.NetworkMonitor
 import com.infinitezerone.minibgm.core.model.DownloadState
 import com.infinitezerone.minibgm.core.model.DownloadStorageUsage
 import com.infinitezerone.minibgm.core.model.TorrentAppInfo
 import com.infinitezerone.minibgm.core.model.TorrentStreamState
 import com.infinitezerone.minibgm.core.model.TorrentTask
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.flowOf
 import org.koin.dsl.module
 
 /**
@@ -31,11 +31,7 @@ import org.koin.dsl.module
  */
 val platformDataModule =
     module {
-        single<NetworkMonitor> {
-            object : NetworkMonitor {
-                override val isOnline: Flow<Boolean> = flowOf(true)
-            }
-        }
+        single<NetworkMonitor> { IosNetworkMonitor() }
         single<CrashLogRepository> {
             object : CrashLogRepository {
                 override suspend fun latest(): CrashLog? = null
@@ -43,23 +39,7 @@ val platformDataModule =
                 override suspend fun clear() = Unit
             }
         }
-        single<SeasonalDiskCache> {
-            val cache = mutableMapOf<String, String>()
-            object : SeasonalDiskCache {
-                override suspend fun get(seasonKey: String): String? = cache[seasonKey]
-
-                override suspend fun put(
-                    seasonKey: String,
-                    jsonContent: String,
-                ) {
-                    cache[seasonKey] = jsonContent
-                }
-
-                override suspend fun clear() {
-                    cache.clear()
-                }
-            }
-        }
+        single<SeasonalDiskCache> { IosSeasonalDiskCache() }
         single<TorrentFeedDiskCache> {
             object : TorrentFeedDiskCache {
                 override suspend fun get(key: String): String? = null

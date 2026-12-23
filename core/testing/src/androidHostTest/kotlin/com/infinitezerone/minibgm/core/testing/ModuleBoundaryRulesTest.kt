@@ -251,7 +251,7 @@ class ModuleBoundaryRulesTest : ArchitectureRuleTestSupport() {
             listOf(
                 "core/network/src/commonMain/kotlin/com/infinitezerone/minibgm/core/network/BgmHttpClient.kt",
                 "core/ai/src/commonMain/kotlin/com/infinitezerone/minibgm/core/ai/AiJson.kt",
-                "core/datastore/src/androidMain/kotlin/com/infinitezerone/minibgm/core/datastore/UserPreferencesSerializer.kt",
+                "core/datastore/src/commonMain/kotlin/com/infinitezerone/minibgm/core/datastore/DatastoreJson.kt",
             )
         val pattern = Regex("""\bJson\s*\{""")
         val violations = mutableListOf<String>()
