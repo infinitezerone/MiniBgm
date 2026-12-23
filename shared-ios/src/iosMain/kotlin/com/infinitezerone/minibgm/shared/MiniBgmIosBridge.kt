@@ -6,12 +6,14 @@ import com.infinitezerone.minibgm.core.data.di.dataModule
 import com.infinitezerone.minibgm.core.data.di.platformDataModule
 import com.infinitezerone.minibgm.core.data.repository.AuthRepository
 import com.infinitezerone.minibgm.core.data.repository.CollectionRepository
+import com.infinitezerone.minibgm.core.data.repository.CommunityRepository
 import com.infinitezerone.minibgm.core.data.repository.ScheduleRepository
 import com.infinitezerone.minibgm.core.data.repository.SearchRepository
 import com.infinitezerone.minibgm.core.data.repository.SettingsRepository
 import com.infinitezerone.minibgm.core.data.repository.SubjectRepository
 import com.infinitezerone.minibgm.shared.presentation.schedule.SharedScheduleViewModel
 import com.infinitezerone.minibgm.shared.presentation.search.SharedSearchViewModel
+import com.infinitezerone.minibgm.shared.presentation.subject.SharedSubjectDetailViewModel
 import com.infinitezerone.minibgm.core.database.di.databaseModule
 import com.infinitezerone.minibgm.core.datastore.di.datastoreModule
 import com.infinitezerone.minibgm.core.model.CollectionType
@@ -154,6 +156,21 @@ object MiniBgmIosBridge {
             is AppResult.Error -> throw IllegalStateException(result.message, result.throwable)
             AppResult.Loading -> emptyList()
         }
+    }
+
+    fun createSubjectDetailViewModel(subjectId: Long): IosSubjectDetailViewModel {
+        val k = requireKoin()
+        return IosSubjectDetailViewModel(
+            shared =
+                SharedSubjectDetailViewModel(
+                    subjectRepository = k.get<SubjectRepository>(),
+                    subjectId = subjectId,
+                    collectionRepository = k.get<CollectionRepository>(),
+                    communityRepository = k.get<CommunityRepository>(),
+                    authRepository = k.get<AuthRepository>(),
+                    searchRepository = k.get<SearchRepository>(),
+                ),
+        )
     }
 
     suspend fun getSubjectDetail(subjectId: Long): IosSubjectDetail {
