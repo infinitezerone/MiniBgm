@@ -13,7 +13,9 @@ import com.infinitezerone.minibgm.core.network.BgmHttpClient
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.encodeToString
-import java.util.UUID
+import kotlin.time.Clock
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 internal class AssistantRepositoryImpl(
     private val assistantMessageDao: AssistantMessageDao,
@@ -24,9 +26,10 @@ internal class AssistantRepositoryImpl(
             entities.map { it.toModel() }
         }
 
+    @OptIn(ExperimentalUuidApi::class)
     override suspend fun createSession(title: String): String {
-        val id = UUID.randomUUID().toString()
-        val now = System.currentTimeMillis()
+        val id = Uuid.random().toString()
+        val now = Clock.System.now().toEpochMilliseconds()
         assistantSessionDao.insertSession(
             AssistantSessionEntity(id = id, title = title, createdAt = now, updatedAt = now),
         )
@@ -56,7 +59,7 @@ internal class AssistantRepositoryImpl(
         message: AssistantChatMessage,
     ) {
         assistantMessageDao.insertMessage(message.toEntity(sessionId))
-        assistantSessionDao.touchSession(sessionId, System.currentTimeMillis())
+        assistantSessionDao.touchSession(sessionId, Clock.System.now().toEpochMilliseconds())
     }
 
     override suspend fun deleteMessage(

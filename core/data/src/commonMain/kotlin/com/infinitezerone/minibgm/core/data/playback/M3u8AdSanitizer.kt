@@ -194,8 +194,11 @@ object M3u8AdSanitizer {
 
         val strippedDuration = validBlocks.filterIndexed { idx, _ -> idx in adCandidateIndices }.sumOf { it.duration }
         val strippedCount = validBlocks.filterIndexed { idx, _ -> idx in adCandidateIndices }.sumOf { it.segmentCount }
+        val strippedHundredths = kotlin.math.round(strippedDuration * 100.0).toLong()
+        val strippedWhole = strippedHundredths / 100L
+        val strippedFrac = (strippedHundredths % 100L).let { if (it < 0L) -it else it }.toString().padStart(2, '0')
         logger.i {
-            "剥离广告成功: 剔除 ${adCandidateIndices.size} 处广告段落, 共 $strippedCount 个切片, 累计时长 %.2fs".format(strippedDuration)
+            "剥离广告成功: 剔除 ${adCandidateIndices.size} 处广告段落, 共 $strippedCount 个切片, 累计时长 $strippedWhole.${strippedFrac}s"
         }
 
         return resultLines.joinToString("\n")

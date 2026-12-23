@@ -6,6 +6,7 @@ import com.infinitezerone.minibgm.core.database.entity.PlaybackHistoryEntity
 import com.infinitezerone.minibgm.core.model.PlaybackHistory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlin.time.Clock
 
 /**
  * 观看记录仓库：按分集聚合管理用户在播放器中的观看历史与续播断点。
@@ -104,5 +105,5 @@ private fun PlaybackHistory.toEntity(): PlaybackHistoryEntity =
         sourceName = sourceName,
         positionMs = positionMs,
         durationMs = durationMs,
-        updatedAt = updatedAt.takeIf { it > 0L } ?: System.currentTimeMillis(),
+        updatedAt = updatedAt.takeIf { it > 0L } ?: Clock.System.now().toEpochMilliseconds(),
     )

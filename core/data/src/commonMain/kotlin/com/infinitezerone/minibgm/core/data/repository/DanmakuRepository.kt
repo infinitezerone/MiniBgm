@@ -23,6 +23,7 @@ import kotlinx.serialization.Serializable
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.math.abs
+import kotlin.time.Clock
 
 interface DanmakuRepository {
     /**
@@ -265,7 +266,7 @@ class DanmakuRepositoryImpl(
                     dandanEpisodeId = candidate.episodeId,
                     dandanAnimeTitle = candidate.animeTitle,
                     dandanEpisodeTitle = candidate.episodeTitle,
-                    updatedAt = System.currentTimeMillis(),
+                    updatedAt = Clock.System.now().toEpochMilliseconds(),
                 ),
             )
         }.onFailure {
@@ -407,7 +408,7 @@ class DanmakuRepositoryImpl(
                 "User-Agent" to "MiniBgm/1.0",
             )
         if (id.isNotBlank() && secret.isNotBlank()) {
-            val timestamp = (System.currentTimeMillis() / 1000).toString()
+            val timestamp = (Clock.System.now().toEpochMilliseconds() / 1000).toString()
             val raw = "$id$timestamp$path$secret"
             val signature = Base64.Default.encode(sha256(raw.encodeToByteArray()))
             baseHeaders["X-AppId"] = id
