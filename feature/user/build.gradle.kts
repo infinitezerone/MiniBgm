@@ -17,6 +17,7 @@ androidLibrary {
 }
 
 dependencies {
+    api(project(":shared-presentation"))
     implementation(libs.androidx.webkit)
     implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)

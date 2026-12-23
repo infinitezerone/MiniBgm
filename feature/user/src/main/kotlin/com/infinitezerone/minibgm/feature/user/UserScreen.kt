@@ -69,6 +69,7 @@ import com.infinitezerone.minibgm.core.model.SubjectType
 import com.infinitezerone.minibgm.core.model.UserAvatar
 import com.infinitezerone.minibgm.core.model.UserCollection
 import com.infinitezerone.minibgm.core.model.UserProfile
+import com.infinitezerone.minibgm.shared.presentation.collections.SharedUserCollectionsEvent
 import com.infinitezerone.minibgm.core.navigation.SubjectDetailRoute
 import com.infinitezerone.minibgm.core.navigation.launchStreamingUrl
 import com.infinitezerone.minibgm.core.navigation.launchWebUrl
@@ -126,7 +127,7 @@ fun UserScreen(
     // 打卡/编辑结果反馈：+1 成功给 4 秒撤销口，失败显式提示（列表非空时 state.error 不可见）
     ObserveAsEvents(collectionsViewModel.events) { event ->
         when (event) {
-            is UserCollectionsEvent.ProgressIncremented -> {
+            is SharedUserCollectionsEvent.ProgressIncremented -> {
                 val result =
                     snackbarHostState.showSnackbar(
                         message = context.getString(R.string.feature_user_progress_toast_marked, event.newEp),
@@ -137,11 +138,23 @@ fun UserScreen(
                     collectionsViewModel.undoIncrement(event.previous)
                 }
             }
-            is UserCollectionsEvent.ShowSnackbar -> {
-                val text =
-                    event.message?.takeIf { it.isNotBlank() }
-                        ?: context.getString(event.messageRes)
-                snackbarHostState.showSnackbar(text)
+            SharedUserCollectionsEvent.CollectionUpdated -> {
+                snackbarHostState.showSnackbar(context.getString(R.string.feature_user_collection_updated))
+            }
+            is SharedUserCollectionsEvent.CheckinFailed -> {
+                snackbarHostState.showSnackbar(
+                    event.serverMessage ?: context.getString(R.string.feature_user_checkin_failed),
+                )
+            }
+            is SharedUserCollectionsEvent.UndoFailed -> {
+                snackbarHostState.showSnackbar(
+                    event.serverMessage ?: context.getString(R.string.feature_user_undo_failed),
+                )
+            }
+            is SharedUserCollectionsEvent.UpdateFailed -> {
+                snackbarHostState.showSnackbar(
+                    event.serverMessage ?: context.getString(R.string.feature_user_update_failed),
+                )
             }
         }
     }

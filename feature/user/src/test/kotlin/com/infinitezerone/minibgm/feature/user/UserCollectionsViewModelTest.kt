@@ -2,6 +2,7 @@ package com.infinitezerone.minibgm.feature.user
 
 import com.infinitezerone.minibgm.core.common.AppResult
 import com.infinitezerone.minibgm.core.model.CollectionType
+import com.infinitezerone.minibgm.shared.presentation.collections.SharedUserCollectionsEvent
 import com.infinitezerone.minibgm.core.testing.data.sampleSubject
 import com.infinitezerone.minibgm.core.testing.data.sampleUserCollection
 import com.infinitezerone.minibgm.core.testing.data.sampleUserProfile
@@ -438,7 +439,7 @@ class UserCollectionsViewModelTest {
             assertEquals(8, moved.rate)
             assertEquals("补完了", moved.comment)
             val event = viewModel.events.first()
-            assertTrue(event is UserCollectionsEvent.ShowSnackbar && event.messageRes == R.string.feature_user_collection_updated)
+            assertEquals(SharedUserCollectionsEvent.CollectionUpdated, event)
         }
 
     @Test
@@ -468,11 +469,7 @@ class UserCollectionsViewModelTest {
             val restored = state.collectionsByType[CollectionType.DOING].orEmpty().single()
             assertEquals(sampleUserCollection, restored)
             val event = viewModel.events.first()
-            assertTrue(
-                event is UserCollectionsEvent.ShowSnackbar &&
-                    event.messageRes == R.string.feature_user_update_failed &&
-                    event.message == "网络异常",
-            )
+            assertEquals(SharedUserCollectionsEvent.UpdateFailed(serverMessage = "网络异常"), event)
         }
 
     @Test
@@ -488,8 +485,8 @@ class UserCollectionsViewModelTest {
             advanceUntilIdle()
 
             val event = viewModel.events.first()
-            assertTrue(event is UserCollectionsEvent.ProgressIncremented)
-            event as UserCollectionsEvent.ProgressIncremented
+            assertTrue(event is SharedUserCollectionsEvent.ProgressIncremented)
+            event as SharedUserCollectionsEvent.ProgressIncremented
             assertEquals(sampleUserCollection.epStatus, event.previous.epStatus)
             assertEquals(sampleUserCollection.epStatus + 1, event.newEp)
 
@@ -527,6 +524,6 @@ class UserCollectionsViewModelTest {
             )
             // 且失败必须以事件显式提示，不能只写 state.error（列表非空时不可见）
             val event = viewModel.events.first()
-            assertTrue(event is UserCollectionsEvent.ShowSnackbar && event.messageRes == R.string.feature_user_checkin_failed)
+            assertEquals(SharedUserCollectionsEvent.CheckinFailed(serverMessage = "网络异常"), event)
         }
 }
