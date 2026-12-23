@@ -89,6 +89,13 @@ class CollectionRepositoryImplTest {
             type: Int,
         ): Flow<List<UserCollectionEntity>> = stored.map { list -> list.filter { it.userId == userId && it.type == type } }
 
+        override fun observePendingUploadCollections(userId: Long): Flow<List<UserCollectionEntity>> =
+            stored.map { list ->
+                list
+                    .filter { it.userId == userId && it.syncState == "PENDING_UPLOAD" }
+                    .sortedBy { it.localUpdatedAt }
+            }
+
         override fun getCollectionBySubjectId(
             userId: Long,
             subjectId: Long,

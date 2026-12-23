@@ -6,8 +6,15 @@ struct SubjectDetailView: View {
     let initialTitle: String
 
     @State private var detail: IosSubjectDetail?
+    @State private var collection: IosCollectionItem?
     @State private var isLoading = true
     @State private var errorMessage: String?
+
+    private let collectionTypes: [(Int32, String)] = [
+        (1, "想看"),
+        (3, "在看"),
+        (2, "看过"),
+    ]
 
     var body: some View {
         ScrollView {
@@ -58,6 +65,70 @@ struct SubjectDetailView: View {
                         }
                     }
 
+                    // ── 免登录本地追番 + Outbox 打卡区 ──
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Text("追番进度")
+                                .font(.headline)
+                            Spacer()
+                            if collection?.isPendingUpload == true {
+                                Text("本地待同步")
+                                    .font(.caption2)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(Color.orange.opacity(0.15))
+                                    .foregroundStyle(.orange)
+                                    .clipShape(Capsule())
+                            }
+                        }
+
+                        HStack(spacing: 8) {
+                            ForEach(collectionTypes, id: \.0) { type, label in
+                                let isSelected = collection?.type == type
+                                Button {
+                                    Task { await setStatus(detail: detail, type: type) }
+                                } label: {
+                                    Text(label)
+                                        .font(.subheadline.weight(.medium))
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(.bordered)
+                                .tint(isSelected ? .accentColor : .secondary)
+                            }
+                        }
+
+                        if let collection {
+                            HStack {
+                                Text(
+                                    detail.totalEpisodes > 0
+                                        ? "已看 \(collection.epStatus) / \(detail.totalEpisodes) 话"
+                                        : "已看 \(collection.epStatus) 话"
+                                )
+                                .font(.subheadline.monospacedDigit())
+                                Spacer()
+                                Button {
+                                    Task { await updateEp(detail: detail, ep: max(0, collection.epStatus - 1)) }
+                                } label: {
+                                    Image(systemName: "minus.circle")
+                                        .font(.title3)
+                                }
+                                .disabled(collection.epStatus <= 0)
+
+                                Button {
+                                    Task { await updateEp(detail: detail, ep: collection.epStatus + 1) }
+                                } label: {
+                                    Label("+1 打卡", systemImage: "plus.circle.fill")
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .controlSize(.small)
+                                .disabled(detail.totalEpisodes > 0 && collection.epStatus >= detail.totalEpisodes)
+                            }
+                        }
+                    }
+                    .padding()
+                    .background(Color(.secondarySystemBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+
                     if !detail.tags.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
@@ -89,7 +160,9 @@ struct SubjectDetailView: View {
         .navigationTitle(detail?.title ?? initialTitle)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: subjectId) {
-            await loadDetail()
+            async let detailTask: Void = loadDetail()
+            async let collectionTask: Void = observeCollection()
+            _ = await (detailTask, collectionTask)
         }
     }
 
@@ -104,5 +177,47 @@ struct SubjectDetailView: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func observeCollection() async {
+        do {
+            for try await item in MiniBgmIosBridge.shared.observeCollection(subjectId: subjectId).asAsyncSequence() {
+                collection = item
+            }
+        } catch is CancellationError {
+            // 忽略正常取消
+        } catch {
+            // 忽略
+        }
+    }
+
+    private func setStatus(detail: IosSubjectDetail, type: Int32) async {
+        let ep: Int32
+        if type == 2 && detail.totalEpisodes > 0 {
+            ep = detail.totalEpisodes
+        } else {
+            ep = collection?.epStatus ?? 0
+        }
+        try? await MiniBgmIosBridge.shared.saveLocalCollection(
+            subjectId: detail.id,
+            title: detail.title,
+            coverUrl: detail.coverUrl,
+            totalEpisodes: detail.totalEpisodes,
+            type: type,
+            epStatus: ep
+        )
+    }
+
+    private func updateEp(detail: IosSubjectDetail, ep: Int32) async {
+        let targetType: Int32 =
+            (detail.totalEpisodes > 0 && ep >= detail.totalEpisodes) ? 2 : (collection?.type ?? 3)
+        try? await MiniBgmIosBridge.shared.saveLocalCollection(
+            subjectId: detail.id,
+            title: detail.title,
+            coverUrl: detail.coverUrl,
+            totalEpisodes: detail.totalEpisodes,
+            type: targetType,
+            epStatus: ep
+        )
     }
 }

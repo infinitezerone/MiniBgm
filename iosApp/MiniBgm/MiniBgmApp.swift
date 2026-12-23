@@ -14,6 +14,10 @@ struct MiniBgmApp: App {
                     .tabItem {
                         Label("排期", systemImage: "calendar")
                     }
+                CollectionsView()
+                    .tabItem {
+                        Label("收藏", systemImage: "bookmark.fill")
+                    }
                 SearchView()
                     .tabItem {
                         Label("搜索", systemImage: "magnifyingglass")

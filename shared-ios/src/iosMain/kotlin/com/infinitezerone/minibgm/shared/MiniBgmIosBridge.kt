@@ -2,12 +2,18 @@ package com.infinitezerone.minibgm.shared
 
 import com.infinitezerone.minibgm.core.ai.di.aiModule
 import com.infinitezerone.minibgm.core.common.AppResult
+import com.infinitezerone.minibgm.core.common.TimeUtils
+import com.infinitezerone.minibgm.core.common.TokenProvider
 import com.infinitezerone.minibgm.core.data.di.dataModule
 import com.infinitezerone.minibgm.core.data.di.platformDataModule
 import com.infinitezerone.minibgm.core.data.repository.ScheduleRepository
 import com.infinitezerone.minibgm.core.data.repository.SearchRepository
 import com.infinitezerone.minibgm.core.data.repository.SubjectRepository
+import com.infinitezerone.minibgm.core.database.dao.UserCollectionDao
 import com.infinitezerone.minibgm.core.database.di.databaseModule
+import com.infinitezerone.minibgm.core.database.entity.LOCAL_GUEST_USER_ID
+import com.infinitezerone.minibgm.core.database.entity.SYNC_STATE_PENDING_UPLOAD
+import com.infinitezerone.minibgm.core.database.entity.UserCollectionEntity
 import com.infinitezerone.minibgm.core.datastore.di.datastoreModule
 import com.infinitezerone.minibgm.core.model.AirSchedule
 import com.infinitezerone.minibgm.core.model.Subject
@@ -17,6 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.koin.core.Koin
 import org.koin.core.context.startKoin
+import kotlin.time.Clock
 
 /** SwiftUI 侧轻量排期条目模型（避免暴露 Kotlin 内部集合/默认值细节）。 */
 data class IosScheduleItem(
@@ -53,6 +60,17 @@ data class IosSubjectDetail(
     val tags: List<String>,
 )
 
+/** SwiftUI 侧轻量本地收藏/追番模型（含 Outbox 同步状态）。 */
+data class IosCollectionItem(
+    val subjectId: Long,
+    val title: String,
+    val coverUrl: String,
+    val totalEpisodes: Int,
+    val type: Int,
+    val epStatus: Int,
+    val isPendingUpload: Boolean,
+)
+
 /**
  * MiniBgm iOS 无视频版共享业务入口（Koin + Kotlin 2.5 Swift Export 协程 API）。
  *
@@ -86,6 +104,9 @@ object MiniBgmIosBridge {
             start()
             checkNotNull(koin) { "MiniBgmIosBridge Koin failed to initialize" }
         }
+
+    private suspend fun activeOrGuestUserId(): Long =
+        requireKoin().get<TokenProvider>().activeUserId.first() ?: LOCAL_GUEST_USER_ID
 
     fun observeSchedulesForWeekday(weekday: Int): Flow<List<IosScheduleItem>> =
         requireKoin()
@@ -133,6 +154,60 @@ object MiniBgmIosBridge {
         }
     }
 
+    // ── Local-first 免登录收藏 + Outbox（PENDING_UPLOAD） ──
+
+    fun observeCollections(type: Int): Flow<List<IosCollectionItem>> =
+        requireKoin()
+            .get<UserCollectionDao>()
+            .getCollectionsByType(LOCAL_GUEST_USER_ID, type)
+            .map { list -> list.map { it.toIosCollectionItem() } }
+
+    fun observeCollection(subjectId: Long): Flow<IosCollectionItem?> =
+        requireKoin()
+            .get<UserCollectionDao>()
+            .getCollectionBySubjectId(LOCAL_GUEST_USER_ID, subjectId)
+            .map { it?.toIosCollectionItem() }
+
+    fun observePendingUploadCount(): Flow<Int> =
+        requireKoin()
+            .get<UserCollectionDao>()
+            .observePendingUploadCollections(LOCAL_GUEST_USER_ID)
+            .map { it.size }
+
+    suspend fun saveLocalCollection(
+        subjectId: Long,
+        title: String,
+        coverUrl: String,
+        totalEpisodes: Int,
+        type: Int,
+        epStatus: Int,
+    ) {
+        val userId = activeOrGuestUserId()
+        val nowMillis = Clock.System.now().toEpochMilliseconds()
+        val clampedEp =
+            if (totalEpisodes > 0) epStatus.coerceIn(0, totalEpisodes) else epStatus.coerceAtLeast(0)
+        val entity =
+            UserCollectionEntity(
+                userId = userId,
+                subjectId = subjectId,
+                subjectType = 2,
+                type = type,
+                epStatus = clampedEp,
+                updatedAt = TimeUtils.isoUtcFromEpochMillis(nowMillis),
+                syncState = SYNC_STATE_PENDING_UPLOAD,
+                localUpdatedAt = nowMillis,
+                title = title,
+                coverUrl = coverUrl,
+                totalEpisodes = totalEpisodes,
+            )
+        requireKoin().get<UserCollectionDao>().insertCollection(entity)
+    }
+
+    suspend fun removeLocalCollection(subjectId: Long) {
+        val userId = activeOrGuestUserId()
+        requireKoin().get<UserCollectionDao>().deleteBySubjectId(userId, subjectId)
+    }
+
     private fun AirSchedule.toIosItem(): IosScheduleItem =
         IosScheduleItem(
             bgmId = bgmId,
@@ -166,5 +241,16 @@ object MiniBgmIosBridge {
             totalEpisodes = if (totalEpisodes > 0) totalEpisodes else eps,
             ratingScore = rating?.score ?: 0.0,
             tags = tags.take(8).map { it.name },
+        )
+
+    private fun UserCollectionEntity.toIosCollectionItem(): IosCollectionItem =
+        IosCollectionItem(
+            subjectId = subjectId,
+            title = title.ifBlank { "条目 #$subjectId" },
+            coverUrl = coverUrl,
+            totalEpisodes = totalEpisodes,
+            type = type,
+            epStatus = epStatus,
+            isPendingUpload = syncState == SYNC_STATE_PENDING_UPLOAD,
         )
 }

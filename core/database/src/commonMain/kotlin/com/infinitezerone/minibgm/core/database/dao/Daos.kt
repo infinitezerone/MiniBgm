@@ -183,6 +183,9 @@ interface UserCollectionDao {
         type: Int,
     ): Flow<List<UserCollectionEntity>>
 
+    @Query("SELECT * FROM user_collections WHERE userId = :userId AND syncState = 'PENDING_UPLOAD' ORDER BY localUpdatedAt ASC")
+    fun observePendingUploadCollections(userId: Long): Flow<List<UserCollectionEntity>>
+
     /**
      * 追番足迹聚合（在看状态，type = 3）：在看部数、在看中累计追集、
      * 本月有打卡动作的部数与最近一次打卡时刻。

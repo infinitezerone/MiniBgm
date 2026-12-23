@@ -86,6 +86,10 @@ data class AirEventEntity(
  * 仅用于时刻表「我追的」过滤、桌面小组件、开播提醒以及打卡时的本地秒级响应。
  * 个人评分与长短评属于展示层数据，由远端实时下发，不在此表持久化。
  */
+const val LOCAL_GUEST_USER_ID: Long = 0L
+const val SYNC_STATE_SYNCED: String = "SYNCED"
+const val SYNC_STATE_PENDING_UPLOAD: String = "PENDING_UPLOAD"
+
 @Entity(
     tableName = "user_collections",
     primaryKeys = ["userId", "subjectId"],
@@ -100,6 +104,16 @@ data class UserCollectionEntity(
     val type: Int,
     val epStatus: Int,
     val updatedAt: String,
+    /** Outbox 同步状态：SYNCED（已与远端一致）/ PENDING_UPLOAD（本地新增或修改，待登录后上传） */
+    val syncState: String = SYNC_STATE_SYNCED,
+    /** 本地最后修改时间戳（epoch 毫秒），供首次登录冲突合并比新旧 */
+    val localUpdatedAt: Long = 0L,
+    /** 离线列表展示缓存：条目标题（可选） */
+    val title: String = "",
+    /** 离线列表展示缓存：封面地址（可选） */
+    val coverUrl: String = "",
+    /** 离线列表展示缓存：总话数（可选） */
+    val totalEpisodes: Int = 0,
 )
 
 /**
