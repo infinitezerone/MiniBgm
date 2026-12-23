@@ -6,8 +6,11 @@ import com.infinitezerone.minibgm.core.common.TokenProvider
 import com.infinitezerone.minibgm.core.common.UserDataClearable
 import com.infinitezerone.minibgm.core.common.runCatchingCancellable
 import com.infinitezerone.minibgm.core.database.dao.UserCollectionDao
+import com.infinitezerone.minibgm.core.database.entity.LOCAL_GUEST_USER_ID
+import com.infinitezerone.minibgm.core.database.entity.SYNC_STATE_PENDING_UPLOAD
 import com.infinitezerone.minibgm.core.database.entity.UserCollectionEntity
 import com.infinitezerone.minibgm.core.model.CollectionType
+import com.infinitezerone.minibgm.core.model.LocalCollectionRecord
 import com.infinitezerone.minibgm.core.model.UserCollection
 import com.infinitezerone.minibgm.core.network.BangumiApiService
 import com.infinitezerone.minibgm.core.network.BgmNetworkException
@@ -27,6 +30,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.time.Clock
 
 interface CollectionRepository : UserDataClearable {
     /** 观察指定条目的收藏状态（响应式绑定当前活跃账号） */
@@ -129,6 +133,30 @@ interface CollectionRepository : UserDataClearable {
 
     /** 切换条目的囤番状态 */
     suspend fun toggleBingeSubject(subjectId: Long)
+
+    // ── Local-first 免登录收藏 + Outbox（PENDING_UPLOAD） ──
+
+    /** 观察本地追番/收藏列表（未登录时读取访客区，登录后读取活跃账号区） */
+    fun observeLocalCollections(type: CollectionType): Flow<List<LocalCollectionRecord>> = flowOf(emptyList())
+
+    /** 观察单条本地追番/收藏记录 */
+    fun observeLocalCollection(subjectId: Long): Flow<LocalCollectionRecord?> = flowOf(null)
+
+    /** 观察待上传（PENDING_UPLOAD）条目总数 */
+    fun observePendingUploadCount(): Flow<Int> = flowOf(0)
+
+    /** 写入或更新本地追番/收藏记录（标记 PENDING_UPLOAD，支持免登录与离线打卡） */
+    suspend fun saveLocalCollection(
+        subjectId: Long,
+        title: String,
+        coverUrl: String,
+        totalEpisodes: Int,
+        type: CollectionType,
+        epStatus: Int,
+    ) = Unit
+
+    /** 删除指定条目的本地追番/收藏记录 */
+    suspend fun removeLocalCollection(subjectId: Long) = Unit
 }
 
 /**
@@ -758,6 +786,70 @@ internal class CollectionRepositoryImpl(
         userPreferences?.toggleBingeSubject(subjectId)
     }
 
+    override fun observeLocalCollections(type: CollectionType): Flow<List<LocalCollectionRecord>> =
+        activeUserIdFlow
+            .flatMapLatest { userId ->
+                val targetUserId = userId ?: LOCAL_GUEST_USER_ID
+                userCollectionDao
+                    .getCollectionsByType(targetUserId, type.value)
+                    .map { list -> list.map { it.asLocalRecord() } }
+            }.distinctUntilChanged()
+            .flowOn(Dispatchers.Default)
+
+    override fun observeLocalCollection(subjectId: Long): Flow<LocalCollectionRecord?> =
+        activeUserIdFlow
+            .flatMapLatest { userId ->
+                val targetUserId = userId ?: LOCAL_GUEST_USER_ID
+                userCollectionDao
+                    .getCollectionBySubjectId(targetUserId, subjectId)
+                    .map { it?.asLocalRecord() }
+            }.distinctUntilChanged()
+            .flowOn(Dispatchers.Default)
+
+    override fun observePendingUploadCount(): Flow<Int> =
+        activeUserIdFlow
+            .flatMapLatest { userId ->
+                val targetUserId = userId ?: LOCAL_GUEST_USER_ID
+                userCollectionDao
+                    .observePendingUploadCollections(targetUserId)
+                    .map { it.size }
+            }.distinctUntilChanged()
+            .flowOn(Dispatchers.Default)
+
+    override suspend fun saveLocalCollection(
+        subjectId: Long,
+        title: String,
+        coverUrl: String,
+        totalEpisodes: Int,
+        type: CollectionType,
+        epStatus: Int,
+    ) {
+        val targetUserId = activeUserIdFlow.first() ?: LOCAL_GUEST_USER_ID
+        val nowMillis = Clock.System.now().toEpochMilliseconds()
+        val clampedEp =
+            if (totalEpisodes > 0) epStatus.coerceIn(0, totalEpisodes) else epStatus.coerceAtLeast(0)
+        val entity =
+            UserCollectionEntity(
+                userId = targetUserId,
+                subjectId = subjectId,
+                subjectType = 2,
+                type = type.value,
+                epStatus = clampedEp,
+                updatedAt = TimeUtils.isoUtcFromEpochMillis(nowMillis),
+                syncState = SYNC_STATE_PENDING_UPLOAD,
+                localUpdatedAt = nowMillis,
+                title = title,
+                coverUrl = coverUrl,
+                totalEpisodes = totalEpisodes,
+            )
+        userCollectionDao.insertCollection(entity)
+    }
+
+    override suspend fun removeLocalCollection(subjectId: Long) {
+        val targetUserId = activeUserIdFlow.first() ?: LOCAL_GUEST_USER_ID
+        userCollectionDao.deleteBySubjectId(targetUserId, subjectId)
+    }
+
     private companion object {
         const val COLLECTIONS_SYNC_THROTTLE_MILLIS = 6L * 60L * 60L * 1000L // 6 小时节流
         const val RETRY_COOL_DOWN_MILLIS = 5L * 60L * 1000L // 5 分钟重试冷却期
@@ -786,4 +878,16 @@ fun UserCollection.asEntity(userId: Long): UserCollectionEntity =
         type = type,
         epStatus = epStatus,
         updatedAt = updatedAt,
+    )
+
+fun UserCollectionEntity.asLocalRecord(): LocalCollectionRecord =
+    LocalCollectionRecord(
+        subjectId = subjectId,
+        title = title.ifBlank { "条目 #$subjectId" },
+        coverUrl = coverUrl,
+        totalEpisodes = totalEpisodes,
+        type = CollectionType.fromValue(type),
+        epStatus = epStatus,
+        isPendingUpload = syncState == SYNC_STATE_PENDING_UPLOAD,
+        localUpdatedAt = localUpdatedAt,
     )
