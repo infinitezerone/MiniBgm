@@ -8,6 +8,9 @@ import com.infinitezerone.minibgm.core.data.repository.CollectionRepository
 import com.infinitezerone.minibgm.core.data.repository.ScheduleRepository
 import com.infinitezerone.minibgm.core.data.repository.SearchRepository
 import com.infinitezerone.minibgm.core.data.repository.SubjectRepository
+import com.infinitezerone.minibgm.core.data.schedule.ScheduleDayTab
+import com.infinitezerone.minibgm.core.data.schedule.ScheduleStateHolder
+import com.infinitezerone.minibgm.core.data.schedule.SharedScheduleEntry
 import com.infinitezerone.minibgm.core.database.di.databaseModule
 import com.infinitezerone.minibgm.core.datastore.di.datastoreModule
 import com.infinitezerone.minibgm.core.model.AirSchedule
@@ -22,17 +25,83 @@ import kotlinx.coroutines.flow.map
 import org.koin.core.Koin
 import org.koin.core.context.startKoin
 
-/** SwiftUI 侧轻量排期条目模型（避免暴露 Kotlin 内部集合/默认值细节）。 */
+/** SwiftUI 侧轻量排期自然日标签模型。 */
+data class IosScheduleDay(
+    val dateString: String,
+    val weekday: Int,
+    val shortDate: String,
+    val weekdayLabel: String,
+    val isToday: Boolean,
+)
+
+/** SwiftUI 侧轻量排期条目模型（含自然日与已播/待播标记）。 */
 data class IosScheduleItem(
     val bgmId: Long,
     val title: String,
     val coverUrl: String,
     val timeText: String,
-    val nextEpisodeNumber: Int,
+    val episodeNumber: Int,
     val totalEpisodes: Int,
     val ratingScore: Double,
-    val weekday: Int,
+    val airDateString: String,
+    val isAired: Boolean,
 )
+
+/** SwiftUI 侧轻量排期页整体状态快照。 */
+data class IosScheduleUiState(
+    val days: List<IosScheduleDay>,
+    val selectedDateString: String,
+    val items: List<IosScheduleItem>,
+    val isRefreshing: Boolean,
+    val errorMessage: String?,
+)
+
+/**
+ * 共享 [ScheduleStateHolder] 的 Swift 导出薄壳：
+ * iOS 在 `@Observable` 包装器的 `deinit` 中调用 [clear] 释放协程作用域。
+ */
+class IosScheduleViewModel internal constructor(
+    private val holder: ScheduleStateHolder,
+) {
+    val uiState: Flow<IosScheduleUiState> =
+        holder.uiState.map { state ->
+            IosScheduleUiState(
+                days =
+                    state.days.map { day ->
+                        IosScheduleDay(
+                            dateString = day.dateString,
+                            weekday = day.weekday,
+                            shortDate = day.shortDate,
+                            weekdayLabel = day.weekdayLabel,
+                            isToday = day.isToday,
+                        )
+                    },
+                selectedDateString = state.selectedDateString,
+                items =
+                    state.items.map { entry ->
+                        IosScheduleItem(
+                            bgmId = entry.bgmId,
+                            title = entry.title,
+                            coverUrl = entry.coverUrl,
+                            timeText = entry.timeText,
+                            episodeNumber = entry.episodeNumber,
+                            totalEpisodes = entry.totalEpisodes,
+                            ratingScore = entry.ratingScore,
+                            airDateString = entry.airDateString,
+                            isAired = entry.isAired,
+                        )
+                    },
+                isRefreshing = state.isRefreshing,
+                errorMessage = state.errorMessage,
+            )
+        }
+
+    fun selectDate(dateString: String) = holder.selectDate(dateString)
+
+    fun refresh(force: Boolean) = holder.refresh(force = force)
+
+    fun clear() = holder.clear()
+}
 
 /** SwiftUI 侧轻量搜索结果模型。 */
 data class IosSubjectSummary(
@@ -107,31 +176,12 @@ object MiniBgmIosBridge {
             checkNotNull(koin) { "MiniBgmIosBridge Koin failed to initialize" }
         }
 
-    fun observeSchedulesForWeekday(weekday: Int): Flow<List<IosScheduleItem>> =
-        requireKoin()
-            .get<ScheduleRepository>()
-            .getSchedulesByWeekday(weekday)
-            .map { list -> list.map { it.toIosItem() } }
-
-    suspend fun refreshAndLoadSchedules(weekday: Int): List<IosScheduleItem> {
-        val repo = requireKoin().get<ScheduleRepository>()
-        val refreshResult = repo.refreshAllSchedules(force = false)
-        if (refreshResult is AppResult.Error) {
-            val cached = runCatching { repo.getSchedulesByWeekday(weekday).first() }.getOrDefault(emptyList())
-            if (cached.isNotEmpty()) {
-                return cached.map { it.toIosItem() }
-            }
-            throw IllegalStateException(refreshResult.message, refreshResult.throwable)
-        }
-        return repo.getSchedulesByWeekday(weekday).first().map { it.toIosItem() }
-    }
-
-    suspend fun loadSchedulesForWeekday(weekday: Int): List<IosScheduleItem> =
-        requireKoin()
-            .get<ScheduleRepository>()
-            .getSchedulesByWeekday(weekday)
-            .first()
-            .map { it.toIosItem() }
+    fun createScheduleViewModel(): IosScheduleViewModel =
+        IosScheduleViewModel(
+            ScheduleStateHolder(
+                scheduleRepository = requireKoin().get<ScheduleRepository>(),
+            ),
+        )
 
     suspend fun searchSubjects(query: String): List<IosSubjectSummary> {
         val trimmed = query.trim()
@@ -197,18 +247,6 @@ object MiniBgmIosBridge {
             .get<CollectionRepository>()
             .removeLocalCollection(subjectId)
     }
-
-    private fun AirSchedule.toIosItem(): IosScheduleItem =
-        IosScheduleItem(
-            bgmId = bgmId,
-            title = displayName,
-            coverUrl = coverUrl,
-            timeText = timeCst.ifBlank { timeJst },
-            nextEpisodeNumber = nextEpisodeNumber,
-            totalEpisodes = totalEpisodes,
-            ratingScore = ratingScore,
-            weekday = weekday,
-        )
 
     private fun Subject.toIosSummary(): IosSubjectSummary =
         IosSubjectSummary(

@@ -1,47 +1,125 @@
 import SwiftUI
+import Observation
 import MiniBgmShared
 
-struct ScheduleView: View {
-    @State private var selectedWeekday: Int32 = Self.currentWeekday()
-    @State private var items: [IosScheduleItem] = []
-    @State private var isLoading = false
-    @State private var errorMessage: String?
+/// 共享 KMP `ScheduleStateHolder` 的 SwiftUI 生命周期包装器（`deinit` 自动调用 `clear()` 释放协程）。
+@MainActor
+@Observable
+final class ScheduleStore {
+    private let vm: IosScheduleViewModel
 
-    private let weekdays: [(Int32, String)] = [
-        (1, "一"), (2, "二"), (3, "三"), (4, "四"),
-        (5, "五"), (6, "六"), (7, "日"),
-    ]
+    var days: [IosScheduleDay] = []
+    var selectedDateString: String = ""
+    var items: [IosScheduleItem] = []
+    var isRefreshing: Bool = false
+    var errorMessage: String?
+
+    init() {
+        self.vm = MiniBgmIosBridge.shared.createScheduleViewModel()
+    }
+
+    deinit {
+        vm.clear()
+    }
+
+    func observe() async {
+        do {
+            for try await state in vm.uiState.asAsyncSequence() {
+                days = state.days
+                selectedDateString = state.selectedDateString
+                items = state.items
+                isRefreshing = state.isRefreshing
+                errorMessage = state.errorMessage
+            }
+        } catch is CancellationError {
+            // 页面销毁触发正常取消
+        } catch {
+            if items.isEmpty {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    func selectDate(_ dateString: String) {
+        vm.selectDate(dateString: dateString)
+    }
+
+    func refresh(force: Bool = false) {
+        vm.refresh(force: force)
+    }
+}
+
+struct ScheduleView: View {
+    @State private var store = ScheduleStore()
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Picker("星期", selection: $selectedWeekday) {
-                    ForEach(weekdays, id: \.0) { day, label in
-                        Text(label).tag(day)
+                if !store.days.isEmpty {
+                    ScrollViewReader { proxy in
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(store.days, id: \.dateString) { day in
+                                    let isSelected = day.dateString == store.selectedDateString
+                                    Button {
+                                        store.selectDate(day.dateString)
+                                    } label: {
+                                        VStack(spacing: 2) {
+                                            Text(day.isToday ? "今天" : "周\(day.weekdayLabel)")
+                                                .font(.caption.weight(.semibold))
+                                            Text(day.shortDate)
+                                                .font(.caption2.monospacedDigit())
+                                        }
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 6)
+                                        .background(
+                                            isSelected
+                                                ? Color.accentColor
+                                                : Color(.secondarySystemBackground)
+                                        )
+                                        .foregroundStyle(isSelected ? .white : .primary)
+                                        .clipShape(Capsule())
+                                    }
+                                    .buttonStyle(.plain)
+                                    .id(day.dateString)
+                                }
+                            }
+                            .padding(.horizontal)
+                            .padding(.vertical, 8)
+                        }
+                        .onChange(of: store.selectedDateString) { _, newValue in
+                            if !newValue.isEmpty {
+                                withAnimation {
+                                    proxy.scrollTo(newValue, anchor: .center)
+                                }
+                            }
+                        }
+                        .onAppear {
+                            if !store.selectedDateString.isEmpty {
+                                proxy.scrollTo(store.selectedDateString, anchor: .center)
+                            }
+                        }
                     }
                 }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
-                .padding(.vertical, 8)
 
                 Group {
-                    if isLoading && items.isEmpty {
+                    if store.isRefreshing && store.items.isEmpty {
                         ProgressView("正在同步排期…")
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    } else if let errorMessage, items.isEmpty {
+                    } else if let errorMessage = store.errorMessage, store.items.isEmpty {
                         ContentUnavailableView {
                             Label("加载失败", systemImage: "wifi.exclamationmark")
                         } description: {
                             Text(errorMessage)
                         } actions: {
                             Button("重试") {
-                                Task { await refresh() }
+                                store.refresh(force: true)
                             }
                         }
-                    } else if items.isEmpty {
+                    } else if store.items.isEmpty {
                         ContentUnavailableView("当日暂无排期", systemImage: "tv")
                     } else {
-                        List(items, id: \.bgmId) { item in
+                        List(store.items, id: \.bgmId) { item in
                             NavigationLink {
                                 SubjectDetailView(subjectId: item.bgmId, initialTitle: item.title)
                             } label: {
@@ -50,7 +128,7 @@ struct ScheduleView: View {
                         }
                         .listStyle(.plain)
                         .refreshable {
-                            await refresh()
+                            store.refresh(force: true)
                         }
                     }
                 }
@@ -59,58 +137,18 @@ struct ScheduleView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        Task { await refresh() }
+                        store.refresh(force: true)
                     } label: {
                         Image(systemName: "arrow.clockwise")
                     }
-                    .disabled(isLoading)
+                    .disabled(store.isRefreshing)
                 }
             }
         }
-        // 切换星期时自动取消上一条 Kotlin Flow 订阅并切换到新的 Room 响应式流
-        .task(id: selectedWeekday) {
-            await observeWeekday(selectedWeekday)
-        }
         .task {
-            await refresh()
+            store.refresh(force: false)
+            await store.observe()
         }
-    }
-
-    private func observeWeekday(_ weekday: Int32) async {
-        do {
-            for try await list in MiniBgmIosBridge.shared.observeSchedulesForWeekday(weekday: weekday).asAsyncSequence() {
-                items = list
-                errorMessage = nil
-            }
-        } catch is CancellationError {
-            // 切换星期触发的正常取消
-        } catch {
-            if items.isEmpty {
-                errorMessage = error.localizedDescription
-            }
-        }
-    }
-
-    private func refresh() async {
-        isLoading = true
-        defer { isLoading = false }
-        errorMessage = nil
-        do {
-            let list = try await MiniBgmIosBridge.shared.refreshAndLoadSchedules(weekday: selectedWeekday)
-            items = list
-        } catch is CancellationError {
-            // 忽略正常取消
-        } catch {
-            if items.isEmpty {
-                errorMessage = error.localizedDescription
-            }
-        }
-    }
-
-    private static func currentWeekday() -> Int32 {
-        let appleWeekday = Calendar.current.component(.weekday, from: Date())
-        // Apple: 1=Sun, 2=Mon...7=Sat -> Bangumi/MiniBgm: 1=Mon...7=Sun
-        return appleWeekday == 1 ? 7 : Int32(appleWeekday - 1)
     }
 }
 
@@ -146,11 +184,22 @@ private struct ScheduleRow: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
-                    if item.nextEpisodeNumber > 0 {
-                        Text("第 \(item.nextEpisodeNumber) 话")
+                    if item.episodeNumber > 0 {
+                        Text("第 \(item.episodeNumber) 话")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    Text(item.isAired ? "已播" : "待播")
+                        .font(.caption2)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(
+                            item.isAired
+                                ? Color.secondary.opacity(0.14)
+                                : Color.accentColor.opacity(0.14)
+                        )
+                        .foregroundStyle(item.isAired ? Color.secondary : Color.accentColor)
+                        .clipShape(Capsule())
                 }
 
                 if item.ratingScore > 0 {
