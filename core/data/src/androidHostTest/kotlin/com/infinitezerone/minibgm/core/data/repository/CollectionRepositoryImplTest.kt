@@ -1497,7 +1497,12 @@ class CollectionRepositoryImplTest {
 
             harness.repository.removeLocalCollection(888L)
 
-            assertTrue(harness.repository.observeLocalCollections(CollectionType.WISH).first().isEmpty())
+            assertTrue(
+                harness.repository
+                    .observeLocalCollections(CollectionType.WISH)
+                    .first()
+                    .isEmpty(),
+            )
             assertEquals(0, harness.repository.observePendingUploadCount().first())
         }
 
@@ -1602,7 +1607,12 @@ class CollectionRepositoryImplTest {
                 AppResult.Success(OutboxFlushResult(migratedCount = 1, uploadedCount = 1, failedCount = 0)),
                 result,
             )
-            assertEquals(9, harness.api.updateCollectionCalls.single().epStatus)
+            assertEquals(
+                9,
+                harness.api.updateCollectionCalls
+                    .single()
+                    .epStatus,
+            )
             assertTrue(
                 harness.dao
                     .observePendingUploadCollections(0L)
@@ -1640,8 +1650,20 @@ class CollectionRepositoryImplTest {
                 AppResult.Success(OutboxFlushResult(migratedCount = 0, uploadedCount = 1, failedCount = 1)),
                 result,
             )
-            assertEquals(false, harness.repository.observeLocalCollection(704L).first()?.isPendingUpload)
-            assertEquals(true, harness.repository.observeLocalCollection(705L).first()?.isPendingUpload)
+            assertEquals(
+                false,
+                harness.repository
+                    .observeLocalCollection(704L)
+                    .first()
+                    ?.isPendingUpload,
+            )
+            assertEquals(
+                true,
+                harness.repository
+                    .observeLocalCollection(705L)
+                    .first()
+                    ?.isPendingUpload,
+            )
             assertEquals(1, harness.repository.observePendingUploadCount().first())
         }
 }

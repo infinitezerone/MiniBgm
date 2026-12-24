@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<issues format="6" by="lint 9.3.2" type="baseline" client="gradle" dependencies="false" name="AGP (9.3.2)" variant="all" version="9.3.2">
+<issues format="6" by="lint 9.6.0-rc01" type="baseline" client="gradle" dependencies="false" name="AGP (9.6.0-rc01)" variant="all" version="9.6.0-rc01">
 
     <issue
         id="UseKtx"
@@ -8,7 +8,7 @@
         errorLine2="                  ~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/infinitezerone/minibgm/core/navigation/BgmNavIntents.kt"
-            line="51"
+            line="56"
             column="19"/>
     </issue>
 
@@ -19,7 +19,7 @@
         errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/infinitezerone/minibgm/core/navigation/StreamingAppLauncher.kt"
-            line="80"
+            line="79"
             column="37"/>
     </issue>
 
@@ -30,7 +30,7 @@
         errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/infinitezerone/minibgm/core/navigation/StreamingAppLauncher.kt"
-            line="80"
+            line="79"
             column="37"/>
     </issue>
 
@@ -41,7 +41,7 @@
         errorLine2="                                    ~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/infinitezerone/minibgm/core/navigation/StreamingAppLauncher.kt"
-            line="82"
+            line="81"
             column="37"/>
     </issue>
 
@@ -52,19 +52,8 @@
         errorLine2="                                    ~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/infinitezerone/minibgm/core/navigation/StreamingAppLauncher.kt"
-            line="82"
+            line="81"
             column="37"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="                    setDataAndType(Uri.parse(target.videoUrl), target.mimeType)"
-        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/com/infinitezerone/minibgm/core/navigation/StreamingAppLauncher.kt"
-            line="126"
-            column="36"/>
     </issue>
 
 </issues>

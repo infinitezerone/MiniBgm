@@ -286,10 +286,6 @@ fun onTypeRealColor(): Color = if (MaterialTheme.colorScheme.surface.luminance()
 val BrandBilibili = Color(0xFFFB7299)
 val OnBrandBilibili = Color(0xFFE0567E)
 
-/** 蜜柑计划品牌青绿色 */
-val BrandMikan = Color(0xFF009688)
-val OnBrandMikan = Color(0xFF00796B)
-
 // ==========================================
 // AI 独立入口彩色光晕色板 (Prismatic AI Glow Palette)
 // ==========================================

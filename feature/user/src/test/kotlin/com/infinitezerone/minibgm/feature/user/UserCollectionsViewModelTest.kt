@@ -2,13 +2,13 @@ package com.infinitezerone.minibgm.feature.user
 
 import com.infinitezerone.minibgm.core.common.AppResult
 import com.infinitezerone.minibgm.core.model.CollectionType
-import com.infinitezerone.minibgm.shared.presentation.collections.SharedUserCollectionsEvent
 import com.infinitezerone.minibgm.core.testing.data.sampleSubject
 import com.infinitezerone.minibgm.core.testing.data.sampleUserCollection
 import com.infinitezerone.minibgm.core.testing.data.sampleUserProfile
 import com.infinitezerone.minibgm.core.testing.repository.FakeAuthRepository
 import com.infinitezerone.minibgm.core.testing.repository.FakeCollectionRepository
 import com.infinitezerone.minibgm.core.testing.util.MainDispatcherRule
+import com.infinitezerone.minibgm.shared.presentation.collections.SharedUserCollectionsEvent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -333,7 +333,11 @@ class UserCollectionsViewModelTest {
                     subject = sampleSubject.copy(totalEpisodes = 12, eps = 12),
                 )
             // ongoing item: totalEpisodes = 12, epStatus = 3, airDate 2 weeks ago (always airing)
-            val ongoingAirDate = java.time.LocalDate.now().minusDays(14).toString()
+            val ongoingAirDate =
+                java.time.LocalDate
+                    .now()
+                    .minusDays(14)
+                    .toString()
             val ongoingItem =
                 sampleUserCollection.copy(
                     subjectId = 102L,
@@ -368,7 +372,11 @@ class UserCollectionsViewModelTest {
     fun toggleBingeSubject_updatesBingeSubjectIdsAndFilters() =
         runTest {
             val collectionRepo = FakeCollectionRepository()
-            val ongoingAirDate = java.time.LocalDate.now().minusDays(14).toString()
+            val ongoingAirDate =
+                java.time.LocalDate
+                    .now()
+                    .minusDays(14)
+                    .toString()
             val item1 =
                 sampleUserCollection.copy(
                     subjectId = 101L,

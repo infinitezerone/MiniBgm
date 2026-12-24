@@ -465,4 +465,90 @@ class FeatureDomainRulesTest : ArchitectureRuleTestSupport() {
             "$path 柱体绘制必须受真实投票数守卫（`count > 0` 或 `!isZero`），确保 0 票客观归零",
         )
     }
+
+    /**
+     * 产品边界红线：本仓库聚焦社区、收藏与访客优先体验。
+     * 应用内播放、资源刮削、种子下载与蜜柑入口一旦回潮，会重新把播放器/原生库/找源工具拖回依赖图。
+     * 机械判据：对应 crate、模块、路由与工具名不得再出现；ECH、InAppWeb、应用内更新与官方流媒体跳转必须保留。
+     */
+    @Test
+    fun playback_scraping_and_torrent_stack_must_stay_removed() {
+        val violations = mutableListOf<String>()
+
+        listOf(
+            "crates/minibgm-mpv",
+            "crates/minibgm-torrent",
+            "core/webview",
+            "feature/subject/src/main/kotlin/com/infinitezerone/minibgm/feature/subject/player",
+        ).forEach { relative ->
+            if (File(projectRoot, relative).exists()) {
+                violations.add("$relative 仍存在：播放/刮削/种子栈不得回潮")
+            }
+        }
+
+        if (!File(projectRoot, "crates/minibgm-ech").isDirectory) {
+            violations.add("crates/minibgm-ech 被误删：ECH 直连必须保留")
+        }
+        if (!File(
+                projectRoot,
+                "core/data/src/androidMain/kotlin/com/infinitezerone/minibgm/core/data/download/AndroidAssetDownloader.kt",
+            ).isFile
+        ) {
+            violations.add("应用内更新下载器被误删")
+        }
+
+        val routes = File(projectRoot, "core/navigation/src/main/kotlin/com/infinitezerone/minibgm/core/navigation/BgmRoutes.kt")
+        assertTrue(routes.isFile, "BgmRoutes.kt 未找到")
+        val routesText = routes.readText()
+        listOf("PlayerRoute", "PlaybackRulesRoute", "DownloadRoute", "HistoryRoute").forEach { token ->
+            if (routesText.contains(token)) {
+                violations.add("BgmRoutes.kt 仍声明 $token")
+            }
+        }
+        if (!routesText.contains("InAppWebRoute")) {
+            violations.add("BgmRoutes.kt 丢失 InAppWebRoute：OAuth/登录与应用内浏览必须保留")
+        }
+
+        val forbiddenNeedles =
+            listOf(
+                "findPlayableSources",
+                "buildMikanUrl",
+                "SubjectSourcesBottomSheet",
+                "minibgm-mpv",
+                "minibgm-torrent",
+                "libminibgm_torrent",
+                "libmpv",
+            )
+        val scanRoots = listOf("app", "core", "feature", "shared-presentation", "shared-ios", "iosApp", "settings.gradle.kts", "Cargo.toml")
+        scanRoots.forEach { rootName ->
+            val root = File(projectRoot, rootName)
+            val files =
+                when {
+                    root.isFile -> listOf(root)
+                    root.isDirectory ->
+                        root
+                            .walkTopDown()
+                            .onEnter {
+                                it.name !in NON_SOURCE_DIR_NAMES &&
+                                    it.name != "build" &&
+                                    it.name != "testing"
+                            }.filter { it.isFile && it.extension in setOf("kt", "kts", "swift", "toml", "xml") }
+                            .toList()
+                    else -> emptyList()
+                }
+            files.forEach { file ->
+                val text = file.readText()
+                forbiddenNeedles.forEach { needle ->
+                    if (text.contains(needle)) {
+                        violations.add("${file.relativeTo(projectRoot).path} 仍引用 $needle")
+                    }
+                }
+            }
+        }
+
+        assertTrue(
+            violations.isEmpty(),
+            "违反播放/刮削/种子移除红线：\n" + violations.joinToString("\n"),
+        )
+    }
 }

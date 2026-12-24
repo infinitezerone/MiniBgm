@@ -49,7 +49,6 @@ import com.infinitezerone.minibgm.core.designsystem.theme.ProvideWindowAdaptiveI
 import com.infinitezerone.minibgm.core.navigation.AssistantRoute
 import com.infinitezerone.minibgm.core.navigation.InAppLoginRoute
 import com.infinitezerone.minibgm.core.navigation.InAppWebRoute
-import com.infinitezerone.minibgm.core.navigation.PlayerRoute
 import com.infinitezerone.minibgm.core.navigation.ScheduleRoute
 import com.infinitezerone.minibgm.core.navigation.SubjectDetailRoute
 import com.infinitezerone.minibgm.core.navigation.TopLevelDestination
@@ -311,8 +310,7 @@ fun BgmApp(
 
 /** 宽屏下必须退出分栏并隐藏导航 rail 的全屏路由。 */
 internal fun NavKey.isFullScreenBgmRoute(): Boolean =
-    this is PlayerRoute ||
-        this is InAppLoginRoute ||
+    this is InAppLoginRoute ||
         this is InAppWebRoute
 
 /** 宽屏 chrome 策略：全屏路由不保留 NavigationRail。 */

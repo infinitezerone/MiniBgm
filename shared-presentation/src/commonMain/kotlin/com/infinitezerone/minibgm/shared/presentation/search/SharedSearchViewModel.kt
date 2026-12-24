@@ -49,8 +49,7 @@ enum class SharedSearchSort(
     ;
 
     companion object {
-        fun fromServerSort(serverSort: String): SharedSearchSort =
-            entries.firstOrNull { it.serverSort == serverSort } ?: MATCH
+        fun fromServerSort(serverSort: String): SharedSearchSort = entries.firstOrNull { it.serverSort == serverSort } ?: MATCH
     }
 }
 

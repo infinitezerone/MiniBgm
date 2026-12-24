@@ -18,9 +18,9 @@ import com.infinitezerone.minibgm.core.model.UserCollection
 import com.infinitezerone.minibgm.core.navigation.SubjectDetailRoute
 
 /**
- * 个人中心追番条目播放与选源快捷面板：
- * - 针对当前在看条目与下一待播集数，提供就地跳转 B 站搜索、蜜柑计划下载、
- *   以及直达条目详情页的完整选源体验。
+ * 个人中心追番条目快捷面板：
+ * - 针对当前在看条目与下一待播集数，提供就地跳转 B 站搜索、
+ *   囤番开关，以及直达条目详情页。
  */
 @Composable
 internal fun UserCollectionSourcesBottomSheet(
@@ -52,11 +52,6 @@ internal fun UserCollectionSourcesBottomSheet(
     val bilibiliTarget =
         remember(searchKeyword) {
             StreamingIntentResolver.buildBilibiliSearchTarget(searchKeyword)
-        }
-
-    val mikanUrl =
-        remember(searchKeyword) {
-            StreamingIntentResolver.buildMikanUrl(keyword = searchKeyword)
         }
 
     val subtitle =
@@ -99,18 +94,6 @@ internal fun UserCollectionSourcesBottomSheet(
             },
         )
 
-        // 选项 2：蜜柑计划
-        BgmSourceActionCard(
-            title = stringResource(R.string.feature_user_source_mikan),
-            iconVector = BgmIcons.Download,
-            iconTint = MaterialTheme.colorScheme.primary,
-            onClick = {
-                runAfterDismiss {
-                    onOpenUrl(mikanUrl)
-                }
-            },
-        )
-
         Spacer(modifier = Modifier.height(6.dp))
 
         if (onToggleBinge != null && (collection.subjectType == 2 || collection.subjectType == 6) && !isFinished) {
@@ -139,7 +122,7 @@ internal fun UserCollectionSourcesBottomSheet(
 
         BgmSourcesSectionLabel(stringResource(R.string.feature_user_source_subject_detail))
 
-        // 选项 3：前往条目详情
+        // 前往条目详情
         BgmSourceActionCard(
             title = stringResource(R.string.feature_user_source_enter_detail),
             iconVector = BgmIcons.Info,

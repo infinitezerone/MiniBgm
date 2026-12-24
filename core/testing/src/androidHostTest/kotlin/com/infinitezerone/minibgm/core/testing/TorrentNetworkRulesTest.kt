@@ -78,7 +78,7 @@ class TorrentNetworkRulesTest : ArchitectureRuleTestSupport() {
      *    也严禁把 `http://127.0.0.1` 送进仅支持 `https://` 的 `EchHttpClientEngine`。
      */
     @Test
-    fun ech_and_torrent_stream_boundaries_prevent_pool_poisoning_and_loopback_failures() {
+    fun ech_stream_boundaries_prevent_pool_poisoning_and_loopback_failures() {
         val violations = mutableListOf<String>()
 
         val echEngineFile =

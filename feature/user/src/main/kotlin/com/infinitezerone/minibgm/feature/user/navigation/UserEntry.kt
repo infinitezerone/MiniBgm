@@ -2,18 +2,13 @@ package com.infinitezerone.minibgm.feature.user.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.infinitezerone.minibgm.core.navigation.HistoryRoute
 import com.infinitezerone.minibgm.core.navigation.InAppLoginRoute
 import com.infinitezerone.minibgm.core.navigation.InAppWebRoute
-import com.infinitezerone.minibgm.core.navigation.PlaybackRulesRoute
-import com.infinitezerone.minibgm.core.navigation.PlayerRoute
 import com.infinitezerone.minibgm.core.navigation.SettingsRoute
 import com.infinitezerone.minibgm.core.navigation.SubjectDetailRoute
 import com.infinitezerone.minibgm.core.navigation.UserRoute
-import com.infinitezerone.minibgm.feature.user.HistoryScreen
 import com.infinitezerone.minibgm.feature.user.InAppLoginScreen
 import com.infinitezerone.minibgm.feature.user.InAppWebScreen
-import com.infinitezerone.minibgm.feature.user.PlaybackRulesScreen
 import com.infinitezerone.minibgm.feature.user.SettingsScreen
 import com.infinitezerone.minibgm.feature.user.UserScreen
 import kotlinx.coroutines.flow.Flow
@@ -27,8 +22,6 @@ import kotlinx.coroutines.flow.Flow
 fun EntryProviderScope<NavKey>.userEntry(
     onSubjectClick: (SubjectDetailRoute) -> Unit = {},
     onSettingsClick: () -> Unit = {},
-    onDownloadsClick: () -> Unit = {},
-    onHistoryClick: () -> Unit = {},
     onLoginRequest: () -> Unit = {},
     onOpenTokenPage: (String) -> Unit = {},
     scrollToTop: Flow<Unit>? = null,
@@ -38,8 +31,6 @@ fun EntryProviderScope<NavKey>.userEntry(
         UserScreen(
             onSubjectClick = onSubjectClick,
             onSettingsClick = onSettingsClick,
-            onDownloadsClick = onDownloadsClick,
-            onHistoryClick = onHistoryClick,
             onLoginRequest = onLoginRequest,
             onOpenTokenPage = onOpenTokenPage,
             scrollToTop = scrollToTop,
@@ -50,8 +41,6 @@ fun EntryProviderScope<NavKey>.userEntry(
 /** 应用「全局设置」二级页面条目 */
 fun EntryProviderScope<NavKey>.settingsEntry(
     onBackClick: () -> Unit = {},
-    onPlaybackRulesClick: (() -> Unit)? = null,
-    onDownloadsClick: (() -> Unit)? = null,
     enableAiConfig: Boolean = true,
     onClearCache: suspend () -> Unit = {},
     metadata: Map<String, Any> = emptyMap(),
@@ -59,40 +48,8 @@ fun EntryProviderScope<NavKey>.settingsEntry(
     entry<SettingsRoute>(metadata = metadata) {
         SettingsScreen(
             onBackClick = onBackClick,
-            onPlaybackRulesClick = onPlaybackRulesClick,
-            onDownloadsClick = onDownloadsClick,
             enableAiConfig = enableAiConfig,
             onClearCache = onClearCache,
-        )
-    }
-}
-
-/** 自定义「播放规则管理」二级页面条目 */
-fun EntryProviderScope<NavKey>.playbackRulesEntry(
-    onBackClick: () -> Unit = {},
-    onAiSourceSearch: ((String) -> Unit)? = null,
-    metadata: Map<String, Any> = emptyMap(),
-) {
-    entry<PlaybackRulesRoute>(metadata = metadata) {
-        PlaybackRulesScreen(
-            onBackClick = onBackClick,
-            onAiSourceSearch = onAiSourceSearch,
-        )
-    }
-}
-
-/** 观看记录二级页面条目 */
-fun EntryProviderScope<NavKey>.historyEntry(
-    onBackClick: () -> Unit = {},
-    onPlayHistory: (PlayerRoute) -> Unit = {},
-    onSubjectClick: (SubjectDetailRoute) -> Unit = {},
-    metadata: Map<String, Any> = emptyMap(),
-) {
-    entry<HistoryRoute>(metadata = metadata) {
-        HistoryScreen(
-            onBackClick = onBackClick,
-            onPlayHistory = onPlayHistory,
-            onSubjectClick = onSubjectClick,
         )
     }
 }
@@ -128,36 +85,6 @@ fun EntryProviderScope<NavKey>.inAppWebEntry(
             title = route.title,
             onBack = onBackClick,
             onOpenInBrowser = onOpenInBrowser,
-        )
-    }
-}
-
-/** 离线下载管理总览条目（番剧合集文件夹） */
-fun EntryProviderScope<NavKey>.downloadEntry(
-    onBackClick: () -> Unit = {},
-    onSubjectClick: (Long, String) -> Unit = { _, _ -> },
-    metadata: Map<String, Any> = emptyMap(),
-) {
-    entry<com.infinitezerone.minibgm.core.navigation.DownloadRoute>(metadata = metadata) {
-        com.infinitezerone.minibgm.feature.user.DownloadScreen(
-            onBackClick = onBackClick,
-            onSubjectClick = onSubjectClick,
-        )
-    }
-}
-
-/** 番剧分集离线下载与播放条目 */
-fun EntryProviderScope<NavKey>.subjectDownloadDetailEntry(
-    onBackClick: () -> Unit = {},
-    onPlayEpisode: ((com.infinitezerone.minibgm.core.navigation.PlayerRoute) -> Unit)? = null,
-    metadata: Map<String, Any> = emptyMap(),
-) {
-    entry<com.infinitezerone.minibgm.core.navigation.SubjectDownloadDetailRoute>(metadata = metadata) { route ->
-        com.infinitezerone.minibgm.feature.user.SubjectDownloadDetailScreen(
-            subjectId = route.subjectId,
-            subjectName = route.subjectName,
-            onBackClick = onBackClick,
-            onPlayEpisode = onPlayEpisode,
         )
     }
 }

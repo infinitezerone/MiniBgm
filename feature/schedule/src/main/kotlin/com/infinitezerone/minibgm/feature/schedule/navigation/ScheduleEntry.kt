@@ -2,7 +2,6 @@ package com.infinitezerone.minibgm.feature.schedule.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.infinitezerone.minibgm.core.navigation.PlayerRoute
 import com.infinitezerone.minibgm.core.navigation.ScheduleRoute
 import com.infinitezerone.minibgm.core.navigation.SubjectDetailRoute
 import com.infinitezerone.minibgm.feature.schedule.ScheduleScreen
@@ -13,8 +12,6 @@ fun EntryProviderScope<NavKey>.scheduleEntry(
     onSubjectClick: (SubjectDetailRoute) -> Unit,
     onSearchClick: () -> Unit = {},
     onAssistantClick: (() -> Unit)? = null,
-    onSourceSearch: ((String) -> Unit)? = null,
-    onPlayClick: ((PlayerRoute) -> Unit)? = null,
     onLoginRequest: () -> Unit = {},
     scrollToTop: Flow<Unit>? = null,
     metadata: Map<String, Any> = emptyMap(),
@@ -24,8 +21,6 @@ fun EntryProviderScope<NavKey>.scheduleEntry(
             onSubjectClick = onSubjectClick,
             onSearchClick = onSearchClick,
             onAssistantClick = onAssistantClick,
-            onSourceSearch = onSourceSearch,
-            onPlayClick = onPlayClick,
             onLoginRequest = onLoginRequest,
             scrollToTop = scrollToTop,
         )

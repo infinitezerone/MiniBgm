@@ -57,21 +57,6 @@ class NetworkContractRulesTest {
             violations.add("AssetDownloadService.kt 自建 CIO client：回环分流必须收敛到 RoutingEngine")
         }
 
-        val pageFetch =
-            read("core/network/src/commonMain/kotlin/com/infinitezerone/minibgm/core/network/PageFetchService.kt")
-        if (!pageFetch.contains("UrlSafety.isAllowedRemoteUrl")) {
-            violations.add("PageFetchService.kt 未校验远端 URL：规则页抓取可被诱导访问本机/私网")
-        }
-        if (!pageFetch.contains("resolveRedirect") || !pageFetch.contains("untrustedClient")) {
-            violations.add("PageFetchService.kt 未逐跳校验 30x：私网跳转会在复核前被发出")
-        }
-        if (!pageFetch.contains("applyRuleHeaders") || !pageFetch.contains("CREDENTIAL_HEADERS")) {
-            violations.add("PageFetchService.kt 跨域跳转未剥离凭据头：规则自带的 Cookie/Authorization 会跟着 30x 走")
-        }
-        if (!pageFetch.contains("MAX_REDIRECT_CHAIN_MILLIS") || !pageFetch.contains("withWallClockTimeout")) {
-            violations.add("PageFetchService.kt 重定向链没有整体预算（或退回了跟随调用方调度器时钟的 withTimeout）")
-        }
-
         if (!assetDownload.contains("parseContentRangeStart")) {
             violations.add("AssetDownloadService.kt 未校验 206 的 Content-Range 起点：换节点续传会写出错位文件")
         }
@@ -98,12 +83,6 @@ class NetworkContractRulesTest {
             !tokenService.contains("e.statusCode == 425")
         ) {
             violations.add("BgmTokenService.kt 把 408/425 当成凭据失效：弱网/代理抖动会触发强制登出")
-        }
-
-        val networkModule =
-            read("core/network/src/commonMain/kotlin/com/infinitezerone/minibgm/core/network/di/NetworkModule.kt")
-        if (!networkModule.contains("followRedirects = false")) {
-            violations.add("NetworkModule.kt 未为第三方抓取提供禁止自动跟随的 untrusted client")
         }
 
         val networkRoot = File(projectRoot, "core/network/src")

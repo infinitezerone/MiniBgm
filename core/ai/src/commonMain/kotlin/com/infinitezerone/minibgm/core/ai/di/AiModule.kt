@@ -6,7 +6,6 @@ import com.infinitezerone.minibgm.core.ai.DefaultPendingActionExecutor
 import com.infinitezerone.minibgm.core.ai.PendingActionExecutor
 import com.infinitezerone.minibgm.core.ai.PendingActionStore
 import com.infinitezerone.minibgm.core.ai.tools.CollectionTools
-import com.infinitezerone.minibgm.core.ai.tools.PlayableSourceTools
 import com.infinitezerone.minibgm.core.ai.tools.ScheduleTools
 import com.infinitezerone.minibgm.core.ai.tools.SubjectTools
 import org.koin.dsl.module
@@ -14,34 +13,12 @@ import org.koin.dsl.module
 fun aiModule(userAgent: String? = null) =
     module {
         single { PendingActionStore() }
-        single {
-            com.infinitezerone.minibgm.core.ai
-                .PlayableSourcesStore()
-        }
         single { ScheduleTools(scheduleRepository = get()) }
         single { SubjectTools(searchRepository = get(), subjectRepository = get()) }
         single { CollectionTools(collectionRepository = get(), pendingActionStore = get<PendingActionStore>()) }
-        single {
-            PlayableSourceTools(
-                scheduleRepository = get(),
-                subjectRepository = get(),
-                settingsRepository = get(),
-                playbackResolverRepository = get(),
-                playableSourcesStore = get<com.infinitezerone.minibgm.core.ai.PlayableSourcesStore>(),
-            )
-        }
-        single {
-            com.infinitezerone.minibgm.core.ai.tools.PlaybackRuleDiagnosticsTools(
-                playbackResolverRepository = get(),
-                pendingActionStore = get<PendingActionStore>(),
-                playbackSourceVerifier = getOrNull(),
-                sampleReplayer = getOrNull(),
-            )
-        }
         single<PendingActionExecutor> {
             DefaultPendingActionExecutor(
                 collectionRepository = get(),
-                settingsRepository = get(),
             )
         }
 
@@ -66,11 +43,8 @@ fun aiModule(userAgent: String? = null) =
                 scheduleTools = getOrNull(),
                 subjectTools = getOrNull(),
                 collectionTools = getOrNull(),
-                playableSourceTools = getOrNull(),
-                playbackRuleDiagnosticsTools = getOrNull(),
                 pendingActionExecutor = getOrNull(),
                 pendingActionStore = getOrNull(),
-                playableSourcesStore = getOrNull(),
                 wireClient = getOrNull(),
             )
         }

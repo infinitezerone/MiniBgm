@@ -911,17 +911,17 @@ class ModuleBoundaryRulesTest : ArchitectureRuleTestSupport() {
     fun repository_cpu_work_must_leave_the_caller_thread() {
         val violations = mutableListOf<String>()
 
-        val pageFetch =
+        val snapshot =
             File(
                 projectRoot,
-                "core/network/src/commonMain/kotlin/com/infinitezerone/minibgm/core/network/PageFetchService.kt",
+                "core/network/src/commonMain/kotlin/com/infinitezerone/minibgm/core/network/ScheduleSnapshotService.kt",
             )
-        if (!pageFetch.isFile) {
-            violations += "PageFetchService.kt 不存在：${pageFetch.path}"
+        if (!snapshot.isFile) {
+            violations += "ScheduleSnapshotService.kt 不存在：${snapshot.path}"
         } else {
-            val code = KotlinSourceScanner.sanitize(pageFetch.readText())
-            if (!mentionsInsideBlock(code, "withContext(dispatchers.default)", "decodeToString")) {
-                violations += "PageFetchService.kt: 正文读取/解码必须在 withContext(dispatchers.default) 内"
+            val code = KotlinSourceScanner.sanitize(snapshot.readText())
+            if (!code.contains("readLimitedText") || !code.contains("decodeFromString")) {
+                violations += "ScheduleSnapshotService.kt: 快照正文读取与 JSON 解码必须走有上限的 readLimitedText"
             }
         }
 

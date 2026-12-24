@@ -1,7 +1,6 @@
 package com.infinitezerone.minibgm.feature.subject
 
 import com.infinitezerone.minibgm.core.common.AppResult
-import com.infinitezerone.minibgm.core.data.playback.PlaybackFailureStore
 import com.infinitezerone.minibgm.core.data.repository.UserSettings
 import com.infinitezerone.minibgm.core.model.CharacterDetail
 import com.infinitezerone.minibgm.core.model.CollectionType
@@ -9,10 +8,7 @@ import com.infinitezerone.minibgm.core.model.CommentUser
 import com.infinitezerone.minibgm.core.model.Episode
 import com.infinitezerone.minibgm.core.model.EpisodeComment
 import com.infinitezerone.minibgm.core.model.PersonDetail
-import com.infinitezerone.minibgm.core.model.PlaybackRuleKind
-import com.infinitezerone.minibgm.core.model.PlaybackSourceRule
 import com.infinitezerone.minibgm.core.model.RelatedWork
-import com.infinitezerone.minibgm.core.model.RuleParserType
 import com.infinitezerone.minibgm.core.model.SubjectComment
 import com.infinitezerone.minibgm.core.model.SubjectCommentPage
 import com.infinitezerone.minibgm.core.model.SubjectTopic
@@ -1446,112 +1442,6 @@ class SubjectDetailViewModelTest {
         }
 
     @Test
-    fun requestSourceSearch_forEpisode_emitsAssistantPrompt() =
-        runTest {
-            val repository =
-                FakeSubjectRepository().apply {
-                    sendSubject(sampleSubject)
-                    sendEpisodes(sampleSubject.id, sampleEpisodeList)
-                }
-            val viewModel =
-                SubjectDetailViewModel(
-                    subjectRepository = repository,
-                    subjectId = sampleSubject.id,
-                    collectionRepository = FakeCollectionRepository(),
-                    communityRepository = FakeCommunityRepository(),
-                )
-            testScheduler.advanceUntilIdle()
-
-            viewModel.requestSourceSearch(sampleEpisodeList.first())
-
-            val event = viewModel.uiEvents.first() as SubjectDetailUiEvent.OpenSourceSearch
-            assertEquals(R.string.feature_subject_ai_search_prompt, event.promptResId)
-            val args = event.formatArgs
-            // 目标参数携带条目名与条目号；提示模板本身由资源承载
-            assertTrue((args[0] as String).contains("葬送的芙莉莲"))
-            assertEquals(1001L, args[1])
-        }
-
-    @Test
-    fun requestSourceSearch_withoutEpisode_emitsSeriesLevelPrompt() =
-        runTest {
-            val repository =
-                FakeSubjectRepository().apply {
-                    sendSubject(sampleSubject)
-                    sendEpisodes(sampleSubject.id, sampleEpisodeList)
-                }
-            val viewModel =
-                SubjectDetailViewModel(
-                    subjectRepository = repository,
-                    subjectId = sampleSubject.id,
-                    collectionRepository = FakeCollectionRepository(),
-                    communityRepository = FakeCommunityRepository(),
-                )
-            testScheduler.advanceUntilIdle()
-
-            viewModel.requestSourceSearch()
-
-            val event = viewModel.uiEvents.first() as SubjectDetailUiEvent.OpenSourceSearch
-            assertEquals(R.string.feature_subject_ai_search_prompt, event.promptResId)
-            val targetArg = event.formatArgs.first() as String
-            assertTrue(targetArg.startsWith("《葬送的芙莉莲》"))
-        }
-
-    @Test
-    fun uiState_exposesPlaybackRulesAndRecentPlaybackFailures() =
-        runTest {
-            val settingsRepository = FakeSettingsRepository()
-            val failureStore = PlaybackFailureStore()
-            val viewModel =
-                SubjectDetailViewModel(
-                    subjectRepository = FakeSubjectRepository(),
-                    subjectId = sampleSubject.id,
-                    collectionRepository = FakeCollectionRepository(),
-                    communityRepository = FakeCommunityRepository(),
-                    authRepository = FakeAuthRepository(initialLoggedIn = true),
-                    settingsRepository = settingsRepository,
-                    failureStore = failureStore,
-                )
-
-            val rule =
-                PlaybackSourceRule(
-                    id = "rule-1",
-                    name = "测试源",
-                    urlTemplate = "https://example.com/{title}/{ep}",
-                )
-            settingsRepository.setPlaybackRules(listOf(rule))
-            failureStore.markFailed("https://cdn.example.com/a.m3u8", "网络不可达")
-
-            val state = viewModel.uiState.first { it.playbackRules.isNotEmpty() && it.failedSourceReasons.isNotEmpty() }
-
-            assertEquals(listOf("rule-1"), state.playbackRules.map { it.id })
-            assertEquals("网络不可达", state.failedSourceReasons["https://cdn.example.com/a.m3u8"])
-        }
-
-    @Test
-    fun buildPlayerRoute_buildsRouteForPlayerRuleSniffing() =
-        runTest {
-            val settingsRepository = FakeSettingsRepository()
-            val viewModel =
-                SubjectDetailViewModel(
-                    subjectRepository = FakeSubjectRepository().apply { sendSubject(sampleSubject) },
-                    subjectId = sampleSubject.id,
-                    collectionRepository = FakeCollectionRepository(),
-                    communityRepository = FakeCommunityRepository(),
-                    authRepository = FakeAuthRepository(initialLoggedIn = true),
-                    settingsRepository = settingsRepository,
-                )
-
-            val episode = sampleEpisodeList.first()
-
-            val route = viewModel.buildPlayerRoute(episode)
-            assertTrue(route.streamUrl.isBlank())
-            assertEquals(episode.id, route.episodeId)
-            assertEquals(episode.episodeNumber, route.episodeSort)
-            assertEquals(sampleSubject.displayName, route.subjectName)
-        }
-
-    @Test
     fun episodesLoadingState_correctlyTracksLifecycle() =
         runTest {
             val repository =
@@ -1855,108 +1745,5 @@ class SubjectDetailViewModelTest {
             assertEquals(402L, completed.lastEpisode?.id)
             assertEquals(401L, completed.firstEpisode?.id)
             assertEquals(401L, viewModel.nextEpisodeToWatch()?.id)
-        }
-
-    @Test
-    fun showAllTorrentsWithoutEpisodeFilter_updatesFilterIgnoredFlag() =
-        runTest {
-            val repository =
-                FakeSubjectRepository().apply {
-                    sendSubject(sampleSubject)
-                }
-            val viewModel =
-                SubjectDetailViewModel(
-                    subjectRepository = repository,
-                    subjectId = sampleSubject.id,
-                    collectionRepository = FakeCollectionRepository(),
-                    communityRepository = FakeCommunityRepository(),
-                )
-
-            assertFalse(viewModel.uiState.value.isTorrentEpisodeFilterIgnored)
-            viewModel.showAllTorrentsWithoutEpisodeFilter(null)
-            assertTrue(viewModel.uiState.value.isTorrentEpisodeFilterIgnored)
-        }
-
-    @Test
-    fun loadTorrentResources_switchingEpisodesWithCachedPool_updatesSynchronouslyWithoutLoadingSpinner() =
-        runTest {
-            val repository = FakeSubjectRepository().apply { sendSubject(sampleSubject) }
-            val fakeFeedRepo =
-                object : com.infinitezerone.minibgm.core.data.repository.TorrentFeedRepository {
-                    var callCount = 0
-
-                    override suspend fun getTorrentResources(
-                        title: String,
-                        episodeSort: Float?,
-                        alternativeTitles: List<String>,
-                        subjectId: Long,
-                        rule: PlaybackSourceRule?,
-                        forceRefresh: Boolean,
-                        candidateEpisodeSorts: List<Float>,
-                    ): List<com.infinitezerone.minibgm.core.model.TorrentMediaResource> {
-                        callCount++
-                        return listOf(
-                            com.infinitezerone.minibgm.core.model.TorrentMediaResource(
-                                title = "番剧 01 [1080p]",
-                                episodeSort = 1f,
-                                contentLength = 100L,
-                            ),
-                            com.infinitezerone.minibgm.core.model.TorrentMediaResource(
-                                title = "番剧 02 [1080p]",
-                                episodeSort = 2f,
-                                contentLength = 200L,
-                            ),
-                        )
-                    }
-                }
-            val rule =
-                PlaybackSourceRule(
-                    id = "torrent-1",
-                    name = "Torrent Rule",
-                    urlTemplate = "https://example.com/rss",
-                    kind = PlaybackRuleKind.TORRENT,
-                    parserType = RuleParserType.RSS_TORRENT,
-                )
-            val settingsRepo =
-                com.infinitezerone.minibgm.core.testing.repository.FakeSettingsRepository().apply {
-                    addPlaybackRule(rule)
-                }
-            val viewModel =
-                SubjectDetailViewModel(
-                    subjectRepository = repository,
-                    subjectId = sampleSubject.id,
-                    collectionRepository = FakeCollectionRepository(),
-                    communityRepository = FakeCommunityRepository(),
-                    authRepository = FakeAuthRepository(initialLoggedIn = true),
-                    settingsRepository = settingsRepo,
-                    torrentFeedRepository = fakeFeedRepo,
-                )
-
-            val ep1 = Episode(id = 101L, sort = 1f, ep = 1f, name = "第 1 话")
-            val ep2 = Episode(id = 102L, sort = 2f, ep = 2f, name = "第 2 话")
-
-            // 首次加载第 1 集：触网/拉取并建立池
-            viewModel.loadTorrentResources(ep1)
-            testScheduler.advanceUntilIdle()
-
-            assertEquals(1, viewModel.uiState.value.torrentResources.size)
-            assertEquals(
-                "番剧 01 [1080p]",
-                viewModel.uiState.value.torrentResources[0]
-                    .title,
-            )
-            assertEquals(1, fakeFeedRepo.callCount)
-
-            // 原位切到第 2 集：本地种子池直接瞬时命中，0ms 零网络且 isTorrentLoading 保持 false！
-            viewModel.loadTorrentResources(ep2)
-            assertFalse(viewModel.uiState.value.isTorrentLoading)
-            assertEquals(1, viewModel.uiState.value.torrentResources.size)
-            assertEquals(
-                "番剧 02 [1080p]",
-                viewModel.uiState.value.torrentResources[0]
-                    .title,
-            )
-            // 校验没有再次触发外部检索
-            assertEquals(1, fakeFeedRepo.callCount)
         }
 }

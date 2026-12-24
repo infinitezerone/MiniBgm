@@ -42,20 +42,13 @@
     <string name="feature_assistant_thinking_only_hint">（已完成思考，请展开上方查看）</string>
     <string name="feature_assistant_cd_copy_answer">复制回答</string>
 
-    <!-- 7. 深度解析入口 -->
-    <string name="feature_assistant_deep_resolve_no_source">常规找源没有找到可播放来源</string>
-    <string name="feature_assistant_deep_resolve_running">正在真实加载来源页并捕获媒体请求…</string>
-    <string name="feature_assistant_deep_resolve_hint">可用 WebView 深度解析尝试加载来源页（约 30 秒）</string>
-    <string name="feature_assistant_deep_resolve_action">深度解析</string>
-
-    <!-- 8. 生成中气泡 -->
+    <!-- 7. 生成中气泡 -->
     <string name="feature_assistant_loading_thinking">AI 正在思考并检索...</string>
     <string name="feature_assistant_loading_elapsed">已思考 %1$d 秒</string>
     <string name="feature_assistant_loading_step">第 %1$d 步</string>
 
-    <!-- 9. 待确认操作卡片 -->
+    <!-- 8. 待确认操作卡片 -->
     <string name="feature_assistant_pending_proposed">拟定更新</string>
-    <string name="feature_assistant_pending_confirm_import">确认导入社区播放源？</string>
     <string name="feature_assistant_pending_confirm_progress">确认更新追番进度？</string>
     <string name="feature_assistant_pending_status_waiting">等待确认</string>
     <string name="feature_assistant_pending_status_submitting">正在提交...</string>
@@ -75,19 +68,7 @@
     <string name="feature_assistant_pending_action_confirm">确认提交</string>
     <string name="feature_assistant_pending_action_retry">重试提交</string>
 
-    <!-- 10. 可播放清单卡片 -->
-    <string name="feature_assistant_playable_title">可播放清单</string>
-    <string name="feature_assistant_playable_default_title">本条目</string>
-    <string name="feature_assistant_playable_episode_count">%1$d 条</string>
-    <string name="feature_assistant_playable_cd_play">播放</string>
-    <string name="feature_assistant_playable_cd_open_external">外部打开</string>
-    <string name="feature_assistant_playable_row_number">第 %1$d 条</string>
-    <string name="feature_assistant_playable_action_unavailable">打不开</string>
-    <string name="feature_assistant_playable_action_play">播放</string>
-    <string name="feature_assistant_playable_action_open">打开</string>
-    <string name="feature_assistant_source_last_failed_format">%1$s · 上次播放失败：%2$s</string>
-
-    <!-- 11. AI 配置面板 -->
+    <!-- 9. AI 配置面板 -->
     <string name="feature_assistant_config_title">AI 智能体配置</string>
     <string name="feature_assistant_config_subtitle">端点服务、模型路由与凭据方案</string>
     <string name="feature_assistant_config_presets_header">快捷服务商预设</string>
@@ -120,7 +101,7 @@
     <string name="feature_assistant_config_delete_dialog_title">确认删除方案</string>
     <string name="feature_assistant_config_delete_dialog_message">确定要删除方案「%1$s」吗？删除后配置不可恢复。</string>
 
-    <!-- 12. 连通诊断错误文案 -->
+    <!-- 10. 连通诊断错误文案 -->
     <string name="feature_assistant_config_err_summary_auth">鉴权失败 (HTTP 401)</string>
     <string name="feature_assistant_config_err_summary_forbidden">访问受限 (HTTP 403)</string>
     <string name="feature_assistant_config_err_summary_timeout">连接超时 / 无法访问</string>
@@ -131,7 +112,7 @@
     <string name="feature_assistant_config_err_detail_timeout">请检查网络连接与接口地址是否正确</string>
     <string name="feature_assistant_config_err_detail_generic">请确认端点与网络可用性后重试</string>
 
-    <!-- 13. 模型选择 -->
+    <!-- 11. 模型选择 -->
     <string name="feature_assistant_model_field_label">模型 (Model)</string>
     <string name="feature_assistant_model_no_tool_call">官方暂不支持工具调用（无法查番或打卡）</string>
     <string name="feature_assistant_model_cd_sync">同步可用模型</string>
@@ -152,12 +133,12 @@
     <string name="feature_assistant_model_cd_current">当前使用</string>
     <string name="feature_assistant_model_unsupported_tool">官方暂无工具调用支持</string>
 
-    <!-- 14. 模型能力标签 -->
+    <!-- 12. 模型能力标签 -->
     <string name="feature_assistant_capability_reasoning">推理</string>
     <string name="feature_assistant_capability_vision">视觉</string>
     <string name="feature_assistant_capability_lightweight">轻量</string>
 
-    <!-- 15. 服务商预设展示名 / 徽标 / 说明 -->
+    <!-- 13. 服务商预设展示名 / 徽标 / 说明 -->
     <string name="feature_assistant_preset_gemini_name">Google Gemini</string>
     <string name="feature_assistant_preset_gemini_badge">官方推荐</string>
     <string name="feature_assistant_preset_gemini_tip">Google 官方提供免费调用额度，只需配置 API Key</string>
@@ -192,7 +173,7 @@
     <string name="feature_assistant_preset_custom_badge">OpenAI 兼容</string>
     <string name="feature_assistant_preset_custom_tip">可填自建网关或第三方中转服务</string>
 
-    <!-- 16. 模型错配提示（模型 id 作为插值参数） -->
+    <!-- 14. 模型错配提示（模型 id 作为插值参数） -->
     <string name="feature_assistant_mismatch_deepseek">当前端点为 DeepSeek，模型疑似错配，建议切换为 %1$s 或 %2$s</string>
     <string name="feature_assistant_mismatch_gemini">当前端点为 Google Gemini，模型疑似错配，建议切换为 %1$s</string>
     <string name="feature_assistant_mismatch_openai">当前端点为 OpenAI 官方，模型疑似错配，建议切换为 %1$s</string>

@@ -2,7 +2,6 @@ package com.infinitezerone.minibgm.core.ai
 
 import com.infinitezerone.minibgm.core.ai.di.aiModule
 import com.infinitezerone.minibgm.core.data.repository.CollectionRepository
-import com.infinitezerone.minibgm.core.data.repository.PlaybackResolverRepository
 import com.infinitezerone.minibgm.core.data.repository.ScheduleRepository
 import com.infinitezerone.minibgm.core.data.repository.SearchRepository
 import com.infinitezerone.minibgm.core.data.repository.SettingsRepository
@@ -84,24 +83,6 @@ class AgentEvalTest : KoinTest {
                     single<SubjectRepository> { FakeSubjectRepository() }
                     single<CollectionRepository> { FakeCollectionRepository() }
                     single<SearchRepository> { FakeSearchRepository() }
-                    single<PlaybackResolverRepository> {
-                        object : PlaybackResolverRepository {
-                            override suspend fun resolvePages(
-                                pageUrls: List<String>,
-                                epNumber: Float,
-                                siteName: String,
-                                title: String,
-                            ) = emptyList<com.infinitezerone.minibgm.core.model.PlayableSource>()
-
-                            override suspend fun resolveTemplate(
-                                url: String,
-                                headers: Map<String, String>,
-                                epNumber: Float,
-                                siteName: String,
-                                title: String,
-                            ) = emptyList<com.infinitezerone.minibgm.core.model.PlayableSource>()
-                        }
-                    }
                 },
             )
         }

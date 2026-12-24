@@ -869,8 +869,9 @@ internal class CollectionRepositoryImpl(
 
     override suspend fun flushPendingUploads(): AppResult<OutboxFlushResult> =
         withContext(NonCancellable) {
-            val activeUid = tokenProvider.activeUserId.first()
-                ?: return@withContext AppResult.Error(IllegalStateException("请先登录 Bangumi 账号"))
+            val activeUid =
+                tokenProvider.activeUserId.first()
+                    ?: return@withContext AppResult.Error(IllegalStateException("请先登录 Bangumi 账号"))
 
             var migratedCount = 0
             val guestPending = userCollectionDao.observePendingUploadCollections(LOCAL_GUEST_USER_ID).first()

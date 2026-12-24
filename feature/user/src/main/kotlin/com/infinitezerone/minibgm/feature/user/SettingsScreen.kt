@@ -74,16 +74,13 @@ import com.infinitezerone.minibgm.core.designsystem.icon.BgmIcons
 import com.infinitezerone.minibgm.core.designsystem.theme.MiniBgmTheme
 import com.infinitezerone.minibgm.core.designsystem.theme.ThemePreviews
 import com.infinitezerone.minibgm.core.model.AiConfig
-import com.infinitezerone.minibgm.core.model.DanmakuConfig
 import com.infinitezerone.minibgm.core.model.DownloadState
 import com.infinitezerone.minibgm.core.model.SyncInterval
 import com.infinitezerone.minibgm.core.model.ThemeMode
 import com.infinitezerone.minibgm.core.model.UserProfile
-import com.infinitezerone.minibgm.core.model.formatTransferSpeed
 import com.infinitezerone.minibgm.core.navigation.launchWebUrl
 import com.infinitezerone.minibgm.feature.user.components.AiSettingsDialog
 import com.infinitezerone.minibgm.feature.user.components.AiringTimingBottomSheet
-import com.infinitezerone.minibgm.feature.user.components.DanmakuSettingsDialog
 import com.infinitezerone.minibgm.feature.user.components.DeveloperOptionsBottomSheet
 import com.infinitezerone.minibgm.feature.user.util.BackgroundKeepAliveHelper
 import kotlinx.coroutines.Dispatchers
@@ -94,7 +91,7 @@ import com.infinitezerone.minibgm.core.designsystem.R as DesignSystemR
 
 /**
  * 全局设置二级页面（自「个人中心」右上角 ⚙️ 齿轮进入）：
- * - 播放源周期同步与即时检查；
+ * - 放送资料周期同步与即时检查；
  * - 追番播映提醒与延迟偏移设置；
  * - AI 追番助手本地模型配置；
  * - 离线图片与网络缓存清理；
@@ -105,8 +102,6 @@ import com.infinitezerone.minibgm.core.designsystem.R as DesignSystemR
 fun SettingsScreen(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onPlaybackRulesClick: (() -> Unit)? = null,
-    onDownloadsClick: (() -> Unit)? = null,
     enableAiConfig: Boolean = true,
     onClearCache: suspend () -> Unit = {},
     viewModel: UserViewModel =
@@ -124,12 +119,6 @@ fun SettingsScreen(
     val updateProgress = (downloadState as? DownloadState.Downloading)?.progress
     // 服务端未给 Content-Length 时 isIndeterminate 为真：保持 null，不要显示一个假的 0%。
     val updatePercent = updateProgress?.takeUnless { it.isIndeterminate }?.percentage
-    val updateSpeedSuffix =
-        updateProgress
-            ?.speedBytesPerSec
-            ?.takeIf { it > 0L }
-            ?.let { " · ${formatTransferSpeed(it)}" }
-            .orEmpty()
     // 整条更新提示由单一 effect 驱动：
     // ① 进度流以 10Hz 节流发射，直接用 DownloadState 作 key 会让 snackbar 被每秒重建十次，
     //    按整数百分比去抖后整段下载最多重建 100 次；
@@ -152,7 +141,7 @@ fun SettingsScreen(
                     } else {
                         context.getString(
                             R.string.feature_user_update_downloading,
-                            "$updatePercent%$updateSpeedSuffix",
+                            "$updatePercent%",
                         )
                     }
                 val result =
@@ -441,12 +430,9 @@ fun SettingsScreen(
         onToggleDynamicColor = viewModel::setDynamicColor,
         showBottomAiButton = uiState.showBottomAiButton,
         onToggleShowBottomAiButton = viewModel::setShowBottomAiButton,
-        pipEnabled = uiState.pipEnabled,
-        onTogglePipEnabled = viewModel::setPipEnabled,
         showRestrictedContent = uiState.showRestrictedContent,
         onToggleShowRestrictedContent = viewModel::setShowRestrictedContent,
         onSaveAiConfig = viewModel::setAiConfig,
-        onSaveDanmakuConfig = viewModel::setDanmakuConfig,
         onOpenWebUrl = openWebUrl,
         onClearCache = {
             if (!isClearingCache) {
@@ -569,8 +555,6 @@ fun SettingsScreen(
         },
         onLogoutCurrent = viewModel::logout,
         onLogoutAll = viewModel::logoutAll,
-        onPlaybackRulesClick = onPlaybackRulesClick,
-        onDownloadsClick = onDownloadsClick,
         enableAiConfig = enableAiConfig,
         isDeveloperModeActive = isDeveloperModeActive,
         onOpenDeveloperOptions = { showDeveloperOptionsSheet = true },
@@ -785,12 +769,9 @@ fun SettingsScreenContent(
     onToggleDynamicColor: (Boolean) -> Unit = {},
     showBottomAiButton: Boolean = true,
     onToggleShowBottomAiButton: ((Boolean) -> Unit)? = null,
-    pipEnabled: Boolean = true,
-    onTogglePipEnabled: (Boolean) -> Unit = {},
     showRestrictedContent: Boolean = false,
     onToggleShowRestrictedContent: (Boolean) -> Unit = {},
     onSaveAiConfig: (AiConfig) -> Unit,
-    onSaveDanmakuConfig: (DanmakuConfig) -> Unit = {},
     onOpenWebUrl: (String) -> Unit,
     onClearCache: () -> Unit,
     isClearingCache: Boolean = false,
@@ -800,8 +781,6 @@ fun SettingsScreenContent(
     onCheckForUpdate: () -> Unit = {},
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
-    onPlaybackRulesClick: (() -> Unit)? = null,
-    onDownloadsClick: (() -> Unit)? = null,
     enableAiConfig: Boolean = true,
     isDeveloperModeActive: Boolean = false,
     onOpenDeveloperOptions: () -> Unit = {},
@@ -812,7 +791,6 @@ fun SettingsScreenContent(
     val coroutineScope = rememberCoroutineScope()
     var showTimingBottomSheet by remember { mutableStateOf(false) }
     var showAiSettingsDialog by remember { mutableStateOf(false) }
-    var showDanmakuSettingsDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -854,8 +832,6 @@ fun SettingsScreenContent(
 
                 item(key = "settings_playback_content") {
                     PlaybackAndContentSettingsCard(
-                        pipEnabled = pipEnabled,
-                        onTogglePipEnabled = onTogglePipEnabled,
                         showRestrictedContent = showRestrictedContent,
                         onToggleShowRestrictedContent = onToggleShowRestrictedContent,
                         syncInterval = uiState.syncInterval,
@@ -875,16 +851,6 @@ fun SettingsScreenContent(
                                 }
                             }
                         },
-                        onOpenPlaybackRules = onPlaybackRulesClick,
-                        onOpenDanmakuSettings = { showDanmakuSettingsDialog = true },
-                        danmakuSummary =
-                            if (uiState.danmakuConfig.endpoint.isNotBlank()) {
-                                uiState.danmakuConfig.endpoint
-                            } else if (uiState.danmakuConfig.appId.isNotBlank()) {
-                                stringResource(R.string.feature_user_settings_danmaku_desc_configured)
-                            } else {
-                                null
-                            },
                     )
                 }
 
@@ -918,7 +884,6 @@ fun SettingsScreenContent(
                             },
                         onClearCache = onClearCache,
                         isClearingCache = isClearingCache,
-                        onOpenDownloads = onDownloadsClick,
                     )
                 }
 
@@ -1008,14 +973,6 @@ fun SettingsScreenContent(
         )
     }
 
-    if (showDanmakuSettingsDialog) {
-        DanmakuSettingsDialog(
-            currentConfig = uiState.danmakuConfig,
-            onSaveConfig = onSaveDanmakuConfig,
-            onDismiss = { showDanmakuSettingsDialog = false },
-        )
-    }
-
     if (showTimingBottomSheet) {
         AiringTimingBottomSheet(
             initialOffsetMinutes = airingNotificationOffsetMinutes,
@@ -1051,11 +1008,7 @@ private fun SettingsScreenPreview() {
             onToggleAiringReminder = {},
             airingNotificationOffsetMinutes = -15,
             onSelectAiringNotificationOffsetMinutes = {},
-            pipEnabled = true,
-            onTogglePipEnabled = {},
-            onPlaybackRulesClick = {},
             onSaveAiConfig = {},
-            onSaveDanmakuConfig = {},
             onOpenWebUrl = {},
             onClearCache = {},
             onLogoutCurrent = {},

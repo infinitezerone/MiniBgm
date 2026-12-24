@@ -78,7 +78,6 @@ import com.infinitezerone.minibgm.core.model.SubjectCharacter
 import com.infinitezerone.minibgm.core.model.SubjectImages
 import com.infinitezerone.minibgm.core.model.SubjectType
 import com.infinitezerone.minibgm.core.navigation.EpisodeDetailRoute
-import com.infinitezerone.minibgm.core.navigation.PlayerRoute
 import com.infinitezerone.minibgm.core.navigation.isNavEntering
 import com.infinitezerone.minibgm.core.navigation.launchStreamingUrl
 import com.infinitezerone.minibgm.core.navigation.launchWebUrl
@@ -88,7 +87,6 @@ import com.infinitezerone.minibgm.feature.subject.components.SubjectDetailOverla
 import com.infinitezerone.minibgm.feature.subject.components.SubjectEpisodeOverlay
 import com.infinitezerone.minibgm.feature.subject.components.SubjectEpisodeOverlayRequest
 import com.infinitezerone.minibgm.feature.subject.components.SubjectHeaderCollapseState
-import com.infinitezerone.minibgm.feature.subject.components.rememberDownloadNotificationPermissionRequester
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -107,15 +105,11 @@ fun SubjectDetailScreen(
     initialEpisodeNumber: Int? = null,
     onSubjectClick: (Long) -> Unit = {},
     onEpisodeClick: (EpisodeDetailRoute) -> Unit = {},
-    onPlayClick: ((PlayerRoute) -> Unit)? = null,
     onTagClick: (String) -> Unit = {},
     onTopicClick: (Long, String) -> Unit = { _, _ -> },
     onCharacterClick: ((Long) -> Unit)? = null,
     onPersonClick: ((Long) -> Unit)? = null,
-    onManageRules: (() -> Unit)? = null,
-    onSourceSearch: ((String) -> Unit)? = null,
     onLoginRequest: () -> Unit = {},
-    onDownloadsClick: (() -> Unit)? = null,
     viewModel: SubjectDetailViewModel = koinViewModel(parameters = { parametersOf(subjectId) }),
 ) {
     val context = LocalContext.current
@@ -190,9 +184,6 @@ fun SubjectDetailScreen(
                     event.serverMessage ?: context.resources.getString(event.resId, *event.formatArgs.toTypedArray()),
                 )
             }
-            is SubjectDetailUiEvent.OpenSourceSearch -> {
-                onSourceSearch?.invoke(context.resources.getString(event.promptResId, *event.formatArgs.toTypedArray()))
-            }
             is SubjectDetailUiEvent.EpisodeMarked -> {
                 val epLabel =
                     if (event.episodeType == 0) {
@@ -241,8 +232,6 @@ fun SubjectDetailScreen(
                 }
             }
         }
-    // 离线下载的通知栏是唯一的外部门控面，首次下载前必须确保通知权限已就绪
-    val requestDownloadNotification = rememberDownloadNotificationPermissionRequester()
     val isEntering = isNavEntering()
     var hasEnteredTransitionFinished by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(isEntering) {
@@ -424,12 +413,11 @@ fun SubjectDetailScreen(
             episodeType = episode.type,
         )
     }
-    val openEpisodeOverlay: (Episode?, Boolean) -> Unit = { episode, startInPicker ->
+    val openEpisodeOverlay: (Episode?) -> Unit = { episode ->
         coroutineScope.launch {
             overlayHostState.await(
                 SubjectEpisodeOverlayRequest(
                     initialEpisode = episode,
-                    startInPicker = startInPicker,
                 ),
             )
         }
@@ -446,7 +434,7 @@ fun SubjectDetailScreen(
                 }
             if (targetEpisode != null) {
                 hasAutoOpenedInitialEpisode = true
-                openEpisodeOverlay(targetEpisode, false)
+                onSelectEpisodeForDetail(targetEpisode)
             }
         }
     }
@@ -648,23 +636,7 @@ fun SubjectDetailScreen(
                                 onLoadMoreComments = { viewModel.loadMoreSubjectComments() },
                                 isTransitionStabilizing = isTransitionStabilizing,
                                 onCopyComment = handleCopyComment,
-                                onPlayNextEpisode =
-                                    if (onPlayClick != null) {
-                                        {
-                                            viewModel.nextEpisodeToWatch()?.let { nextEp ->
-                                                onPlayClick(viewModel.buildPlayerRoute(nextEp))
-                                            }
-                                        }
-                                    } else {
-                                        null
-                                    },
-                                onPlayNextLongClick = {
-                                    viewModel.nextEpisodeToWatch()?.let { nextEp ->
-                                        openEpisodeOverlay(nextEp, false)
-                                    }
-                                },
-                                onOpenEpisodePicker = { openEpisodeOverlay(null, true) },
-                                onSelectEpisode = { episode -> openEpisodeOverlay(episode, false) },
+                                onOpenEpisodePicker = { openEpisodeOverlay(null) },
                                 onDecrementWatched = viewModel::decrementWatchedEpisode,
                                 onPromptLogin = viewModel::promptLogin,
                                 onShare = handleShare,
@@ -790,32 +762,6 @@ fun SubjectDetailScreen(
                 onToggleEpisodeWatched = toggleEpisodeWatched,
                 onOpenEpisodeDetails = onSelectEpisodeForDetail,
                 onBatchMarkEpisode = handleBatchMark,
-                onPlay = onPlayClick,
-                onStreamingUrlLaunch = handleStreamingUrl,
-                onAiSourceSearch = onSourceSearch?.let { { episode -> viewModel.requestSourceSearch(episode) } },
-                onManageRules = onManageRules,
-                onRequestNotificationPermission = requestDownloadNotification,
-                onRefreshTorrent = { episode -> viewModel.refreshTorrentResources(episode) },
-                onShowAllTorrents = { episode -> viewModel.showAllTorrentsWithoutEpisodeFilter(episode) },
-                onRestoreEpisodeFilter = { episode -> viewModel.refreshTorrentResources(episode) },
-                onDownloadStarted = {
-                    coroutineScope.launch {
-                        val result =
-                            snackbarHostState.showSnackbar(
-                                message = context.resources.getString(R.string.feature_subject_source_torrent_download_started),
-                                actionLabel =
-                                    if (onDownloadsClick != null) {
-                                        context.resources.getString(R.string.feature_subject_source_torrent_view_downloads)
-                                    } else {
-                                        null
-                                    },
-                            )
-                        if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
-                            onDownloadsClick?.invoke()
-                        }
-                    }
-                },
-                onEpisodeChanged = viewModel::loadTorrentResources,
                 onDismissRequest = { onRespond(Unit) },
             )
         }

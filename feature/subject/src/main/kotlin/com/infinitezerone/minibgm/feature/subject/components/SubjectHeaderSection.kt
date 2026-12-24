@@ -69,10 +69,8 @@ fun SubjectHeaderCard(
     totalEpisodes: Int = 0,
     isLoggedIn: Boolean = false,
     episodes: List<Episode> = emptyList(),
-    onSelectEpisode: ((Episode) -> Unit)? = null,
     onOpenCollectionSheet: (() -> Unit)? = null,
     onTagClick: ((String) -> Unit)? = null,
-    onPlayNext: (() -> Unit)? = null,
     onOpenEpisodePicker: (() -> Unit)? = null,
     onIncrementWatched: (() -> Unit)? = null,
     onDecrementWatched: (() -> Unit)? = null,
@@ -81,7 +79,6 @@ fun SubjectHeaderCard(
     watchStatus: SubjectWatchStatus = SubjectWatchStatus.None,
     onShare: (() -> Unit)? = null,
     onTitleBoundsChanged: (Rect) -> Unit = {},
-    onPlayNextLongClick: (() -> Unit)? = null,
 ) {
     val isEpisodeLike = subjectType == SubjectType.ANIME || subjectType == SubjectType.REAL
     // 明暗判定走当前生效色阶：应用支持强制亮/暗主题覆盖，isSystemInDarkTheme() 会与之相悖
@@ -313,16 +310,12 @@ fun SubjectHeaderCard(
         // 2. 全宽横排操作区（由独立组件 SubjectHeaderActionRow 承接）
         SubjectHeaderActionRow(
             subjectType = subjectType,
-            isEpisodeLike = isEpisodeLike,
             collection = collection,
             isLoggedIn = isLoggedIn,
-            watchStatus = watchStatus,
-            onPlayNext = onPlayNext,
             onOpenEpisodePicker = onOpenEpisodePicker.takeIf { totalEpisodes > 0 || episodes.isNotEmpty() } ?: onOpenEpisodePicker,
             onOpenCollectionSheet = onOpenCollectionSheet,
             onPromptLogin = onPromptLogin,
             onShare = onShare,
-            onPlayNextLongClick = onPlayNextLongClick,
         )
 
         // 2. 个人追番进度自然流（无多余灰框，极简呼吸感）

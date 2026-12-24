@@ -3,7 +3,6 @@
     <!-- 1. 页面标题与通用操作 -->
     <string name="feature_user_title_home">个人中心</string>
     <string name="feature_user_title_settings">设置</string>
-    <string name="feature_user_title_playback_rules">播放源管理</string>
     <string name="feature_user_action_undo">撤销</string>
     <string name="feature_user_action_clear">清空</string>
     <string name="feature_user_action_copy">复制</string>
@@ -68,18 +67,17 @@
     <string name="feature_user_account_active_badge">当前活跃</string>
     <string name="feature_user_account_cd_active">当前活跃账号</string>
 
-    <!-- 5. 设置页：外观与播放 -->
+    <!-- 5. 设置页：外观与内容 -->
     <string name="feature_user_section_appearance">外观显示</string>
     <string name="feature_user_settings_dynamic_color_title">动态取色</string>
     <string name="feature_user_settings_show_bottom_ai_button_title">底栏 AI 助手入口</string>
     <string name="feature_user_settings_show_bottom_ai_button_subtitle">在主界面底部导航栏右侧显示独立操作按钮</string>
-    <string name="feature_user_section_playback_content">播放与内容</string>
-    <string name="feature_user_settings_pip_title">自动画中画</string>
+    <string name="feature_user_section_playback_content">内容与同步</string>
     <string name="feature_user_settings_restricted_content_title">受限内容</string>
 
     <!-- 6. 设置页：数据同步与提醒 -->
     <string name="feature_user_section_sync_reminder">提醒设置</string>
-    <string name="feature_user_settings_auto_sync_title">播放源自动同步</string>
+    <string name="feature_user_settings_auto_sync_title">放送资料自动同步</string>
     <string name="feature_user_channel_disabled_title">单集开播提醒渠道已关闭</string>
     <string name="feature_user_channel_disabled_message">系统设置中已关闭该通知渠道。前往设置重新开启后，才能接收新集开播提醒。</string>
     <string name="feature_user_binge_channel_disabled_title">囤番完结提醒渠道已关闭</string>
@@ -100,7 +98,7 @@
     <string name="feature_user_notification_rationale_message">您已关闭或未开启 MiniBgm 的通知权限。请前往系统设置中允许通知，以便接收追番开播提醒。</string>
     <string name="feature_user_reminder_enabled_toast">已开启追番开播提醒（如需横幅/振动可在系统设置中开启）</string>
     <string name="feature_user_notification_denied_toast">未授予通知权限，无法接收提醒</string>
-    <string name="feature_user_sync_interval_title">播放源自动同步频率</string>
+    <string name="feature_user_sync_interval_title">放送资料自动同步频率</string>
     <!-- 7. 设置页：数据与存储 -->
     <string name="feature_user_section_data_storage">数据与缓存</string>
     <string name="feature_user_settings_ai_config_title">助手配置</string>
@@ -136,101 +134,7 @@
     <string name="feature_user_update_up_to_date_toast">当前已是最新版本 (v%1$s)</string>
     <string name="feature_user_update_failed_toast">检查更新失败: %1$s</string>
 
-    <!-- 8. 播放源管理页 -->
-    <string name="feature_user_cd_ai_source_search">让 AI 助手找源</string>
-    <string name="feature_user_history_title">观看记录</string>
-    <string name="feature_user_rules_empty">暂无自定义播放规则，可点击「添加」或「导入」配置。</string>
-    <string name="feature_user_rules_delete_title">确认删除规则</string>
-    <string name="feature_user_rules_delete_message">确定要删除播放规则「%1$s」吗？</string>
-    <string name="feature_user_action_add_rule">添加规则 / 订阅</string>
-    <string name="feature_user_rule_add_choice_title">添加播放源</string>
-    <string name="feature_user_rule_choice_site_probe">站点探测（自动识别 MacCMS）</string>
-    <string name="feature_user_rule_choice_subscription">订阅导入（TVBox 规则集）</string>
-    <string name="feature_user_rule_choice_import_json">批量导入 JSON 规则</string>
-    <string name="feature_user_rule_choice_subscription_desc">手上是 TVBox / MiniBgm 订阅链接，自动探活并挑出能用的源</string>
-    <string name="feature_user_rule_choice_site_probe_desc">只有一个站点网址，先替你试标准采集接口</string>
-    <string name="feature_user_rule_choice_add_torrent_desc">自己填 RSS / 磁力模板，支持 {title} 占位符</string>
-    <string name="feature_user_rule_choice_import_json_desc">手里已经有一段规则 JSON，粘贴进来</string>
-    <string name="feature_user_history_empty">暂无观看记录。在内置播放器里播放过的番剧会自动出现在这里。</string>
-    <string name="feature_user_history_view_subject">查看条目详情</string>
-    <string name="feature_user_history_resume_play">继续播放</string>
-    <string name="feature_user_history_action_undo">撤销</string>
-    <string name="feature_user_history_episode_label">第 %1$s 话</string>
-    <string name="feature_user_history_progress">看到 %1$s / %2$s</string>
-    <string name="feature_user_history_seen_only">看到 %1$s</string>
-    <string name="feature_user_history_completed">已看完</string>
-    <string name="feature_user_history_cd_delete">删除该观看记录</string>
-    <string name="feature_user_history_delete_title">确认删除观看记录</string>
-    <string name="feature_user_history_delete_message">确定要删除「%1$s」的这条观看记录吗？</string>
-    <string name="feature_user_history_clear_all_title">清空观看记录</string>
-    <string name="feature_user_history_clear_all_message">将删除全部观看记录与断点续播进度，再次播放将从头开始。此操作不可撤销。</string>
-    <string name="feature_user_history_clear_all_action">清空</string>
-    <string name="feature_user_history_deleted">已删除该观看记录</string>
-    <string name="feature_user_history_cleared">已清空观看记录</string>
-    <string name="feature_user_history_subject_deleted">已删除该番剧的观看记录</string>
-    <string name="feature_user_history_delete_subject_message">将删除「%1$s」的全部观看记录与断点进度。</string>
-    <string name="feature_user_history_group_count">共 %1$d 集</string>
-    <string name="feature_user_history_group_expand">展开分集</string>
-    <string name="feature_user_history_group_collapse">收起分集</string>
-    <string name="feature_user_history_group_more">更多操作</string>
-    <string name="feature_user_history_group_delete">删除这部番的全部记录</string>
-    <string name="feature_user_history_time_just_now">刚刚</string>
-    <string name="feature_user_history_time_minutes_ago">%1$d 分钟前</string>
-    <string name="feature_user_history_time_hours_ago">%1$d 小时前</string>
-    <string name="feature_user_history_time_yesterday">昨天</string>
-    <string name="feature_user_history_time_days_ago">%1$d 天前</string>
-
-    <!-- 9. 播放规则对话框 -->
-    <string name="feature_user_rule_vars_title">支持的占位符变量</string>
-    <string name="feature_user_rule_vars_desc">{title}: 番剧名称\n{ep}: 分集编号（如 1, 2）\n{subjectId}: 条目 ID\n{episodeId}: 分集 ID</string>
-    <string name="feature_user_rule_kind_source_prefix">接口·%1$s</string>
-    <string name="feature_user_rule_kind_torrent_prefix">种子·%1$s</string>
-    <string name="feature_user_rule_kind_page">页面</string>
-    <string name="feature_user_rule_edit_title">编辑播放规则</string>
-    <string name="feature_user_rule_add_title">添加播放规则</string>
-    <string name="feature_user_rule_name_label">规则名称</string>
-    <string name="feature_user_rule_name_placeholder">例如：我的采集源</string>
-    <string name="feature_user_rule_url_label">URL 模板</string>
-    <string name="feature_user_rule_kind_source">取源接口</string>
-    <string name="feature_user_rule_kind_page_title">跳转页面</string>
-    <string name="feature_user_rule_parser_label">解析器</string>
-    <string name="feature_user_rule_headers_label">请求头（可选，每行 Key: Value）</string>
-    <string name="feature_user_rule_desc_label">备注说明（可选）</string>
-    <string name="feature_user_rule_import_title">导入规则 (JSON)</string>
-    <string name="feature_user_rule_import_desc">粘贴单条或数组格式的规则 JSON 配置：</string>
-    <string name="feature_user_probe_title">探测站点</string>
-    <string name="feature_user_probe_desc">填入站点域名，会试它是否符合标准采集接口（/api.php/provide/vod/）。</string>
-    <string name="feature_user_probe_probing">正在探测…</string>
-    <string name="feature_user_probe_recognized">✓ 识别为 MacCMS 采集接口</string>
-    <string name="feature_user_probe_result_desc">接口当前返回 %1$d 条内容，规则将以「取源接口」形态添加</string>
-    <string name="feature_user_probe_add_action">添加规则</string>
-    <string name="feature_user_probe_action">探测</string>
-    <string name="feature_user_subscription_title">订阅导入</string>
-    <string name="feature_user_subscription_desc">填入 TVBox / MiniBgm 订阅地址，检测通过后按报告勾选要导入的来源。</string>
-    <string name="feature_user_subscription_checking">正在检测…</string>
-    <string name="feature_user_subscription_report">✓ 检测通过：有效连通 %1$d/%2$d，平均延迟 %3$dms</string>
-    <string name="feature_user_subscription_import_selected">导入所选（%1$d）</string>
-    <string name="feature_user_subscription_check_action">检测</string>
-    <string name="feature_user_subscription_alive">✓ 连通</string>
-    <string name="feature_user_subscription_dead">✗ 未连通</string>
-    <string name="feature_user_subscription_active_title">当前订阅源</string>
-    <string name="feature_user_subscription_sync_action">同步规则</string>
-    <string name="feature_user_subscription_syncing">正在同步…</string>
-    <string name="feature_user_subscription_clear_action">取消订阅</string>
-    <string name="feature_user_subscription_cleared">已取消订阅，已导入的本地规则仍保留</string>
-    <string name="feature_user_subscription_active_desc">同步时会按名称与模板合并，不会重复添加</string>
-    <string name="feature_user_clipboard_sub_detected_title">发现播放源订阅</string>
-    <string name="feature_user_clipboard_sub_detected_desc">检测到剪贴板中包含播放源订阅链接：\n%1$s\n\n是否立即开始端侧探活并导入？</string>
-    <string name="feature_user_clipboard_sub_action_import">探活并导入</string>
-    <string name="feature_user_clipboard_sub_action_ignore">忽略</string>
-    <string name="feature_user_parser_auto">自动</string>
-    <string name="feature_user_parser_pipeline">流水线</string>
-    <string name="feature_user_parser_rss_torrent">BT RSS</string>
-    <string name="feature_user_rule_choice_add_torrent">添加种子规则（BT / 磁力 RSS）</string>
-    <string name="feature_user_rule_add_torrent_title">添加种子源规则</string>
-    <string name="feature_user_rule_add_torrent_desc">支持通用 RSS 订阅源及 {title} 占位符</string>
-
-    <!-- 11. 开播提醒时间 -->
+    <!-- 8. 开播提醒时间 -->
     <string name="feature_user_timing_sheet_title">开播提醒时间</string>
     <string name="feature_user_timing_sheet_subtitle">新集播出时的通知时间</string>
     <string name="feature_user_timing_preset_advance_30">提前 30 分钟</string>
@@ -258,7 +162,7 @@
     <string name="feature_user_timing_direction_delay">延后</string>
     <string name="feature_user_timing_minutes_label">分钟数</string>
 
-    <!-- 12. AI 服务配置 -->
+    <!-- 9. AI 服务配置 -->
     <string name="feature_user_ai_dialog_title">AI 服务配置</string>
     <string name="feature_user_ai_provider_label">服务提供商</string>
     <string name="feature_user_ai_endpoint_label">Base URL / 端点</string>
@@ -270,14 +174,14 @@
     <string name="feature_user_ai_apikey_show">显示 API Key</string>
     <string name="feature_user_ai_model_label">Model Name / 模型名称</string>
 
-    <!-- 13. 收藏卡片与列表 -->
+    <!-- 10. 收藏卡片与列表 -->
     <string name="feature_user_rate_score">%1$d 分</string>
     <string name="feature_user_progress_ep_total">%1$d / %2$d 话</string>
     <string name="feature_user_progress_watched">已看 %1$d 话</string>
     <string name="feature_user_progress_not_started">尚未开始</string>
     <string name="feature_user_binge_cd_add">加入囤番</string>
     <string name="feature_user_binge_cd_remove">取消囤番</string>
-    <string name="feature_user_source_label">播放源</string>
+    <string name="feature_user_source_label">平台</string>
     <string name="feature_user_progress_cd_plus_one">+1 话</string>
     <string name="feature_user_subject_type_book">书籍</string>
     <string name="feature_user_subject_type_anime">动画</string>
@@ -286,7 +190,7 @@
     <string name="feature_user_subject_type_real">三次元</string>
     <string name="feature_user_subject_type_other">条目</string>
 
-    <!-- 14. 个人资料与统计 -->
+    <!-- 11. 个人资料与统计 -->
     <string name="feature_user_profile_joined_years">%1$d 年加入 · 已 %2$d 年</string>
     <string name="feature_user_profile_joined_year">%1$d 年加入</string>
     <string name="feature_user_profile_cd_avatar">用户头像</string>
@@ -296,11 +200,10 @@
     <string name="feature_user_stats_watching">在看集数</string>
     <string name="feature_user_stats_month_checkin">本月打卡</string>
 
-    <!-- 15. 收藏详情快捷面板 -->
+    <!-- 12. 收藏详情快捷面板 -->
     <string name="feature_user_source_search_name_ep">%1$s 第 %2$d 话</string>
     <string name="feature_user_source_quick_jump">快速跳转与搜索</string>
     <string name="feature_user_source_bilibili_search">哔哩哔哩搜索</string>
-    <string name="feature_user_source_mikan">蜜柑计划</string>
     <string name="feature_user_source_preference">追番偏好</string>
     <string name="feature_user_source_binge_on">已设为囤番（完结提醒）</string>
     <string name="feature_user_source_binge_off">设为囤番待看</string>
@@ -312,7 +215,7 @@
     <string name="feature_user_source_badge_resume">续看第 %1$d 话</string>
     <string name="feature_user_source_badge_start">开始观看第 1 话</string>
 
-    <!-- 16. 内置网页与登录接管页 -->
+    <!-- 13. 内置网页与登录接管页 -->
     <string name="feature_user_web_default_title">Bangumi 网页</string>
     <string name="feature_user_web_link_copied">链接已复制</string>
     <string name="feature_user_web_unavailable">该页面无法在应用内打开</string>
@@ -327,30 +230,12 @@
     <string name="feature_user_login_success">登录成功</string>
     <string name="feature_user_login_failed">登录失败，请重试</string>
     <string name="feature_user_login_unavailable">当前网络环境无法在应用内完成登录</string>
-
-    <!-- 17. 弹幕服务设置 -->
-    <string name="feature_user_settings_danmaku_title">弹幕配置</string>
-    <string name="feature_user_settings_danmaku_desc_default">未配置</string>
-    <string name="feature_user_settings_danmaku_desc_custom">%1$s</string>
-    <string name="feature_user_settings_danmaku_desc_configured">已配置凭据</string>
-    <string name="feature_user_danmaku_dialog_title">弹幕服务配置</string>
-    <string name="feature_user_danmaku_dialog_hint">弹幕服务支持连接开放平台或自建代理服务端点。</string>
-    <string name="feature_user_danmaku_endpoint_label">服务端点</string>
-    <string name="feature_user_danmaku_endpoint_placeholder">https://api.dandanplay.net</string>
-    <string name="feature_user_danmaku_endpoint_hint">默认为官方端点。若填入代理地址，可免填下方 AppId/AppSecret。</string>
-    <string name="feature_user_danmaku_appid_label">AppId</string>
-    <string name="feature_user_danmaku_appid_placeholder">输入 AppId</string>
-    <string name="feature_user_danmaku_appsecret_label">AppSecret</string>
-    <string name="feature_user_danmaku_appsecret_placeholder">输入 AppSecret</string>
-    <string name="feature_user_danmaku_appsecret_hide">隐藏密钥</string>
-    <string name="feature_user_danmaku_appsecret_show">显示密钥</string>
-    <string name="feature_user_danmaku_reset_default">恢复默认端点</string>
     <string name="feature_user_checkin_failed">打卡失败，请检查网络连接</string>
     <string name="feature_user_undo_failed">撤销失败，请检查网络连接</string>
     <string name="feature_user_update_failed">更新失败，请检查网络连接</string>
     <string name="feature_user_collection_updated">收藏已更新</string>
 
-    <!-- 18. 应用内更新与安装 -->
+    <!-- 14. 应用内更新与安装 -->
     <string name="feature_user_action_download_update">立即下载安装</string>
     <string name="feature_user_action_install_now">立即安装</string>
     <string name="feature_user_update_downloading">正在下载新版本… %1$s</string>
@@ -363,76 +248,7 @@
     <string name="feature_user_update_permission_message">覆盖安装新版本需要授予 MiniBgm 安装应用的系统权限。是否前往设置开启？</string>
     <string name="feature_user_action_grant_install_permission">前往开启</string>
 
-    <!-- 19. 离线缓存与下载管理 -->
-    <string name="feature_user_downloads_title">下载管理</string>
-    <string name="feature_user_downloads_empty">暂无下载任务</string>
-    <string name="feature_user_downloads_empty_desc">可从番剧详情页添加离线资源</string>
-    <string name="feature_user_downloads_total_subjects">共 %1$d 部番剧</string>
-    <string name="feature_user_downloads_active_summary">下载中 %1$d 集 · %2$s</string>
-    <string name="feature_user_downloads_idle_summary">任务已就绪</string>
-    <string name="feature_user_downloads_finished_summary">已离线 %1$d 集 · %2$s</string>
-    <string name="feature_user_downloads_ep_sort">第 %1$d 话</string>
-    <string name="feature_user_downloads_ep_all">全集</string>
-    <string name="feature_user_downloads_peers_count">%1$d 节点</string>
-    <string name="feature_user_downloads_peers"> · %1$d 节点</string>
-    <string name="feature_user_downloads_storage_info">占用 %1$s · 剩余 %2$s</string>
-    <string name="feature_user_downloads_file_missing">文件已丢失</string>
-    <string name="feature_user_downloads_redownload">重新下载</string>
-    <string name="feature_user_downloads_action_redownload">重新下载</string>
-    <string name="feature_user_downloads_detail_summary">%1$d / %2$d · %3$s</string>
-    <string name="feature_user_downloads_batch_mode">多选</string>
-    <string name="feature_user_downloads_batch_delete_confirm_title">批量删除</string>
-    <string name="feature_user_downloads_batch_delete_confirm_message">确定删除选中的 %1$d 个任务及本地文件吗？</string>
-    <string name="feature_user_downloads_select_all">全选</string>
-    <string name="feature_user_downloads_deselect_all">取消全选</string>
-    <string name="feature_user_downloads_selected_count">已选 %1$d 项</string>
-    <string name="feature_user_settings_downloads_title">下载管理</string>
-    <string name="feature_user_settings_downloads_storage_format">已用 %1$s</string>
-    <string name="feature_user_downloads_all_pause">全部暂停</string>
-    <string name="feature_user_downloads_all_resume">全部继续</string>
-    <string name="feature_user_downloads_completed_format">已完成 %1$d / 共 %2$d 集</string>
-    <string name="feature_user_downloads_delete_task_title">删除下载任务</string>
-    <string name="feature_user_downloads_delete_task_message">确定删除「%1$s」？将同步清理本地已下载的文件。</string>
-    <string name="feature_user_downloads_delete_all_subject_title">清空该番剧下载</string>
-    <string name="feature_user_downloads_delete_all_subject_message">确定删除「%1$s」的所有分集下载记录并清理本地文件吗？</string>
-    <string name="feature_user_downloads_play_offline">离线播放</string>
-    <string name="feature_user_downloads_action_retry">重试下载</string>
-    <string name="feature_user_downloads_status_queued">排队等待下载…</string>
-    <string name="feature_user_downloads_status_queued_detail">排队等待下载… · %1$s</string>
-    <string name="feature_user_downloads_status_paused">已暂停</string>
-    <string name="feature_user_downloads_status_paused_detail">已暂停 · %1$s</string>
-    <string name="feature_user_downloads_status_error">下载失败，请点击右侧重试</string>
-    <string name="feature_user_downloads_status_resolving">正在解析种子元数据…</string>
-    <string name="feature_user_downloads_status_connecting_peers">正在连接做种节点…</string>
-    <string name="feature_user_downloads_status_completed">已完成</string>
-    <string name="feature_user_downloads_status_completed_detail">已完成 · %1$s</string>
-    <string name="feature_user_downloads_summary_error">%1$d 个任务连接超时或异常，点击查看重试</string>
-    <string name="feature_user_downloads_summary_paused">共 %1$d 个任务已暂停</string>
-    <string name="feature_user_downloads_status_downloading_count">正在下载 %1$d 集 · %2$s</string>
-    <string name="feature_user_downloads_group_error_format">%1$d 集异常 · %2$s</string>
-    <string name="feature_user_downloads_card_summary">%1$d 个任务下载中 · %2$s</string>
-    <string name="feature_user_downloads_card_all_done">%1$d 部番剧已离线</string>
-    <string name="feature_user_downloads_open_with_external">以其他应用打开</string>
-    <string name="feature_user_downloads_export_to_gallery">保存到系统相册</string>
-    <string name="feature_user_downloads_export_success">已保存至系统相册 (Movies/MiniBgm)</string>
-    <string name="feature_user_downloads_export_failed">保存至相册失败：%1$s</string>
-    <string name="feature_user_downloads_export_failed_generic">保存至相册失败</string>
-    <string name="feature_user_downloads_action_more">更多操作</string>
-    <string name="feature_user_downloads_stream_while_downloading">边下边播</string>
-    <string name="feature_user_downloads_batch_export">存相册</string>
-    <string name="feature_user_downloads_batch_pause">暂停</string>
-    <string name="feature_user_downloads_batch_resume">继续</string>
-    <string name="feature_user_downloads_batch_delete">删除</string>
-    <string name="feature_user_downloads_batch_export_success">已将 %1$d 个视频保存至系统相册</string>
-    <string name="feature_user_downloads_batch_export_partial">%1$d 个保存成功，%2$d 个失败</string>
-    <string name="feature_user_downloads_batch_export_failed">批量保存至相册失败</string>
-    <string name="feature_user_downloads_tab_all">全部 (%1$d)</string>
-    <string name="feature_user_downloads_tab_downloading">下载中 (%1$d)</string>
-    <string name="feature_user_downloads_tab_completed">已完成 (%1$d)</string>
-    <string name="feature_user_downloads_filter_empty">没有符合该分类的番剧</string>
-    <string name="feature_user_downloads_filter_reset">查看全部番剧</string>
-
-    <!-- 20. 现代开发者选项面板 (In-App Developer Options) -->
+    <!-- 15. 现代开发者选项面板 (In-App Developer Options) -->
     <string name="feature_user_section_developer">开发者</string>
     <string name="feature_user_dev_options_title">开发者选项</string>
     <string name="feature_user_dev_options_desc">特性开关与运行时诊断</string>
@@ -441,20 +257,12 @@
     <string name="feature_user_dev_mode_disabled">开发者选项已关闭</string>
     <string name="feature_user_dev_category_feature_toggles">特性开关覆写</string>
     <string name="feature_user_dev_override_ai_title">AI 追番助手</string>
-    <string name="feature_user_dev_override_player_title">内置播放器</string>
     <string name="feature_user_dev_override_default">跟随默认</string>
     <string name="feature_user_dev_override_enabled">强制开启</string>
     <string name="feature_user_dev_override_disabled">强制关闭</string>
     <string name="feature_user_dev_verbose_logging_title">详细调试日志</string>
     <string name="feature_user_dev_verbose_logging_desc">输出详细网络与任务调度日志（VERBOSE / DEBUG）</string>
     <string name="feature_user_dev_category_logging">运行日志与排查</string>
-    <string name="feature_user_dev_category_torrent">流媒体与离线引擎</string>
-    <string name="feature_user_dev_simulate_torrent_uninstalled_title">模拟扩展未安装</string>
-    <string name="feature_user_dev_simulate_torrent_uninstalled_on_ready">已装载</string>
-    <string name="feature_user_dev_simulate_torrent_uninstalled_on_empty">未安装</string>
-    <string name="feature_user_dev_reset_torrent_plugin_title">重置并清理动态扩展</string>
-    <string name="feature_user_dev_torrent_simulated_uninstalled_toast">已清理动态扩展并切换为未安装模拟态</string>
-    <string name="feature_user_dev_torrent_restored_default_toast">已恢复默认扩展探测</string>
     <string name="feature_user_dev_category_network">网络与镜像加速</string>
     <string name="feature_user_dev_custom_mirror_title">GitHub 加速前缀</string>
     <string name="feature_user_dev_custom_mirror_desc">用于原生组件包与订阅规则加速下载，仅匹配 GitHub 资源</string>
@@ -468,38 +276,4 @@
     <string name="feature_user_dev_crash_log_none">暂无崩溃日志记录</string>
     <string name="feature_user_dev_action_reset_overrides">恢复所有覆写为默认</string>
     <string name="feature_user_dev_action_close_dev_mode">关闭开发者选项</string>
-    <!-- 21. 播放源管理界面优化 -->
-    <string name="feature_user_rules_filter_all">全部 (%1$d)</string>
-    <string name="feature_user_rules_filter_online">在线流媒体 (%1$d)</string>
-    <string name="feature_user_rules_filter_torrent">BT 离线 (%1$d)</string>
-    <string name="feature_user_rules_active_count">%1$d/%2$d 已启用</string>
-    <string name="feature_user_subscription_copy_action">复制链接</string>
-    <string name="feature_user_subscription_copied">订阅链接已复制到剪贴板</string>
-    <string name="feature_user_rule_copy_url_action">复制 URL 模板</string>
-    <string name="feature_user_rule_url_copied">规则 URL 模板已复制</string>
-    <string name="feature_user_subscription_clear_message">确定要取消当前订阅源吗？已导入的本地规则将被保留。</string>
-    <string name="feature_user_rules_empty_filtered">当前分类下暂无规则</string>
-    <!-- 22. 视频下载卡片与二级详情抽屉 -->
-    <string name="feature_user_downloads_detail_sheet_title">视频与任务详情</string>
-    <string name="feature_user_downloads_detail_raw_name">原始资源名称</string>
-    <string name="feature_user_downloads_detail_section_file">本地文件属性</string>
-    <string name="feature_user_downloads_detail_file_path">本地存储路径</string>
-    <string name="feature_user_downloads_detail_file_size">文件大小</string>
-    <string name="feature_user_downloads_detail_file_format">封装格式</string>
-    <string name="feature_user_downloads_detail_section_network">传输与网络 (BT)</string>
-    <string name="feature_user_downloads_detail_info_hash">特征哈希 (InfoHash)</string>
-    <string name="feature_user_downloads_detail_peers">做种与连接节点</string>
-    <string name="feature_user_downloads_detail_peers_count">%1$d 个 Peers（%2$d 个做种）</string>
-    <string name="feature_user_downloads_detail_error_title">异常诊断信息</string>
-    <string name="feature_user_downloads_detail_copied">已复制到剪贴板</string>
-    <string name="feature_user_downloads_detail_action_copy_path">复制路径</string>
-    <string name="feature_user_downloads_detail_action_copy_hash">复制哈希</string>
-    <string name="feature_user_downloads_action_detail">任务与文件详情</string>
-    <string name="feature_user_downloads_detail_bytes_format">%1$s (%2$s 字节)</string>
-    <string name="feature_user_downloads_detail_status_title">当前状态</string>
-    <string name="feature_user_downloads_detail_created_time">创建时间：%1$s</string>
-    <string name="feature_user_downloads_detail_completed_time">完成时间：%1$s</string>
-    <string name="feature_user_downloads_detail_progress_label">传输进度：%1$s (%2$d%%)</string>
 </resources>
-
-

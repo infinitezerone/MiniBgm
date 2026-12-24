@@ -54,7 +54,8 @@ MiniBgm：Bangumi（bgm.tv）追番排期与收藏管理客户端。模块化 Cl
 - 资产下载：面向请求作用域冷流，禁止单例全局状态；同一 `destinationPath` 落盘受路径级 `Mutex` 保护。
 - 应用内更新：必须消费真实进度与取消入口，未知总量不得显示成 0%，进度与终态提示合并为单一 effect（`update_flow_must_surface_real_progress_and_cancel`）。
 - 开发面板：每个开关必须有真实生产消费方（`developer_panel_settings_must_have_a_real_consumer`）。
-- 数据库：`BgmDatabase.version` 固定 1、不写 Migration、`exportSchema = false`、`fallbackToDestructiveMigration` 重建；任何实体/DAO 变更必须同步加版本号。
+- 数据库：不写 Migration、`exportSchema = false`、`fallbackToDestructiveMigration` 重建；任何实体/DAO 变更必须同步加版本号。
+- 播放、找源与种子下载已移除，不得回潮（`playback_scraping_and_torrent_stack_must_stay_removed`）。
 
 ## 规范先例与协同流
 

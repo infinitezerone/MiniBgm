@@ -5,7 +5,6 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.infinitezerone.minibgm.core.model.toEpisodeLabel
 import com.infinitezerone.minibgm.core.navigation.EpisodeDetailRoute
-import com.infinitezerone.minibgm.core.navigation.PlayerRoute
 import com.infinitezerone.minibgm.feature.subject.EpisodeDetailScreen
 import com.infinitezerone.minibgm.feature.subject.R
 
@@ -17,11 +16,7 @@ fun EntryProviderScope<NavKey>.episodeDetailEntry(
     onCharacterClick: (Long) -> Unit = {},
     onPersonClick: (Long) -> Unit = {},
     onTopicClick: (Long, String) -> Unit = { _, _ -> },
-    onPlayClick: ((PlayerRoute) -> Unit)? = null,
-    onSourceSearch: ((String) -> Unit)? = null,
-    onManageRules: (() -> Unit)? = null,
     onLoginRequest: () -> Unit = {},
-    onDownloadsClick: (() -> Unit)? = null,
     metadata: Map<String, Any> = emptyMap(),
 ) {
     entry<EpisodeDetailRoute>(metadata = metadata) { route ->
@@ -65,11 +60,7 @@ fun EntryProviderScope<NavKey>.episodeDetailEntry(
             onCharacterClick = onCharacterClick,
             onPersonClick = onPersonClick,
             onTopicClick = onTopicClick,
-            onPlayClick = onPlayClick,
-            onSourceSearch = onSourceSearch,
-            onManageRules = onManageRules,
             onLoginRequest = onLoginRequest,
-            onDownloadsClick = onDownloadsClick,
         )
     }
 }

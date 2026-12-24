@@ -84,12 +84,6 @@
       "reason": "APK download writer; reachable with the existing UpdateRepositoryImplTest fixture"
     },
     {
-      "class": "com/infinitezerone/minibgm/core/network/di/NetworkModuleKt",
-      "method": "networkModule$lambda$0$11",
-      "category": "coverage-gap",
-      "reason": "Koin factory lambda for PageFetchService configuring HTTP cache"
-    },
-    {
       "class": "com/infinitezerone/minibgm/core/network/ech/CloudflareRanges",
       "method": "ipv6ToBytes",
       "category": "structural",
@@ -102,16 +96,130 @@
       "reason": "Registers ConnectivityManager.NetworkCallback against the live Android platform"
     },
     {
-      "class": "com/infinitezerone/minibgm/core/network/PageFetchServiceImpl",
-      "method": "postBody",
-      "category": "coverage-gap",
-      "reason": "HTTP client post body fetcher"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/network/PageFetchServiceImpl$postBody$1",
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel$refresh$1",
       "method": "invokeSuspend",
       "category": "coverage-gap",
-      "reason": "HTTP client post body coroutine execution loop"
+      "reason": "KMP shared subject detail refresh; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel$communitySession$1",
+      "method": "invokeSuspend",
+      "category": "coverage-gap",
+      "reason": "KMP shared community session; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel",
+      "method": "updateCollectionStatus",
+      "category": "coverage-gap",
+      "reason": "KMP shared collection write path; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel",
+      "method": "toggleEpisodeWatched",
+      "category": "coverage-gap",
+      "reason": "KMP shared episode check-in path; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel",
+      "method": "markWatchedUpTo",
+      "category": "coverage-gap",
+      "reason": "KMP shared batch check-in path; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/search/SharedSearchViewModel",
+      "method": "runSearchSession",
+      "category": "coverage-gap",
+      "reason": "KMP shared search session; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/schedule/SharedScheduleViewModel$uiState$1",
+      "method": "invokeSuspend",
+      "category": "coverage-gap",
+      "reason": "KMP shared schedule uiState combiner; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/collections/SharedUserCollectionsViewModel",
+      "method": "updateCollection",
+      "category": "coverage-gap",
+      "reason": "KMP shared collection update path; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel$detailsSession$1",
+      "method": "invokeSuspend",
+      "category": "coverage-gap",
+      "reason": "KMP shared details session; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel$1$4",
+      "method": "emit",
+      "category": "coverage-gap",
+      "reason": "KMP shared subject detail flow collector; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/schedule/SharedScheduleViewModel",
+      "method": "selectWeekday",
+      "category": "coverage-gap",
+      "reason": "KMP shared weekday selection; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/schedule/ScheduleUiState",
+      "method": "findPageIndexForWeekday",
+      "category": "coverage-gap",
+      "reason": "KMP shared schedule page lookup; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/collections/SharedUserCollectionsViewModel",
+      "method": "incrementEpisodeProgress",
+      "category": "coverage-gap",
+      "reason": "KMP shared episode increment path; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/collections/SharedUserCollectionsViewModel",
+      "method": "loadNextPage",
+      "category": "coverage-gap",
+      "reason": "KMP shared collections paging; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel$loadPersonDetail$1",
+      "method": "invokeSuspend",
+      "category": "coverage-gap",
+      "reason": "KMP shared person detail loader; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel$loadCharacterDetail$1",
+      "method": "invokeSuspend",
+      "category": "coverage-gap",
+      "reason": "KMP shared character detail loader; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel",
+      "method": "decrementWatchedEpisode",
+      "category": "coverage-gap",
+      "reason": "KMP shared episode decrement path; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel",
+      "method": "undoMarkWatchedUpTo",
+      "category": "coverage-gap",
+      "reason": "KMP shared batch check-in undo; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel",
+      "method": "incrementWatchedEpisode",
+      "category": "coverage-gap",
+      "reason": "KMP shared episode increment path; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/collections/SharedUserCollectionsViewModel$undoIncrement$1",
+      "method": "invokeSuspend",
+      "category": "coverage-gap",
+      "reason": "KMP shared increment undo; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/collections/SharedUserCollectionsViewModel$incrementEpisodeProgress$1",
+      "method": "invokeSuspend",
+      "category": "coverage-gap",
+      "reason": "KMP shared episode increment suspend path; module currently has no host tests"
     }
   ]
 }

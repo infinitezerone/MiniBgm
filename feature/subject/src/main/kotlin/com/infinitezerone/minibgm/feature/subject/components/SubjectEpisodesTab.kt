@@ -66,24 +66,12 @@ internal fun EpisodesTabPage(
     onSelectEpisodeForDetail: (Episode) -> Unit,
     onEpisodeClick: ((Episode) -> Unit)?,
     onBatchMarkEpisode: (Episode) -> Unit,
-    onPlayEpisode: ((Episode) -> Unit)?,
-    onOpenSources: (() -> Unit)?,
-    onOpenEpisodeSources: ((Episode) -> Unit)?,
-    onPlayNextEpisode: (() -> Unit)?,
     bottomPadding: Dp = 24.dp,
     modifier: Modifier = Modifier,
 ) {
     val adaptiveInfo = LocalWindowAdaptiveInfo.current
     val gridColumns = if (adaptiveInfo.isWide) 7 else 5
     val pageListState = rememberLazyListState()
-    val nextUpEpNumber =
-        remember(currentEpisodes, uiState.collection?.epStatus) {
-            currentEpisodes
-                .firstOrNull {
-                    isEpisodeNextToWatch(it, uiState.collection?.epStatus ?: 0, hasProgress = uiState.collection != null)
-                }?.episodeNumber
-        }
-
     var selectedEpisodeId by rememberSaveable(currentEpisodes.firstOrNull()?.id) {
         val initial =
             currentEpisodes.firstOrNull {
@@ -133,9 +121,6 @@ internal fun EpisodesTabPage(
                 onToggleView = onToggleGridView,
                 episodeSortDescending = episodeSortDescending,
                 onToggleSort = onToggleEpisodeSort,
-                nextUpEpisodeSort = nextUpEpNumber,
-                onPlayNext = onPlayNextEpisode.takeIf { currentEpisodes.isNotEmpty() },
-                onOpenSources = onOpenSources,
                 group = activeGroup,
                 hasMoreEpisodes = hasMoreEpisodes,
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -280,22 +265,6 @@ internal fun EpisodesTabPage(
                         onToggleWatched = {
                             onToggleEpisodeWatched(episode, !isWatched)
                         },
-                        onPlayClick =
-                            if ((subjectType == SubjectType.ANIME || subjectType == SubjectType.REAL) &&
-                                onPlayEpisode != null
-                            ) {
-                                { onPlayEpisode(episode) }
-                            } else {
-                                null
-                            },
-                        onOpenSources =
-                            if ((subjectType == SubjectType.ANIME || subjectType == SubjectType.REAL) &&
-                                onOpenEpisodeSources != null
-                            ) {
-                                { onOpenEpisodeSources(episode) }
-                            } else {
-                                null
-                            },
                         onLongClick = {
                             if (!isWatched && episode.type == 0) {
                                 onBatchMarkEpisode(episode)

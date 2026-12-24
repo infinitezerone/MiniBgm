@@ -2,7 +2,6 @@ package com.infinitezerone.minibgm.feature.assistant.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -92,12 +91,7 @@ fun PendingActionCard(
                     }
 
                     Text(
-                        text =
-                            if (action is PendingAction.ImportPlaybackRules) {
-                                stringResource(R.string.feature_assistant_pending_confirm_import)
-                            } else {
-                                stringResource(R.string.feature_assistant_pending_confirm_progress)
-                            },
+                        text = stringResource(R.string.feature_assistant_pending_confirm_progress),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -189,142 +183,101 @@ fun PendingActionCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (action is PendingAction.ImportPlaybackRules) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        modifier = Modifier.size(42.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = BgmIcons.CheckCircle,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.size(22.dp),
-                            )
+                val fallbackTitle =
+                    stringResource(R.string.feature_assistant_pending_subject_number, action.subjectId)
+                val quotedTitle =
+                    stringResource(
+                        R.string.feature_assistant_pending_subject_quoted,
+                        action.subjectTitle.trim(),
+                    )
+                val displayTitle =
+                    remember(action.subjectTitle, fallbackTitle, quotedTitle) {
+                        val clean = action.subjectTitle.trim()
+                        when {
+                            clean.isBlank() -> fallbackTitle
+                            clean.startsWith("《") && clean.endsWith("》") -> clean
+                            else -> quotedTitle
                         }
                     }
 
-                    Spacer(modifier = Modifier.width(12.dp))
+                CoverImage(
+                    url = action.coverUrl,
+                    contentDescription = displayTitle,
+                    cornerRadius = 8.dp,
+                    aspectRatio = BGM_PORTRAIT_ASPECT_RATIO,
+                    modifier =
+                        Modifier
+                            .width(40.dp)
+                            .clickable { onSubjectClick(action.subjectId) },
+                )
 
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = action.sourceName,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                Spacer(modifier = Modifier.width(12.dp))
 
-                        Spacer(modifier = Modifier.height(3.dp))
-
-                        Text(
-                            text = action.description,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                } else {
-                    val fallbackTitle =
-                        stringResource(R.string.feature_assistant_pending_subject_number, action.subjectId)
-                    val quotedTitle =
-                        stringResource(
-                            R.string.feature_assistant_pending_subject_quoted,
-                            action.subjectTitle.trim(),
-                        )
-                    val displayTitle =
-                        remember(action.subjectTitle, fallbackTitle, quotedTitle) {
-                            val clean = action.subjectTitle.trim()
-                            when {
-                                clean.isBlank() -> fallbackTitle
-                                clean.startsWith("《") && clean.endsWith("》") -> clean
-                                else -> quotedTitle
-                            }
-                        }
-
-                    CoverImage(
-                        url = action.coverUrl,
-                        contentDescription = displayTitle,
-                        cornerRadius = 8.dp,
-                        aspectRatio = BGM_PORTRAIT_ASPECT_RATIO,
-                        modifier =
-                            Modifier
-                                .width(40.dp)
-                                .clickable { onSubjectClick(action.subjectId) },
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = displayTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.clickable { onSubjectClick(action.subjectId) },
                     )
 
-                    Spacer(modifier = Modifier.width(12.dp))
+                    Spacer(modifier = Modifier.height(3.dp))
 
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = displayTitle,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.clickable { onSubjectClick(action.subjectId) },
-                        )
-
-                        Spacer(modifier = Modifier.height(3.dp))
-
-                        when (action) {
-                            is PendingAction.UpdateEpisode -> {
-                                val statusLabel =
-                                    if (action.isWatched) {
-                                        stringResource(R.string.feature_assistant_pending_mark_watched)
-                                    } else {
-                                        stringResource(R.string.feature_assistant_pending_mark_unwatched)
-                                    }
+                    when (action) {
+                        is PendingAction.UpdateEpisode -> {
+                            val statusLabel =
+                                if (action.isWatched) {
+                                    stringResource(R.string.feature_assistant_pending_mark_watched)
+                                } else {
+                                    stringResource(R.string.feature_assistant_pending_mark_unwatched)
+                                }
+                            Text(
+                                text =
+                                    stringResource(
+                                        R.string.feature_assistant_pending_episode_line,
+                                        statusLabel,
+                                        action.episodeNumber,
+                                    ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        is PendingAction.UpdateCollection -> {
+                            val parts =
+                                mutableListOf(
+                                    stringResource(
+                                        R.string.feature_assistant_pending_mark_collection,
+                                        action.collectionType.label,
+                                    ),
+                                )
+                            action.rating?.let {
+                                parts.add(stringResource(R.string.feature_assistant_pending_rating, it))
+                            }
+                            if (action.isPrivate) {
+                                parts.add(stringResource(R.string.feature_assistant_pending_private))
+                            }
+                            Text(
+                                text = parts.joinToString(" · "),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (!action.comment.isNullOrBlank()) {
+                                Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text =
                                         stringResource(
-                                            R.string.feature_assistant_pending_episode_line,
-                                            statusLabel,
-                                            action.episodeNumber,
+                                            R.string.feature_assistant_pending_comment,
+                                            action.comment.orEmpty(),
                                         ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.outline,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                            is PendingAction.UpdateCollection -> {
-                                val parts =
-                                    mutableListOf(
-                                        stringResource(
-                                            R.string.feature_assistant_pending_mark_collection,
-                                            action.collectionType.label,
-                                        ),
-                                    )
-                                action.rating?.let {
-                                    parts.add(stringResource(R.string.feature_assistant_pending_rating, it))
-                                }
-                                if (action.isPrivate) {
-                                    parts.add(stringResource(R.string.feature_assistant_pending_private))
-                                }
-                                Text(
-                                    text = parts.joinToString(" · "),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                if (!action.comment.isNullOrBlank()) {
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text =
-                                            stringResource(
-                                                R.string.feature_assistant_pending_comment,
-                                                action.comment.orEmpty(),
-                                            ),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.outline,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                            is PendingAction.ImportPlaybackRules -> Unit
                         }
                     }
                 }

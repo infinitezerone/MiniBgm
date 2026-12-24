@@ -58,7 +58,7 @@ class OpenAiWireDirtyResponseTest {
                           "message": {
                             "role": "assistant",
                             "tool_calls": [
-                              {"type": "function", "function": {"name": "findPlayableSources"}}
+                              {"type": "function", "function": {"name": "searchAnime"}}
                             ]
                           }
                         }

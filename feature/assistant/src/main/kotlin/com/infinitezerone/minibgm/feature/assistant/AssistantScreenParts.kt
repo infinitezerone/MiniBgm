@@ -22,8 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -64,9 +62,7 @@ import com.infinitezerone.minibgm.core.designsystem.component.rememberBgmBottomS
 import com.infinitezerone.minibgm.core.designsystem.component.rememberOverlayHostState
 import com.infinitezerone.minibgm.core.designsystem.icon.BgmIcons
 import com.infinitezerone.minibgm.core.model.AssistantSession
-import com.infinitezerone.minibgm.core.navigation.PlayerRoute
 import com.infinitezerone.minibgm.feature.assistant.components.PendingActionCard
-import com.infinitezerone.minibgm.feature.assistant.components.PlayableSourcesCard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.infinitezerone.minibgm.core.designsystem.R as DesignSystemR
@@ -339,12 +335,10 @@ internal fun EmptyAssistantGuide(
 @Composable
 internal fun ChatMessageItem(
     message: AssistantMessage,
-    failedSources: Map<String, String>,
     showRetry: Boolean,
     onApproveAction: (String) -> Unit,
     onRejectAction: (String) -> Unit,
     onSubjectClick: (Long) -> Unit,
-    onPlaySource: (PlayerRoute) -> Unit,
     onRetryMessage: (String) -> Unit = { },
     modifier: Modifier = Modifier,
 ) {
@@ -517,64 +511,6 @@ internal fun ChatMessageItem(
                         onSubjectClick = onSubjectClick,
                     )
                 }
-            }
-        }
-
-        // 找源结果：可播放清单卡片，DIRECT 条目点击即进播放器
-        message.playableSources?.let { sources ->
-            Spacer(modifier = Modifier.height(8.dp))
-            PlayableSourcesCard(
-                sources = sources,
-                failedReasons = failedSources,
-                onPlaySource = onPlaySource,
-                modifier = Modifier.fillMaxWidth(0.95f),
-            )
-        }
-    }
-}
-
-/** WebView 深度解析入口：仅在找源工具报告无结果时展示，用户显式触发 */
-@Composable
-internal fun DeepResolveEntry(
-    isRunning: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.feature_assistant_deep_resolve_no_source),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    text =
-                        if (isRunning) {
-                            stringResource(R.string.feature_assistant_deep_resolve_running)
-                        } else {
-                            stringResource(R.string.feature_assistant_deep_resolve_hint)
-                        },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (isRunning) {
-                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-            } else {
-                BgmPillButton(
-                    onClick = onClick,
-                    text = stringResource(R.string.feature_assistant_deep_resolve_action),
-                    variant = BgmPillVariant.Secondary,
-                )
             }
         }
     }

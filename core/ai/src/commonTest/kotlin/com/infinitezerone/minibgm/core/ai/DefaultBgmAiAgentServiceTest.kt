@@ -68,24 +68,6 @@ class DefaultBgmAiAgentServiceTest : KoinTest {
                         com.infinitezerone.minibgm.core.testing.repository
                             .FakeSearchRepository()
                     }
-                    single<com.infinitezerone.minibgm.core.data.repository.PlaybackResolverRepository> {
-                        object : com.infinitezerone.minibgm.core.data.repository.PlaybackResolverRepository {
-                            override suspend fun resolvePages(
-                                pageUrls: List<String>,
-                                epNumber: Float,
-                                siteName: String,
-                                title: String,
-                            ): List<com.infinitezerone.minibgm.core.model.PlayableSource> = emptyList()
-
-                            override suspend fun resolveTemplate(
-                                url: String,
-                                headers: Map<String, String>,
-                                epNumber: Float,
-                                siteName: String,
-                                title: String,
-                            ): List<com.infinitezerone.minibgm.core.model.PlayableSource> = emptyList()
-                        }
-                    }
                 },
             )
         }

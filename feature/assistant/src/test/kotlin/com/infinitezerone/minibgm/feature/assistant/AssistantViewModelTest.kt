@@ -10,10 +10,8 @@ import com.infinitezerone.minibgm.core.model.AiConfig
 import com.infinitezerone.minibgm.core.model.AssistantChatMessage
 import com.infinitezerone.minibgm.core.model.ChatMessageRole
 import com.infinitezerone.minibgm.core.model.PendingAction
-import com.infinitezerone.minibgm.core.model.PlayableSource
 import com.infinitezerone.minibgm.core.testing.repository.FakeAssistantRepository
 import com.infinitezerone.minibgm.core.testing.repository.FakeSettingsRepository
-import com.infinitezerone.minibgm.core.testing.repository.FakeWebViewResolveRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -23,13 +21,11 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
-import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /** 测试替身的非凭据标记值；用符号常量传递，避免在源码里出现凭据形状的字面量 */
@@ -463,37 +459,6 @@ class AssistantViewModelTest {
         }
 
     @Test
-    fun sendMessage_renders_playable_sources_card_from_agent_json() =
-        runTest {
-            val agentService =
-                FakeAgentService(
-                    executeResult =
-                        AppResult.Success(
-                            """
-                            {"subjectId":1001,"title":"葬送的芙莉莲","source":"自备片单","episodes":[
-                              {"url":"https://cdn.example.com/ep12.m3u8","kind":"DIRECT","label":"12","episodeSort":12,
-                               "headers":{"Referer":"https://example.com/"}}
-                            ]}
-                            """.trimIndent(),
-                        ),
-                )
-            val viewModel = AssistantViewModel(agentService, fakeSettingsRepository)
-
-            viewModel.onInputChanged("帮我找《葬送的芙莉莲》的可播放资源")
-            viewModel.sendMessage()
-            advanceUntilIdle()
-
-            val message =
-                viewModel.uiState.value.messages
-                    .last()
-            val sources = assertNotNull(message.playableSources)
-            assertEquals(1001L, sources.subjectId)
-            assertEquals("https://cdn.example.com/ep12.m3u8", sources.episodes.single().url)
-            assertTrue(message.content.contains("1 条可播放来源"))
-            assertTrue(message.content.contains("自备片单"))
-        }
-
-    @Test
     fun rejectAction_ignores_when_already_SUCCESS() =
         runTest {
             val executor = FakePendingActionExecutor()
@@ -543,129 +508,6 @@ class AssistantViewModelTest {
                     .last()
                     .pendingActions[0]
             assertEquals(ActionStatus.SUCCESS, card.status)
-        }
-
-    @Test
-    fun noPlayableSourceReply_offersDeepResolveEntry() =
-        runTest {
-            val fakeSettingsRepository = FakeSettingsRepository()
-            val agentService =
-                FakeAgentService(
-                    executeResult =
-                        AppResult.Success(
-                            "No playable source found for subject ID 1001: no imported playlist is bound to it and no source page is recorded.",
-                        ),
-                )
-            val webviewRepo =
-                FakeWebViewResolveRepository().apply {
-                    setPlayableSources(1001L, listOf(PlayableSource(url = "https://cdn.example.com/1.m3u8")))
-                }
-            val viewModel = AssistantViewModel(agentService, fakeSettingsRepository, webviewResolveRepository = webviewRepo)
-
-            viewModel.sendMessage("哪里能看")
-            advanceUntilIdle()
-
-            val state = viewModel.uiState.value
-            assertEquals(1001L, state.deepResolve?.subjectId)
-            assertFalse(state.deepResolve?.isRunning ?: true)
-
-            viewModel.runDeepResolve()
-            advanceUntilIdle()
-
-            assertEquals(listOf(1001L), webviewRepo.deepResolveCalls)
-            val last =
-                viewModel.uiState.value.messages
-                    .last()
-            assertTrue(last.playableSources != null)
-            assertEquals("WebView 深度解析", last.playableSources.source)
-        }
-
-    @Test
-    fun deepResolve_emptyResult_appendsPlainMessage() =
-        runTest {
-            val fakeSettingsRepository = FakeSettingsRepository()
-            val agentService = FakeAgentService(executeResult = AppResult.Success("No playable source found for subject ID 1002"))
-            val webviewRepo = FakeWebViewResolveRepository().apply { deepResolveResult = AppResult.Success(emptyList()) }
-            val viewModel = AssistantViewModel(agentService, fakeSettingsRepository, webviewResolveRepository = webviewRepo)
-
-            viewModel.sendMessage("哪里能看")
-            advanceUntilIdle()
-            viewModel.runDeepResolve()
-            advanceUntilIdle()
-
-            val last =
-                viewModel.uiState.value.messages
-                    .last()
-            assertTrue(last.playableSources == null)
-            assertTrue(last.content.contains("没有捕获到"))
-        }
-
-    @Test
-    fun successfulSourceReply_doesNotOfferDeepResolve() =
-        runTest {
-            val fakeSettingsRepository = FakeSettingsRepository()
-            val sourcesJson =
-                """
-                {"subjectId": 1003, "title": "测试番剧", "source": "自备片单",
-                 "episodes": [{"url": "https://cdn.example.com/1.m3u8", "kind": "DIRECT", "label": "1"}]}
-                """.trimIndent()
-            val agentService = FakeAgentService(executeResult = AppResult.Success(sourcesJson))
-            val viewModel =
-                AssistantViewModel(agentService, fakeSettingsRepository, webviewResolveRepository = FakeWebViewResolveRepository())
-
-            viewModel.sendMessage("哪里能看")
-            advanceUntilIdle()
-
-            assertNull(viewModel.uiState.value.deepResolve)
-        }
-
-    @Test
-    fun sendMessage_captures_and_approves_ImportPlaybackRules() =
-        runTest {
-            val executor = FakePendingActionExecutor()
-            val rule =
-                com.infinitezerone.minibgm.core.model.PlaybackSourceRule(
-                    id = "rule_1",
-                    name = "示例动漫源",
-                    urlTemplate = "https://example.com/{title}",
-                )
-            val importAction =
-                com.infinitezerone.minibgm.core.model.PendingAction.ImportPlaybackRules(
-                    actionId = "act_import_rules_test",
-                    sourceName = "社区二次元播放源",
-                    rules = listOf(rule),
-                    description = "导入 1 个规则",
-                )
-            val agentService =
-                FakeAgentService(
-                    pendingActionExecutor = executor,
-                    pendingActionStore = actionStore,
-                    executeResult = AppResult.Success("已为您检索到可用规则并完成连通性测速"),
-                )
-            actionStore.add(importAction)
-
-            val viewModel = AssistantViewModel(agentService, fakeSettingsRepository)
-            viewModel.sendMessage("帮我找找播放源规则")
-            advanceUntilIdle()
-
-            val assistantMsg =
-                viewModel.uiState.value.messages
-                    .last()
-            assertEquals(1, assistantMsg.pendingActions.size)
-            val card = assistantMsg.pendingActions[0]
-            assertEquals(ActionStatus.PENDING, card.status)
-            assertIs<com.infinitezerone.minibgm.core.model.PendingAction.ImportPlaybackRules>(card.action)
-            assertEquals("act_import_rules_test", card.action.actionId)
-
-            viewModel.approveAction("act_import_rules_test")
-            advanceUntilIdle()
-
-            assertEquals(1, executor.executedActions.size)
-            assertEquals("act_import_rules_test", executor.executedActions[0].actionId)
-            val updatedMsg =
-                viewModel.uiState.value.messages
-                    .last()
-            assertEquals(ActionStatus.SUCCESS, updatedMsg.pendingActions[0].status)
         }
 
     @Test

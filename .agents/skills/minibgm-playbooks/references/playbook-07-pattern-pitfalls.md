@@ -28,6 +28,6 @@
     * CRAP 公式为 $CRAP(m) = CC^2 \times (1 - Cov)^3 + CC$。当圈复杂度 $CC > 30$ 时，即便测试覆盖率达到 99%，计算结果也必然大于 30.0 阈值而触发 CI 硬失败。
     * 正确形态：当复杂业务逻辑庞大时，切忌在一个方法体内堆叠 `when`/`for`/`if` 分支；必须拆解为职责单一的高内聚纯函数（使各个纯函数 $CC < 10$）。平台边界方法（如磁盘 IO、网络回退）必须编写单元测试，杜绝 $Cov = 0\%$ 导致的 CRAP 爆表（$Cov=0\%$ 时 $CC \ge 6$ 即超标）。验证命令：`./gradlew :core:testing:crapCheck`。
 11. **suspend 不等于离开主线程（Main-thread parsing pitfall）**：
-    * `viewModelScope.launch` 的续体固定在 `Dispatchers.Main`；仓库里的 `suspend` 函数不会自动切线程。`PageFetchService` 只把网络收包放到引擎线程，`readAvailable` 的续体与 `decodeToString` 仍回到调用方调度器，于是几百 KB 正文解码会落在 UI 线程上。
+    * `viewModelScope.launch` 的续体固定在 `Dispatchers.Main`；仓库里的 `suspend` 函数不会自动切线程。网络收包之后的正文解码若回到调用方调度器，几百 KB 正文会落在 UI 线程上。
     * 正确形态：仓库/抓取层显式 `withContext(dispatchers.default)` 包住解码与 CPU 工作；`BgmDispatchers` 注入而非硬编码，测试可替换；debug 构建打开 StrictMode 兜底磁盘/网络。
     * 红线：`ArchitectureRulesTest#repository_cpu_work_must_leave_the_caller_thread`。

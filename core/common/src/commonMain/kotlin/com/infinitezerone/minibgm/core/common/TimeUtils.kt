@@ -48,7 +48,10 @@ object TimeUtils {
     fun formatShortDateTimeEpochMillis(millis: Long): String =
         try {
             val local = Instant.fromEpochMilliseconds(millis).toLocalDateTime(timeZoneCst)
-            val mm = local.month.number.toString().padStart(2, '0')
+            val mm =
+                local.month.number
+                    .toString()
+                    .padStart(2, '0')
             val dd = local.day.toString().padStart(2, '0')
             val hh = local.hour.toString().padStart(2, '0')
             val min = local.minute.toString().padStart(2, '0')

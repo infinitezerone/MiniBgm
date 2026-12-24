@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelStoreOwner
@@ -61,7 +62,6 @@ import com.infinitezerone.minibgm.core.designsystem.component.ObserveAsEvents
 import com.infinitezerone.minibgm.core.designsystem.component.rememberOverlayHostState
 import com.infinitezerone.minibgm.core.designsystem.icon.BgmIcons
 import com.infinitezerone.minibgm.core.designsystem.theme.BgmSpacing
-import com.infinitezerone.minibgm.core.designsystem.theme.FeatureGate
 import com.infinitezerone.minibgm.core.designsystem.theme.MiniBgmTheme
 import com.infinitezerone.minibgm.core.designsystem.theme.ThemePreviews
 import com.infinitezerone.minibgm.core.model.CollectionType
@@ -69,7 +69,6 @@ import com.infinitezerone.minibgm.core.model.SubjectType
 import com.infinitezerone.minibgm.core.model.UserAvatar
 import com.infinitezerone.minibgm.core.model.UserCollection
 import com.infinitezerone.minibgm.core.model.UserProfile
-import com.infinitezerone.minibgm.shared.presentation.collections.SharedUserCollectionsEvent
 import com.infinitezerone.minibgm.core.navigation.SubjectDetailRoute
 import com.infinitezerone.minibgm.core.navigation.launchStreamingUrl
 import com.infinitezerone.minibgm.core.navigation.launchWebUrl
@@ -85,6 +84,7 @@ import com.infinitezerone.minibgm.feature.user.components.TrackingStatsBand
 import com.infinitezerone.minibgm.feature.user.components.UnauthenticatedLandingView
 import com.infinitezerone.minibgm.feature.user.components.UserCollectionCard
 import com.infinitezerone.minibgm.feature.user.components.UserProfileHero
+import com.infinitezerone.minibgm.shared.presentation.collections.SharedUserCollectionsEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -99,8 +99,6 @@ import com.infinitezerone.minibgm.core.designsystem.R as DesignSystemR
 fun UserScreen(
     onSubjectClick: (SubjectDetailRoute) -> Unit = {},
     onSettingsClick: () -> Unit = {},
-    onDownloadsClick: () -> Unit = {},
-    onHistoryClick: () -> Unit = {},
     onLoginRequest: () -> Unit = {},
     onOpenTokenPage: (String) -> Unit = {},
     scrollToTop: Flow<Unit>? = null,
@@ -110,14 +108,12 @@ fun UserScreen(
             viewModelStoreOwner = (LocalContext.current as? ViewModelStoreOwner) ?: checkNotNull(LocalViewModelStoreOwner.current),
         ),
     collectionsViewModel: UserCollectionsViewModel = koinViewModel(),
-    downloadViewModel: DownloadViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val collectionsState by collectionsViewModel.uiState.collectAsStateWithLifecycle()
-    val downloadGroups by downloadViewModel.downloadGroups.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
-    val context = LocalContext.current
+    val resources = LocalResources.current
 
     // 分区默认落在「在看」，进页面即可见内容，无需用户先手动切一次 Tab
     LaunchedEffect(collectionsViewModel) {
@@ -130,8 +126,8 @@ fun UserScreen(
             is SharedUserCollectionsEvent.ProgressIncremented -> {
                 val result =
                     snackbarHostState.showSnackbar(
-                        message = context.getString(R.string.feature_user_progress_toast_marked, event.newEp),
-                        actionLabel = context.getString(R.string.feature_user_action_undo),
+                        message = resources.getString(R.string.feature_user_progress_toast_marked, event.newEp),
+                        actionLabel = resources.getString(R.string.feature_user_action_undo),
                         duration = SnackbarDuration.Short,
                     )
                 if (result == SnackbarResult.ActionPerformed) {
@@ -139,21 +135,21 @@ fun UserScreen(
                 }
             }
             SharedUserCollectionsEvent.CollectionUpdated -> {
-                snackbarHostState.showSnackbar(context.getString(R.string.feature_user_collection_updated))
+                snackbarHostState.showSnackbar(resources.getString(R.string.feature_user_collection_updated))
             }
             is SharedUserCollectionsEvent.CheckinFailed -> {
                 snackbarHostState.showSnackbar(
-                    event.serverMessage ?: context.getString(R.string.feature_user_checkin_failed),
+                    event.serverMessage ?: resources.getString(R.string.feature_user_checkin_failed),
                 )
             }
             is SharedUserCollectionsEvent.UndoFailed -> {
                 snackbarHostState.showSnackbar(
-                    event.serverMessage ?: context.getString(R.string.feature_user_undo_failed),
+                    event.serverMessage ?: resources.getString(R.string.feature_user_undo_failed),
                 )
             }
             is SharedUserCollectionsEvent.UpdateFailed -> {
                 snackbarHostState.showSnackbar(
-                    event.serverMessage ?: context.getString(R.string.feature_user_update_failed),
+                    event.serverMessage ?: resources.getString(R.string.feature_user_update_failed),
                 )
             }
         }
@@ -176,22 +172,19 @@ fun UserScreen(
                     if (success) {
                         snackbarHostState.showSnackbar(
                             if (uiState.isLoggedIn) {
-                                context.getString(R.string.feature_user_refresh_success)
+                                resources.getString(R.string.feature_user_refresh_success)
                             } else {
-                                context.getString(R.string.feature_user_refresh_success_anonymous)
+                                resources.getString(R.string.feature_user_refresh_success_anonymous)
                             },
                         )
                     } else {
-                        snackbarHostState.showSnackbar(context.getString(R.string.feature_user_refresh_failed))
+                        snackbarHostState.showSnackbar(resources.getString(R.string.feature_user_refresh_failed))
                     }
                 }
             }
         },
         onRetryCollections = collectionsViewModel::retry,
         onSettingsClick = onSettingsClick,
-        onDownloadsClick = onDownloadsClick,
-        onHistoryClick = onHistoryClick,
-        downloadGroups = downloadGroups,
         onSwitchAccount = viewModel::switchAccount,
         onLogoutAccount = viewModel::logout,
         onLogoutAll = viewModel::logoutAll,
@@ -220,9 +213,6 @@ fun UserScreenContent(
     onRefresh: () -> Unit,
     onRetryCollections: () -> Unit = {},
     onSettingsClick: () -> Unit,
-    onDownloadsClick: () -> Unit = {},
-    onHistoryClick: () -> Unit = {},
-    downloadGroups: List<com.infinitezerone.minibgm.core.model.SubjectDownloadGroup> = emptyList(),
     onSwitchAccount: (Long) -> Unit,
     onLogoutAccount: (Long) -> Unit,
     onLogoutAll: () -> Unit,
@@ -251,6 +241,7 @@ fun UserScreenContent(
     var collectionToEdit by remember { mutableStateOf<UserCollection?>(null) }
     val overlayHostState = rememberOverlayHostState()
     val context = LocalContext.current
+    val resources = LocalResources.current
 
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
@@ -299,37 +290,6 @@ fun UserScreenContent(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            FeatureGate(capability = { it.isInternalPlayerEnabled }) {
-                                BgmCircleActionButton(
-                                    onClick = onHistoryClick,
-                                    icon = BgmIcons.History,
-                                    contentDescription = stringResource(R.string.feature_user_history_title),
-                                )
-                            }
-
-                            val activeDownloadCount = downloadGroups.sumOf { it.downloadingCount }
-                            if (activeDownloadCount > 0) {
-                                BadgedBox(
-                                    badge = {
-                                        Badge {
-                                            Text(text = "$activeDownloadCount")
-                                        }
-                                    },
-                                ) {
-                                    BgmCircleActionButton(
-                                        onClick = onDownloadsClick,
-                                        icon = BgmIcons.Download,
-                                        contentDescription = stringResource(R.string.feature_user_downloads_title),
-                                    )
-                                }
-                            } else {
-                                BgmCircleActionButton(
-                                    onClick = onDownloadsClick,
-                                    icon = BgmIcons.Download,
-                                    contentDescription = stringResource(R.string.feature_user_downloads_title),
-                                )
-                            }
-
                             if (uiState.isLoggedIn) {
                                 if (uiState.savedAccounts.size > 1) {
                                     BadgedBox(
@@ -520,14 +480,14 @@ fun UserScreenContent(
                     val confirmed =
                         overlayHostState.await(
                             ConfirmDialogAction(
-                                title = context.getString(R.string.feature_user_logout_current_title),
+                                title = resources.getString(R.string.feature_user_logout_current_title),
                                 message =
-                                    context.getString(
+                                    resources.getString(
                                         R.string.feature_user_logout_confirm_named,
                                         profile.displayName,
                                         profile.username,
                                     ),
-                                confirmText = context.getString(R.string.feature_user_logout_account_action),
+                                confirmText = resources.getString(R.string.feature_user_logout_account_action),
                                 isDestructive = true,
                             ),
                         )
@@ -545,13 +505,13 @@ fun UserScreenContent(
                     val confirmed =
                         overlayHostState.await(
                             ConfirmDialogAction(
-                                title = context.getString(R.string.feature_user_logout_all_title),
+                                title = resources.getString(R.string.feature_user_logout_all_title),
                                 message =
-                                    context.getString(
+                                    resources.getString(
                                         R.string.feature_user_logout_all_confirm,
                                         uiState.savedAccounts.size,
                                     ),
-                                confirmText = context.getString(R.string.feature_user_logout_all_title),
+                                confirmText = resources.getString(R.string.feature_user_logout_all_title),
                                 isDestructive = true,
                             ),
                         )
@@ -595,9 +555,9 @@ fun UserScreenContent(
                             val confirmed =
                                 overlayHostState.await(
                                     ConfirmDialogAction(
-                                        title = context.getString(R.string.feature_user_app_not_installed_title, appName),
-                                        message = context.getString(R.string.feature_user_app_not_installed_message, appName),
-                                        confirmText = context.getString(DesignSystemR.string.core_designsystem_action_open_browser),
+                                        title = resources.getString(R.string.feature_user_app_not_installed_title, appName),
+                                        message = resources.getString(R.string.feature_user_app_not_installed_message, appName),
+                                        confirmText = resources.getString(DesignSystemR.string.core_designsystem_action_open_browser),
                                     ),
                                 )
                             if (confirmed) {

@@ -36,7 +36,11 @@ object CollectionStatusCalculator {
 
     fun isFinished(collection: UserCollection): Boolean {
         val total = collection.subject?.totalEpisodes?.takeIf { it > 0 } ?: collection.subject?.eps?.takeIf { it > 0 } ?: 0
-        val airDateStr = collection.subject?.date?.ifBlank { collection.subject?.airDate }.orEmpty()
+        val airDateStr =
+            collection.subject
+                ?.date
+                ?.ifBlank { collection.subject?.airDate }
+                .orEmpty()
         return isFinished(
             collectionTypeValue = collection.type,
             epStatus = collection.epStatus,
@@ -47,7 +51,11 @@ object CollectionStatusCalculator {
 
     fun currentAiredEpisode(collection: UserCollection): Int {
         val total = collection.subject?.totalEpisodes?.takeIf { it > 0 } ?: collection.subject?.eps?.takeIf { it > 0 } ?: 0
-        val airDateStr = collection.subject?.date?.ifBlank { collection.subject?.airDate }.orEmpty()
+        val airDateStr =
+            collection.subject
+                ?.date
+                ?.ifBlank { collection.subject?.airDate }
+                .orEmpty()
         return currentAiredEpisode(totalEpisodes = total, airDateStr = airDateStr)
     }
 }

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -40,14 +39,13 @@ import com.infinitezerone.minibgm.feature.subject.R
  * 分集焦点大卡片 (Episode Spotlight Card)。
  *
  * 紧随分集网格下方，实时呈现所选单集的标题、日文原名、放送时间、单集剧情简介、
- * 单集起播按钮、打卡状态切换及单集讨论入口，彻底解决短番剧下半屏的黑屏空洞。
+ * 打卡状态切换及单集讨论入口，彻底解决短番剧下半屏的黑屏空洞。
  */
 @Composable
 fun EpisodeSpotlightCard(
     episode: Episode,
     isWatched: Boolean,
     isNextToWatch: Boolean,
-    onPlayClick: (() -> Unit)?,
     onToggleWatched: () -> Unit,
     onOpenEpisodeDetails: () -> Unit,
     modifier: Modifier = Modifier,
@@ -151,7 +149,7 @@ fun EpisodeSpotlightCard(
                 overflow = TextOverflow.Ellipsis,
             )
 
-            // 4. 操作底栏：左侧讨论跳转，右侧打卡与起播
+            // 4. 操作底栏：左侧讨论跳转，右侧打卡
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -206,26 +204,6 @@ fun EpisodeSpotlightCard(
                             )
                         }
                     }
-
-                    // 起播按钮
-                    if (onPlayClick != null) {
-                        Button(
-                            onClick = onPlayClick,
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                        ) {
-                            Icon(
-                                imageVector = BgmIcons.PlayArrow,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = stringResource(R.string.feature_subject_episodes_play),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                    }
                 }
             }
         }
@@ -235,13 +213,13 @@ fun EpisodeSpotlightCard(
 /**
  * 概览页横向分集选集架 (Overview Episodes Carousel)。
  *
- * 允许用户在概览页看完故事简介后，无需切换 Tab 即可立即在横滑架中点击目标分集起播。
+ * 允许用户在概览页看完故事简介后，无需切换 Tab 即可立即在横滑架中点击目标分集打开详情。
  */
 @Composable
 fun OverviewEpisodeCarousel(
     episodes: List<Episode>,
     watchedCount: Int,
-    onPlayEpisode: (Episode) -> Unit,
+    onEpisodeClick: (Episode) -> Unit,
     onViewAllEpisodes: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -320,7 +298,7 @@ fun OverviewEpisodeCarousel(
                             .width(136.dp)
                             .height(72.dp)
                             .clip(cardShape)
-                            .clickable { onPlayEpisode(episode) },
+                            .clickable { onEpisodeClick(episode) },
                 ) {
                     Column(
                         modifier = Modifier.padding(10.dp),

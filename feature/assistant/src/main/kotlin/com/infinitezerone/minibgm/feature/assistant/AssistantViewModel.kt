@@ -6,12 +6,9 @@ import com.infinitezerone.minibgm.core.ai.AiHistoryTurn
 import com.infinitezerone.minibgm.core.ai.AiToolActivity
 import com.infinitezerone.minibgm.core.ai.BgmAiAgentService
 import com.infinitezerone.minibgm.core.ai.PendingActionParser
-import com.infinitezerone.minibgm.core.ai.PlayableSourcesParser
 import com.infinitezerone.minibgm.core.common.AppResult
-import com.infinitezerone.minibgm.core.data.playback.PlaybackFailureStore
 import com.infinitezerone.minibgm.core.data.repository.AssistantRepository
 import com.infinitezerone.minibgm.core.data.repository.SettingsRepository
-import com.infinitezerone.minibgm.core.data.repository.WebViewResolveRepository
 import com.infinitezerone.minibgm.core.model.ActionCardStatus
 import com.infinitezerone.minibgm.core.model.AiConfig
 import com.infinitezerone.minibgm.core.model.AiConfigProfile
@@ -19,7 +16,6 @@ import com.infinitezerone.minibgm.core.model.AssistantChatMessage
 import com.infinitezerone.minibgm.core.model.AssistantSession
 import com.infinitezerone.minibgm.core.model.ChatMessageRole
 import com.infinitezerone.minibgm.core.model.PendingActionCard
-import com.infinitezerone.minibgm.core.model.PlayableEpisodeList
 import com.infinitezerone.minibgm.feature.assistant.R
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -41,9 +37,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
-/** 找源工具"无结果"回复的稳定前缀格式：从中提取条目 id 供 WebView 深度解析入口使用 */
-private val DEEP_RESOLVE_SUBJECT_ID = Regex("""^No playable source found for subject ID (\d+)""")
-
 /** 新会话的默认标题；首条用户消息发出后自动改为提问摘要 */
 private const val NEW_SESSION_TITLE = "新会话"
 
@@ -57,11 +50,10 @@ private data class AiSettingsData(
     val activeProfileId: String,
 )
 
-/** 运行时侧投影的中间态：工具活动 + 播放失败归因（私有于 [AssistantViewModel]） */
+/** 运行时侧投影的中间态：工具活动（私有于 [AssistantViewModel]） */
 private data class AssistantRuntimeData(
     val toolActivity: String?,
     val activityEvents: List<String>,
-    val failedSources: Map<String, String>,
     val streamingContent: String?,
 )
 
@@ -90,7 +82,7 @@ private data class RepoSnapshot(
  * [com.infinitezerone.minibgm.feature.subject.SubjectDetailViewModel] 的形态 b）。
  *
  * 1. 对外只读 [uiState]；仓库/共享流（aiConfig/aiProfiles/activeProfileId/AiToolActivity/
- *    failedSources/sessions/messages）收敛为 [RepoSnapshot] 单点投影，经 init 里**唯一**的
+ *    sessions/messages）收敛为 [RepoSnapshot] 单点投影，经 init 里**唯一**的
  *    `_uiState.update` 收集点回读——替代旧实现 6 路离散 collect（messages 原为
  *    activeSessionId.collectLatest 嵌套收集），各字段合并规则与旧实现逐点等价。
  * 2. messages 改为 `flatMapLatest(activeSessionId)` 换挡（与 getMessages(sessionId) 同构），
@@ -100,14 +92,12 @@ private data class RepoSnapshot(
  *    恒为自愈后的值；onEach 顺序处理，不存在并发双建会话。
  * 4. 命令层保留显式实现（规范第 5 条）：sendMessage 本地追加 + 异步 saveMessage + 仓库流回读、
  *    stopGeneration、pendingAction 卡片状态机（PENDING→EXECUTING→SUCCESS/FAILED，成功回写
- *    持久层）、deepResolve、会话增删改名切换——一行不改语义。
+ *    持久层）、会话增删改名切换——一行不改语义。
  * 5. 一次性事件走 Channel(BUFFERED) + receiveAsFlow()，与状态流隔离。
  */
 class AssistantViewModel(
     private val agentService: BgmAiAgentService,
     private val settingsRepository: SettingsRepository,
-    private val failureStore: PlaybackFailureStore? = null,
-    private val webviewResolveRepository: WebViewResolveRepository? = null,
     private val assistantRepository: AssistantRepository? = null,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AssistantUiState())
@@ -139,12 +129,10 @@ class AssistantViewModel(
                 combine(
                     AiToolActivity.events,
                     AiToolActivity.streamingText,
-                    failureStore?.recentFailures ?: flowOf(emptyMap()),
-                ) { activityEvents, streamingText, failures ->
+                ) { activityEvents, streamingText ->
                     AssistantRuntimeData(
                         toolActivity = activityEvents.lastOrNull()?.text,
                         activityEvents = activityEvents.map { it.text },
-                        failedSources = failures,
                         streamingContent = streamingText,
                     )
                 },
@@ -159,7 +147,6 @@ class AssistantViewModel(
                         activeProfileId = snapshot.settings.activeProfileId,
                         toolActivity = snapshot.runtime.toolActivity,
                         activityEvents = snapshot.runtime.activityEvents,
-                        failedSources = snapshot.runtime.failedSources,
                         streamingContent = snapshot.runtime.streamingContent,
                         sessions = snapshot.conversation.sessions ?: state.sessions,
                         messages = snapshot.conversation.messages ?: state.messages,
@@ -285,13 +272,11 @@ class AssistantViewModel(
             return
         }
         agentService.pendingActionStore?.clear()
-        agentService.playableSourcesStore?.clear()
         activeSessionId.value = sessionId
         _uiState.update {
             it.copy(
                 activeSessionId = sessionId,
                 showSessionSwitcher = false,
-                deepResolve = null,
             )
         }
     }
@@ -327,7 +312,6 @@ class AssistantViewModel(
         viewModelScope.launch {
             if (sessionId == activeSessionId.value) {
                 agentService.pendingActionStore?.clear()
-                agentService.playableSourcesStore?.clear()
             }
             assistantRepository?.deleteSession(sessionId)
         }
@@ -357,7 +341,6 @@ class AssistantViewModel(
         runJob = null
         AiToolActivity.clear()
         agentService.pendingActionStore?.clear()
-        agentService.playableSourcesStore?.clear()
         val stoppedMessage =
             AssistantMessage(
                 id = UUID.randomUUID().toString(),
@@ -422,21 +405,12 @@ class AssistantViewModel(
                                 PendingActionCardState(action = it, status = ActionStatus.PENDING)
                             }
 
-                        val storePlayableSources = agentService.playableSourcesStore?.pop()
-                        val parsedPlayableSources = PlayableSourcesParser.extract(rawContent)
-                        val playableSources = storePlayableSources ?: parsedPlayableSources
-
-                        // 卡片和正文里的是同一份提案或播放数据，正文那份去掉；剩下的自然语言照常保留
+                        // 卡片和正文里的是同一份提案，正文那份去掉；剩下的自然语言照常保留
                         val messageBody =
-                            stripDuplicatedJsonBlock(rawContent, combinedActions.isNotEmpty() || playableSources != null)
+                            stripDuplicatedJsonBlock(rawContent, combinedActions.isNotEmpty())
 
                         val displayContent =
                             when {
-                                playableSources != null && (messageBody.isBlank() || rawContent.trim().startsWith("{")) -> {
-                                    val source = playableSources.source
-                                    val suffix = if (source.isBlank()) "" else "（来源：$source）"
-                                    "为你找到 ${playableSources.episodes.size} 条可播放来源$suffix："
-                                }
                                 combinedActions.isNotEmpty() && messageBody.isBlank() -> {
                                     "已为您生成待确认操作提案，请确认是否提交同步至 Bangumi："
                                 }
@@ -449,20 +423,12 @@ class AssistantViewModel(
                                 role = MessageRole.ASSISTANT,
                                 content = displayContent,
                                 pendingActions = actionCardStates,
-                                playableSources = playableSources,
                             )
 
-                        val deepResolve =
-                            if (playableSources == null && webviewResolveRepository != null) {
-                                deepResolveSubjectId(rawContent)?.let { DeepResolveState(subjectId = it) }
-                            } else {
-                                null
-                            }
                         _uiState.update { state ->
                             state.copy(
                                 messages = state.messages + assistantMessage,
                                 isLoading = false,
-                                deepResolve = deepResolve,
                             )
                         }
                         viewModelScope.launch {
@@ -470,7 +436,7 @@ class AssistantViewModel(
                         }
                     }
                     is AppResult.Error -> {
-                        // 不清空 store：本轮工具侧已生成的提案/播放清单是真实完成的工作，
+                        // 不清空 store：本轮工具侧已生成的提案是真实完成的工作，
                         // 失败即清空会让用户永远看不到这些卡片。它们会随下一次成功的回复
                         // 一并弹出（actionId 去重防止重复）。清空只属于用户显式操作
                         // （切换/删除会话、停止生成）。
@@ -645,7 +611,6 @@ class AssistantViewModel(
     fun clearConversation() {
         _uiState.update { it.copy(messages = emptyList()) }
         agentService.pendingActionStore?.clear()
-        agentService.playableSourcesStore?.clear()
         val sessionId = activeSessionId.value
         if (sessionId.isBlank()) return
         viewModelScope.launch {
@@ -723,74 +688,6 @@ class AssistantViewModel(
         apiKey: String,
         provider: String,
     ): AppResult<List<String>> = agentService.fetchAvailableModels(endpoint, apiKey, provider)
-
-    /**
-     * 用户显式触发的 WebView 深度解析（第 5 档）：对找源工具报告无结果的条目，
-     * 用确定性 WebView 会话加载候选来源页并捕获媒体请求；结果以可播放清单卡片追加进会话。
-     */
-    fun runDeepResolve() {
-        val state = _uiState.value.deepResolve ?: return
-        if (state.isRunning) return
-        _uiState.update { it.copy(deepResolve = state.copy(isRunning = true)) }
-        viewModelScope.launch {
-            val result = webviewResolveRepository?.deepResolve(state.subjectId)
-            _uiState.update { it.copy(deepResolve = it.deepResolve?.copy(isRunning = false)) }
-            when (result) {
-                is AppResult.Success -> {
-                    val message =
-                        if (result.data.isEmpty()) {
-                            AssistantMessage(
-                                id = UUID.randomUUID().toString(),
-                                role = MessageRole.ASSISTANT,
-                                content = "WebView 深度解析也没有捕获到可播放的媒体请求。",
-                            )
-                        } else {
-                            AssistantMessage(
-                                id = UUID.randomUUID().toString(),
-                                role = MessageRole.ASSISTANT,
-                                content = "WebView 深度解析找到 ${result.data.size} 条可播放来源：",
-                                playableSources =
-                                    PlayableEpisodeList(
-                                        subjectId = state.subjectId,
-                                        source = "WebView 深度解析",
-                                        episodes = result.data,
-                                    ),
-                            )
-                        }
-                    _uiState.update { it.copy(messages = it.messages + message) }
-                    viewModelScope.launch {
-                        saveToActiveSession(message)
-                    }
-                }
-                is AppResult.Error -> {
-                    val errorMessage =
-                        AssistantMessage(
-                            id = UUID.randomUUID().toString(),
-                            role = MessageRole.ASSISTANT,
-                            // result.message 已由 WebViewResolveRepository 带上「WebView 深度解析失败：」前缀，
-                            // 这里再拼一次就成了「…失败：…失败：…」
-                            content = result.message,
-                            isError = true,
-                        )
-                    _uiState.update {
-                        it.copy(
-                            messages = it.messages + errorMessage,
-                        )
-                    }
-                    viewModelScope.launch {
-                        saveToActiveSession(errorMessage)
-                    }
-                }
-                is AppResult.Loading -> Unit
-                null -> Unit
-            }
-        }
-    }
-
-    private fun deepResolveSubjectId(rawContent: String): Long? {
-        val match = DEEP_RESOLVE_SUBJECT_ID.find(rawContent.trim()) ?: return null
-        return match.groupValues[1].toLongOrNull()?.takeIf { it > 0L }
-    }
 }
 
 private fun AssistantChatMessage.toUiModel(): AssistantMessage =
@@ -818,7 +715,6 @@ private fun AssistantChatMessage.toUiModel(): AssistantMessage =
                     errorMessage = card.errorMessage,
                 )
             },
-        playableSources = playableSources,
         isError = isError,
     )
 
@@ -847,6 +743,5 @@ private fun AssistantMessage.toDomainModel(): AssistantChatMessage =
                     errorMessage = card.errorMessage,
                 )
             },
-        playableSources = playableSources,
         isError = isError,
     )
