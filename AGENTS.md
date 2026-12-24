@@ -16,7 +16,7 @@ MiniBgm：Bangumi（bgm.tv）追番排期与收藏管理客户端。模块化 Cl
 
 - `--fast` 只是本机减负：本机绿 != CI 绿，提交前必须复跑一次不带 `--fast` 的。
 - 单元测试配置唯一真源 `configureAndroidUnitTests()`，禁止手抄 `tasks.withType<Test>`；依赖图变更后 `./gradlew graphUpdate`，Lint 基线用 `updateLintBaseline`，质量门 `./gradlew :core:testing:crapCheck`（CRAP ≤ 30）。
-- Rust 原生库：ABI 集合唯一真源 `native/abis.txt`（构建脚本、release workflow、`SUPPORTED_ABIS` 全与它对齐）；Gradle 绝不跨界调度 Cargo/NDK，只经 `registerPrebuiltJniLibs` 挂载产物并在缺库时硬失败；`libminibgm_torrent.so` 在 release 由 `configureOnDemandNativePackaging` 排除、按需下载。
+- Rust 原生库：ABI 集合唯一真源 `native/abis.txt`（构建脚本与 release workflow 全与它对齐）；Gradle 绝不跨界调度 Cargo/NDK，只经 `registerPrebuiltJniLibs` 挂载 `libminibgm_ech.so` 并在缺库时硬失败。
 
 编码中间态用 `.\tools\quick-check.ps1` 秒级自查。
 
@@ -33,10 +33,8 @@ MiniBgm：Bangumi（bgm.tv）追番排期与收藏管理客户端。模块化 Cl
    - UI 浮层统一由 `BgmOverlayHost` + `overlayHostState.await(...)` 挂起承接，严禁散落 `var showDialog`；通用登录提示收口 `BgmLoginPromptDialog`。
    - 一次性事件严禁裸 `collect`，须 `ObserveAsEvents`（STARTED）；禁 VM 内联文案，须语义事件或 `@StringRes` 下发、UI 解析（服务端消息透传）。
    - Composable 内禁止 `LocalContext.current.getString(...)`：静态文案用 `stringResource`，非 Composable 上下文经 `resources.getString`。
-   - 线路选择只走 `PlayerSourcesBottomSheet`（复用 `BgmSourcesBottomSheet`，横竖屏抽屉同源主题 token，禁硬编码黑底；卡片行/空态一律 `BgmSourceActionCard` / `SourceEmptyStateCard`，红线 `player_sources_panel_*`）；选集抽屉专注选集。
-   - 分集微操作与播放源收敛于 `SubjectSourcesBottomSheet`（支持原位切集，禁抽屉套抽屉）；多按钮横排显式 `contentPadding`；底栏空态与跳转真源 `BgmSourceActionCard`，跳外部界面经 `runAfterDismiss` / `onDismissAndRun`。
-   - 横屏抽屉动效与关闭走 snapshotFlow 且 BackHandler 条件启闭（`player_right_drawer_must_bind_lifecycle_and_conditional_back_handler`）。
-3. 可播地址只来自 `findPlayableSources`；一切写操作止于 PENDING_CONFIRMATION 提案卡，用户确认才落库。
+   - 分集选择经 `SubjectEpisodeOverlay` 进入选集抽屉；多按钮横排显式 `contentPadding`；跳外部界面经 `runAfterDismiss` / `onDismissAndRun`。
+3. 一切写操作止于 PENDING_CONFIRMATION 提案卡，用户确认才落库。
 4. 凭据只存在于 `AuthTokensDataSource`；不绕过/削弱 `BgmPkce`；不剥离或覆盖 `User-Agent`；关键写操作包 `withContext(NonCancellable)`。
 5. DI 真实性与契约闭环：底层平台模块与 feature ViewModel 保持定义闭环；经 AppModuleTest 断言全量可解析，禁构造器新增依赖后漏注册引发运行时 NoDefinitionFoundException。手工 `viewModel { XxxViewModel(...) }` 块必须把目标类**全部带 `= null` 默认值的可选依赖**显式传上，避免漏传在真机上静默退化（红线 `manual_view_model_blocks_must_inject_every_optional_dependency` 把关）。
 
@@ -48,32 +46,15 @@ MiniBgm：Bangumi（bgm.tv）追番排期与收藏管理客户端。模块化 Cl
 - 排期真值只来自 AniList 已验证播出事件；禁止算术预测与合成剧集；bangumi-data 只做元数据与平台映射（`schedule_repository_uses_anilist_as_the_only_roster_source`）；7 天回看窗内刚播完的条目不得隐藏或清除；快照同步失败必须 Error 且不得写节流时间戳。
 - 复用 `BgmHttpClient.jsonConfig`，不手写 `Json {}`（`json_instances_have_a_single_home_per_scope`）。
 - Ktor 401 自动刷新、彻底失败自动登出——调用方永远看不到 401。
-- 播放器会话：续播点按**分集**绑定（`selectEpisode` / `switchTo` 按 `episodeId` 存取，与直链/源解耦；`player_view_model_playback_resume_must_bind_strictly_to_playback_history_repo`），同分集换线路沿用当前进度；
-  - 「选中」≠「正在播」：徽标、健康度归因与上次可用源读 `playingSourceId`（`onPlaybackReady` / `onPlaybackError` 归属在播源）；切源失败回退选中项 + 轻提示，禁全屏错误盖住仍在播画面；选中项按**源标识**找回（下标仅位置语义）。
-  - 引擎重置只重置媒体字段（`isLooping` 由 `repeatMode` 持有），轨道 override 只清「跟着上一份媒体选的」（`player_media_state_reset_must_preserve_engine_side_preferences`）。
-  - 长期偏好（弹幕/连播/画中画/关字幕）经 `SettingsRepository` 投影回读，禁 VM/UI 翻转；「关字幕」只记立场且走单向 `applySubtitlesDisabledPreference`；软字幕禁 Compose 快照中转，须 View 附着直连监听且横竖屏迁移与关闭时清空（`player_subtitle_overlay_must_bind_directly_to_player_listener_without_compose_state`）；倍速/画幅/循环不落库（`player_view_preferences_must_be_persisted_not_held_in_session_state`）。
-  - 弹幕关闭即零请求（拉取去重、分集纠正随开关收起；`danmaku_match_entry_must_be_gated_by_the_danmaku_toggle`）；动态弹道排版与防追尾防重叠，底部保留字幕避让，禁 hashCode 盲取模与每帧 measureText（`danmaku_view_must_use_dynamic_track_allocation_and_not_hash_modulo`）。
-  - 三处评论区共用排序偏好（`SettingsRepository.setCommentSortOrder` + `CommentSortOrder.fromKey`；`comment_sort_order_must_be_a_shared_persisted_preference`）。
-  - `DefaultMediaSourceFactory` 包 `DefaultDataSource.Factory` 支持 `file://`（`exoplayer_engine_media_source_factory_must_wrap_default_data_source`）；线路生成剔除 `TORRENT`（`player_view_model_must_filter_out_torrent_rules_from_online_sources`）；结构化 API 禁当直链（`isLikelyMediaStream` 断言接口型 URL）；播放错误浮层同时给 `onNextSource` 与 `onOpenSourcesPanel`。
-- 手势与进度条：屏幕横向手势必须把实时进度透传 `onScrubbing` 并联动底边进度线；进度条统一 `awaitEachGesture` 单手势循环，Thumb 行程按两端半径对齐，触摸靶区 ≥44dp。
-- 手势 HUD 稳定：双击累加 + 650ms 防抖收敛为单次 Seek，侧边药丸承接、严禁中央 Seek HUD；动态数值用 `tnum` 且容器定宽（`player_gesture_hud_must_not_jitter_and_use_tnum_and_avoid_dual_hud_conflict`）。
-- 锁屏禁转屏与返回破锁且单击必唤出解锁键（`player_screen_lock_must_prevent_exit_and_allow_tap_wake`）；明暗判定走生效色阶禁 `isSystemInDarkTheme`，40dp 圆盘靶区扩至 48dp。
+- 评论区共用排序偏好（`SettingsRepository.setCommentSortOrder` + `CommentSortOrder.fromKey`；`comment_sort_order_must_be_a_shared_persisted_preference`）。
 - 图床与富文本：未知图床 Fail-Open 直连（后台异步探 ECH），BBCode 图片块必须有加载占位；带链接图片与畸形嵌套必须归一化并提取纯净直链（`image_loader_routing_must_fail_open_for_unknown_third_party_hosts`）。
-- 原生插件：严禁派发未就绪 Socket；扩展下载与后台大任务必须经 `BgmOverlayHost` 确认；动态 `.so` 按版本隔离 + `Mutex` + `setReadOnly`（`dynamic_so_loading_enforces_wx_version_isolation_and_no_silent_install`、`stream_engines_never_use_fake_placeholders_or_unbound_sockets`）。
-- JNI：`companion object` 内 `external fun` 必须逐个 `@JvmStatic`（否则符号落进 `$Companion`，真机闪退）；边界禁 `unwrap()`/裸锁；无会话统计必须返回长度不足 4 的数组（`jni_symbol_binding_and_stats_failure_signal_keep_kotlin_and_rust_in_lockstep`）。
-- librqbit 会话：后缀过滤 + `only_files` 单集锁 + `overwrite: true` + 本地 API `read_only`；`paused: true` 加种、锁单集后再 `unpause`；目标单集由纯函数挑选，多视频未命中 `episodeHint` 显式失败；扩展名白名单单一真源 `VIDEO_EXTENSIONS`（`torrent_file_selection_locks_single_episode_before_starting_download`）。
-- 落盘与调度：单盘直写（`saveDirPath` + 串行队列），严禁二次 HTTP 回环双倍写盘；抢占/暂停/取消先停旧会话再 `cancelAndJoin`，被取消/异常的协程禁用 `ERROR` 冲刷 `QUEUED`/`PAUSED`；恢复任务必须合并内存任务；下载进度禁止高频全量写库。
-- 起播与看门狗：播放优先——`scheduleNextIfIdle` 在 `playerSessionActive` 期间礼让，只有显式点播可接管；探针不被零速度 Peer 刷新；落盘后断言文件存在且非空；引擎 Error 必须透出（第 5 位状态码 + `nativeGetLastError`），错误态 `localPlayableUri()` 不交地址（`offline_download_must_yield_to_active_playback_session`）。
 - 详情页二级 Tab 用 HorizontalPager（每页独立滚动；头部 nestedScroll 收合）；禁共享 LazyColumn 换 items 假吸顶——瞬时矮内容会被滚动钳制弹回（`subject_detail_tabs_must_use_pager`）。
-- 检索与载荷：多源合并去重走 `dedupeKey` 逐级回退；分集未命中只回退合集整包；种子载荷三入口都过 `TorrentFileCache.isValidPayload`；缓存键 infoHash 优先；起播超时转 `Result.failure`（`torrent_episode_isolation_and_payload_validation_guards_are_enforced`）。
-- 资源动作诚实：种子卡片只留播放 + 离线下载 + `⋮`，禁技术徽标；已落盘时禁用下载（且排除 `isFileMissing`）；停止起播走 `pauseDownload(taskId)`；既有任务比对必须同时含 `episodeKey` 与源同一性（`downloaded_resource_actions_must_stay_honest`、`torrent_resource_card_must_not_expose_technical_dual_source_badges_and_use_lean_actions`）。
-- 网络与协议中立：本地回环流走 CIO（禁 ECH 引擎全量缓冲）；`EchHttpClientEngine` 只在真实请求超时时记失败；核心代码零种子站点域名与公共 Tracker 注入；Feed 提取的链接先 `unescapeXml`（`core_data_and_feature_subject_sources_must_not_hardcode_proprietary_torrent_domains`、`production_sources_must_not_inject_hardcoded_public_trackers`）。
-- WebView 与本地代理：`onConsoleMessage` 必须透传 Logcat；改写 HTML 资源时必须同步改写 CSP 响应头。
+- 网络：明文/回环走 CIO（禁 ECH 引擎全量缓冲）；`EchHttpClientEngine` 只在真实请求超时时记失败。
+- WebView：`onConsoleMessage` 必须透传 Logcat；改写 HTML 资源时必须同步改写 CSP 响应头。
 - 资产下载：面向请求作用域冷流，禁止单例全局状态；同一 `destinationPath` 落盘受路径级 `Mutex` 保护。
 - 应用内更新：必须消费真实进度与取消入口，未知总量不得显示成 0%，进度与终态提示合并为单一 effect（`update_flow_must_surface_real_progress_and_cancel`）。
 - 开发面板：每个开关必须有真实生产消费方（`developer_panel_settings_must_have_a_real_consumer`）。
 - 数据库：`BgmDatabase.version` 固定 1、不写 Migration、`exportSchema = false`、`fallbackToDestructiveMigration` 重建；任何实体/DAO 变更必须同步加版本号。
-- 订阅与规则导入：探测结果只用于诊断排序，订阅落库严禁按 `isAlive` 过滤；导入需支持订阅包与 TVBox 配置；规则数异常时自愈补齐（`subscription_sources_must_never_be_discarded_by_probe_status`）。
 
 ## 规范先例与协同流
 

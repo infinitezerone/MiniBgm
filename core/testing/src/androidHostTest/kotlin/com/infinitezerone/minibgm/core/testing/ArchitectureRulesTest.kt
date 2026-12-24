@@ -32,28 +32,18 @@ import kotlin.test.assertTrue
  * 17. 一次性事件生命周期感知：feature UI 源码严禁直接对 ViewModel 一次性事件流调用裸 .collect，必须使用 :core:designsystem 的 ObserveAsEvents 绑定生命周期（STARTED）
  * 18. 事件文案资源化：ViewModel 的一次性事件（ShowSnackbar）严禁内联用户可见文案（CJK 字面量），
  *     必须以语义事件或 @StringRes + formatArgs 下发、UI 侧解析；服务端运行时消息经 message 字段透传（源自播放器文案硬编码复盘）
- * 19. 流媒体发流真实性：流引擎严禁派发未就绪的空 Socket 伪地址；严禁使用虚假 placeholder 桩伪装媒体流（源自磁力边下边播虚假桩复盘）
- * 20. Koin DI 平台契约完整性：platformDataModule 必须显式声明所有底层系统服务契约（ApkInstaller、UpdateRepository、TorrentRepository 等），杜绝单测假桩掩盖导致真机 NoDefinitionFoundException 闪退（源自更新服务 ApkInstaller 漏绑闪退复盘）
- * 21. 手工 DI 块的可选依赖必须显式注入：`viewModel { XxxViewModel(...) }` 手工构造块必须显式传入目标类全部
+ * 19. Koin DI 平台契约完整性：platformDataModule 必须显式声明所有底层系统服务契约（ApkInstaller、UpdateRepository、AssetDownloader 等），杜绝单测假桩掩盖导致真机 NoDefinitionFoundException 闪退（源自更新服务 ApkInstaller 漏绑闪退复盘）
+ * 20. 手工 DI 块的可选依赖必须显式注入：`viewModel { XxxViewModel(...) }` 手工构造块必须显式传入目标类全部
  *     「默认值为 null」的构造器参数（可选依赖）——漏传既不编译报错、Koin 也照常解析（默认值兜住）、
- *     单测又自己传 fake，最终只在真机上静默退化成「功能没接上」（源自 SubjectModule 漏传
- *     playbackHistoryRepository，让播放历史与续播兜底整条链路在真机上死掉的复盘）
- * 22. 播放页偏好必须落库、会话级状态必须不落库：判据是「稳定立场 vs 单次观看意图 / 引擎会话态」——
- *     弹幕显示 / 自动连播 / 画中画 / 关闭字幕这类稳定立场必须写 SettingsRepository 并由快照投影回读；
- *     播放速度 / 画面比例这类「这一次要多快、要什么画幅」的意图、以及单集循环这类引擎会话态（由
- *     `repeatMode` 持有）刻意不持久化（落库等于让上一部调成 2 倍速/被裁剪的画幅、开着循环静默作用到
- *     下一部毫不相干的番上）
- * 23. 跨页共用偏好必须只有一份真源：同一个评论区组件在播放页与分集详情页各持一份会话状态时，
- *     一处改成「最新」另一处仍是「热门」、重启又双双回默认——排序必须写三处共用的设备侧偏好、
+ *     单测又自己传 fake，最终只在真机上静默退化成「功能没接上」
+ * 21. 跨页共用偏好必须只有一份真源：同一个评论区组件在分集详情页与讨论帖详情页各持一份会话状态时，
+ *     一处改成「最新」另一处仍是「热门」、重启又双双回默认——排序必须写共用的设备侧偏好、
  *     由各页自己的投影回读，解析统一走 CommentSortOrder.fromKey（枚举名不参与持久化；未表态时
  *     由 fallback 表达各页自己的阅读默认，例如讨论帖回帖按楼层正序）
- * 24. 弹幕关闭即零请求必须连「分集纠正」入口一起收：该入口最终会 saveDanmakuOverride +
- *     拉一次弹幕，弹幕关掉后入口仍亮着等于给「已关闭的功能」写持久化覆盖（两个入口
- *     ——控制栏 DanmakuMatchEntryButton 与设置面板行——都必须随开关收起，VM 侧再兜一层竞态闸口）
- * 25. 索引文件必须受机械上下文预算约束：`AGENTS.md` 是每轮会话都会注入的索引，新行为约束的落点
+ * 22. 索引文件必须受机械上下文预算约束：`AGENTS.md` 是每轮会话都会注入的索引，新行为约束的落点
  *     永远是本测试，文档只留一句指向它；总字数与单行长度都设硬上限（想加文字必须先删等量文字），
  *     否则文档会退化成没人读、也拆不出可评审 diff 的巨型单行（源自两次规则追加只靠追加长句的复盘）
- * 26. 材质分层：feature 内容层严禁使用 BgmGlassSurface；玻璃只属于系统 chrome / 瞬态浮层，
+ * 23. 材质分层：feature 内容层严禁使用 BgmGlassSurface；玻璃只属于系统 chrome / 瞬态浮层，
  *     内容统一使用 BgmFloatingFrame 实体悬浮框（源自 ColorOS 17 / HyperOS 4 系统 UI 与系统应用的材质分工）
  *
  * 注：本测试套件已全面迁移至 [KotlinSourceScanner]，实现词法脱敏与结构化扫描，彻底杜绝注释误伤、字符串干扰与跨行漏判。

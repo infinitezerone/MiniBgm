@@ -2,7 +2,7 @@
 name: minibgm-playbooks
 description: >-
   MiniBgm 架构实施剧本库（按需读，不要通读）。当在 MiniBgm 中开发新特性、构建 UI、重构数据流，
-  或涉及播放器会话/线路面板/弹幕/手势、种子与下载链路、图床与富文本、DI 与调试面板、订阅规则导入时，
+  或涉及详情分页、图床与富文本、DI 与调试面板、应用内 WebView、资产下载时，
   先按下方路由表打开 1-2 个 references/playbook-NN-*.md 再动手。
 ---
 
@@ -22,14 +22,12 @@ description: >-
 | 任务 | 读这些 |
 |---|---|
 | 新页面 / 只读列表 / 带参详情分页 / 写操作提案卡 | `references/playbook-01-read-only-features.md`、`references/playbook-02-detail-pagination.md`、`references/playbook-03-write-operations.md` |
-| 弹窗 / 抽屉 / 一次性事件 / 分集抽屉与线路面板 | `references/playbook-04-transient-ui.md`、`references/playbook-14-unified-episode-drawer.md` |
+| 弹窗 / 抽屉 / 一次性事件 / 分集选择 | `references/playbook-04-transient-ui.md` |
 | 提交前的验证与闭环（改完怎么自证） | `references/playbook-06-verification-workflow.md` |
 | 模式级暗礁（跨模块通用坑，拿不准先读它） | `references/playbook-07-pattern-pitfalls.md` |
-| 原生流播 / librqbit / JNI / 按需 .so / 下载落盘 / 种子卡片 | `references/playbook-08a-stream-fidelity.md`、`references/playbook-08b-native-plugin-jni.md`、`references/playbook-08c-magnet-interaction.md`、`references/playbook-12-asset-download-mutex.md`、`references/playbook-18-torrent-card-cache.md`、`references/playbook-11-p2p-neutrality.md` |
+| 资产下载与落盘互斥 | `references/playbook-12-asset-download-mutex.md` |
 | DI 契约 / 开发面板与运行时调试 | `references/playbook-09-di-fidelity.md`、`references/playbook-13-developer-panel.md` |
-| WebView 与本地代理 / 图床与富文本 | `references/playbook-10-webview-proxy.md`、`references/playbook-17-image-routing.md` |
-| 播放器手势 / 进度条 / HUD 稳定性 | `references/playbook-16-player-gestures.md` |
-| 播放源订阅与规则导入 | `references/playbook-15-subscription-integrity.md` |
+| 应用内 WebView 与本地代理 / 图床与富文本 | `references/playbook-10-webview-proxy.md`、`references/playbook-17-image-routing.md` |
 | 装饰性功能 fail-open / 硬件位图安全 | `references/playbook-05-fail-open-decoration.md` |
 | 现代 Modifier.Node / 自定义微交互修饰符 / 水生动效与触控反馈 | `references/playbook-19-modifier-node-architecture.md` |
 
