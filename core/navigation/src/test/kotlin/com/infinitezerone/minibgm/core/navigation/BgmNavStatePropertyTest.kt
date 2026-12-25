@@ -297,7 +297,7 @@ class BgmNavStatePropertyTest {
                 "seed=$seed: 进入搜索后子栈应以 Tab 根开始，实际 ${state.currentSubStack.toList()}",
                 state.currentSubStack.first() == state.currentTopLevelKey,
             )
-            state.navigateTo(AssistantRoute(prefillPrompt = "帮我找《测试番剧》第 3 话的在线观看页面"))
+            state.navigateTo(AssistantRoute(prefillPrompt = "帮我查《测试番剧》第 3 话的播出信息"))
             assertTrue(
                 "seed=$seed: 进入助手页后详情层级应被清理，实际 ${state.currentSubStack.toList()}",
                 state.currentSubStack.none { it is SubjectDetailRoute },

@@ -31,7 +31,7 @@ sealed interface StreamingLaunchResult {
 
 /**
  * 官方流媒体智能探测与原生 App 唤醒分发器：
- * 优先探测并一键唤起官方 App 直达播放页；未安装时友好降级为内置 Chrome Custom Tabs / 浏览器。
+ * 优先探测并一键唤起官方 App 直达对应页面；未安装时友好降级为内置 Chrome Custom Tabs / 浏览器。
  */
 object StreamingAppLauncher {
     fun isAppInstalled(

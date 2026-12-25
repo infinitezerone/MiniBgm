@@ -80,7 +80,6 @@ class AdaptiveDnsResolverTest {
         assertTrue(AdaptiveDnsResolver.isEchEligible("bangumi.tv"))
         assertTrue(AdaptiveDnsResolver.isEchEligible("chii.in"))
         assertTrue(AdaptiveDnsResolver.isEchEligible("sda1.dev"))
-        assertTrue(AdaptiveDnsResolver.isEchEligible("kitsu.io"))
         assertTrue(AdaptiveDnsResolver.isEchEligible("cloudflare-dns.com"))
 
         assertFalse(AdaptiveDnsResolver.isEchEligible("google.com"))

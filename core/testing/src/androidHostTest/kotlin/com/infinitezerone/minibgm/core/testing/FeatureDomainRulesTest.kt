@@ -524,6 +524,9 @@ class FeatureDomainRulesTest : ArchitectureRuleTestSupport() {
                 "mikan",
                 "PictureInPicture",
                 "FOREGROUND_SERVICE",
+                "librqbit",
+                "kitsu.io",
+                "isLoopbackHttpUrl",
             )
         val scanRoots = listOf("app", "core", "feature", "shared-presentation", "shared-ios", "iosApp", "settings.gradle.kts", "Cargo.toml")
         scanRoots.forEach { rootName ->

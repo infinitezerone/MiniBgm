@@ -73,8 +73,7 @@ class EchAndUpdateNetworkRulesTest : ArchitectureRuleTestSupport() {
      * ECH 边缘优选池防污染与明文/回环分流红线：
      * 1. `EchHttpClientEngine` 捕获 `CancellationException` 时必须区分真实请求超时（`TimeoutCancellationException`）
      *    与正常协程取消（如 Coil 列表滚动取消图片请求），严禁无条件调用 `recordFailure` 导致 `EchEdgePool` 黄金节点被误杀；
-     * 2. 本地回环 HTTP 必须保留 `isLoopbackHttpUrl` 判定（用于放宽 socket 超时），
-     *    但分流动作统一收敛到平台 `RoutingEngine`；`AssetDownloadService` 严禁自建 CIO client、
+     * 2. 明文/回环分流动作统一收敛到平台 `RoutingEngine`；`AssetDownloadService` 严禁自建 CIO client、
      *    也严禁把 `http://127.0.0.1` 送进仅支持 `https://` 的 `EchHttpClientEngine`。
      */
     @Test
@@ -101,11 +100,6 @@ class EchAndUpdateNetworkRulesTest : ArchitectureRuleTestSupport() {
             )
         assertTrue(assetServiceFile.isFile, "AssetDownloadService.kt 未找到")
         val assetContent = KotlinSourceScanner.sanitize(assetServiceFile.readText())
-        if (!assetContent.contains("isLoopbackHttpUrl")) {
-            violations.add(
-                "AssetDownloadService.kt 丢失 isLoopbackHttpUrl 判定，回环流将无法放宽 socket 读取超时",
-            )
-        }
         if (assetContent.contains("HttpClient(CIO)")) {
             violations.add(
                 "AssetDownloadService.kt 不得自建 CIO client：回环分流必须统一由 RoutingEngine 负责",

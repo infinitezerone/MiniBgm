@@ -116,7 +116,6 @@
     <string name="feature_subject_ep_no_comments">暂无吐槽 · 抢先占楼发表 ›</string>
     <string name="feature_subject_ep_quick_comments_title">本集吐槽与讨论</string>
     <string name="feature_subject_ep_quick_comments_count">共 %1$d 条讨论 · 点击查看</string>
-    <string name="feature_subject_ep_unwatch">取消打卡</string>
     <string name="feature_subject_ep_mark_watched">标记已看</string>
     <string name="feature_subject_ep_watch_up_to_this">看到此集 (1~%1$d)</string>
 

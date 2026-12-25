@@ -371,7 +371,7 @@ class TopicDetailViewModelTest {
             val viewModel = TopicDetailViewModel(sampleTopicId, "subject", communityRepository, settingsRepository = settingsRepository)
             advanceUntilIdle()
 
-            // 从未表态（空串）时按讨论帖自己的阅读默认「正序」，而不是视频吐槽那边的「热门」
+            // 从未表态（空串）时按讨论帖自己的阅读默认「正序」，而不是分集吐槽那边的「热门」
             assertEquals(CommentSortOrder.ASCENDING, viewModel.uiState.value.sortOrder)
             val ascFloors = viewModel.uiState.value.sortedFloorReplies
             assertEquals(2, ascFloors.size)
@@ -423,7 +423,7 @@ class TopicDetailViewModelTest {
                 )
             advanceUntilIdle()
 
-            // 未表态时是讨论帖自己的默认（正序），不是视频吐槽那边的「热门」
+            // 未表态时是讨论帖自己的默认（正序），不是分集吐槽那边的「热门」
             assertEquals(CommentSortOrder.ASCENDING, first.uiState.value.sortOrder)
 
             first.setSortOrder(CommentSortOrder.DESCENDING)
@@ -441,7 +441,7 @@ class TopicDetailViewModelTest {
             advanceUntilIdle()
             assertEquals(CommentSortOrder.DESCENDING, second.uiState.value.sortOrder)
 
-            // 与视频评论区共用同一条：在播放页/分集详情页选过的排序，讨论帖照样沿用
+            // 与分集评论区共用同一条：在分集详情页选过的排序，讨论帖照样沿用
             val sharedElsewhere = FakeSettingsRepository(UserSettings(commentSortOrder = "hot"))
             val third =
                 TopicDetailViewModel(

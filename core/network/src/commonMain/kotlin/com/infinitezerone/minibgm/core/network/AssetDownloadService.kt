@@ -49,16 +49,6 @@ internal fun parseContentRangeStart(header: String?): Long? {
         .toLongOrNull()
 }
 
-internal fun isLoopbackHttpUrl(url: String): Boolean {
-    val normalized = url.trim().lowercase()
-    return normalized.startsWith("http://127.0.0.1:") ||
-        normalized.startsWith("http://127.0.0.1/") ||
-        normalized.startsWith("http://localhost:") ||
-        normalized.startsWith("http://localhost/") ||
-        normalized.startsWith("http://[::1]:") ||
-        normalized.startsWith("http://[::1]/")
-}
-
 internal class AssetDownloadServiceImpl(
     private val client: HttpClient,
 ) : AssetDownloadService {
@@ -69,10 +59,8 @@ internal class AssetDownloadServiceImpl(
         rangeStart: Long,
         onChunk: suspend (bytes: ByteArray, length: Int, totalBytes: Long, isPartial: Boolean) -> Unit,
     ): Long {
-        val isLoopback = isLoopbackHttpUrl(url)
-        // 回环流（如 librqbit 的 http://127.0.0.1:<port>/...）由平台 RoutingEngine 分流到
-        // 纯流式 CIO，本服务不再自建 client、也不再看 engine 类名做特判；这里只负责
-        // 下载语义（Range / 无限请求预算 / 回环读取超时放宽）。
+        // 明文/回环分流由平台 RoutingEngine 负责；本服务只处理下载语义
+        // （Range / 无限请求预算 / socket 停滞超时）。
         return client
             .prepareGet(url) {
                 if (rangeStart > 0L) {
@@ -83,8 +71,7 @@ internal class AssetDownloadServiceImpl(
                     // per-request 的 null 回填成 client 级默认值（这里 30s），否则大文件下载
                     // 会在第 30 秒被请求预算掐断。真正的停滞由下面的 socketTimeout 兜底。
                     requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
-                    // P2P 本地流在寻道/连接 Peer 阶段可能超过 30s 才产出首个顺序分片，放宽回环流读取超时至 120s
-                    socketTimeoutMillis = if (isLoopback) 120_000L else 30_000L
+                    socketTimeoutMillis = 30_000L
                     connectTimeoutMillis = 15_000L
                 }
             }.execute { response ->

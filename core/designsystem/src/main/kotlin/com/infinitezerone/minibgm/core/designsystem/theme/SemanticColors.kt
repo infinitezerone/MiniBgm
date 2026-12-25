@@ -279,7 +279,7 @@ fun typeRealContainerColor(): Color = if (MaterialTheme.colorScheme.surface.lumi
 fun onTypeRealColor(): Color = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) OnTypeRealDark else OnTypeReal
 
 // ==========================================
-// 播放与资源渠道平台色
+// 官方流媒体平台品牌色
 // ==========================================
 
 /** 哔哩哔哩品牌粉色 */
