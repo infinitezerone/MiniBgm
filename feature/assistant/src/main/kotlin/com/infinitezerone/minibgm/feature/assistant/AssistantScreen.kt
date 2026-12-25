@@ -71,7 +71,6 @@ import com.infinitezerone.minibgm.core.designsystem.component.ObserveAsEvents
 import com.infinitezerone.minibgm.core.designsystem.component.rememberOverlayHostState
 import com.infinitezerone.minibgm.core.designsystem.icon.BgmIcons
 import com.infinitezerone.minibgm.core.model.AiConfig
-import com.infinitezerone.minibgm.core.navigation.PlayerRoute
 import com.infinitezerone.minibgm.core.navigation.SubjectDetailRoute
 import com.infinitezerone.minibgm.feature.assistant.components.AssistantConfigDialog
 import kotlinx.coroutines.launch
@@ -83,7 +82,6 @@ fun AssistantScreen(
     onSubjectClick: (SubjectDetailRoute) -> Unit,
     onBackClick: (() -> Unit)? = null,
     prefillPrompt: String = "",
-    onPlaySource: (PlayerRoute) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: AssistantViewModel = koinViewModel(),
 ) {
@@ -128,9 +126,6 @@ fun AssistantScreen(
         onDeleteSession = viewModel::deleteSession,
         onRenameSession = viewModel::renameSession,
         onSubjectClick = { subjectId -> onSubjectClick(SubjectDetailRoute(subjectId)) },
-        onPlaySource = onPlaySource,
-        deepResolve = uiState.deepResolve,
-        onRunDeepResolve = viewModel::runDeepResolve,
         onClearConversation = viewModel::clearConversation,
         onToggleConfigDialog = viewModel::toggleConfigDialog,
         onSaveConfig = viewModel::saveAiConfig,
@@ -165,9 +160,6 @@ fun AssistantScreenContent(
     onToggleConfigDialog: (Boolean) -> Unit,
     onSaveConfig: (AiConfig) -> Unit,
     onBackClick: (() -> Unit)?,
-    onPlaySource: (PlayerRoute) -> Unit = {},
-    deepResolve: DeepResolveState? = null,
-    onRunDeepResolve: () -> Unit = {},
     onFetchModelsAsync: suspend (String, String, String) -> AppResult<List<String>> = { _, _, _ -> AppResult.Success(emptyList()) },
     modifier: Modifier = Modifier,
 ) {
@@ -484,12 +476,10 @@ fun AssistantScreenContent(
                         items(uiState.messages, key = { it.id }) { message ->
                             ChatMessageItem(
                                 message = message,
-                                failedSources = uiState.failedSources,
                                 showRetry = message.isError && message.id == lastErrorId && !successAfterLastError,
                                 onApproveAction = onApproveAction,
                                 onRejectAction = onRejectAction,
                                 onSubjectClick = onSubjectClick,
-                                onPlaySource = onPlaySource,
                                 onRetryMessage = onRetryMessage,
                             )
                         }
@@ -505,15 +495,6 @@ fun AssistantScreenContent(
                                 AssistantLoadingBubble(
                                     toolActivity = uiState.toolActivity,
                                     activityStepCount = uiState.activityEvents.size,
-                                )
-                            }
-                        }
-
-                        if (deepResolve != null) {
-                            item(key = "deep_resolve") {
-                                DeepResolveEntry(
-                                    isRunning = deepResolve.isRunning,
-                                    onClick = onRunDeepResolve,
                                 )
                             }
                         }

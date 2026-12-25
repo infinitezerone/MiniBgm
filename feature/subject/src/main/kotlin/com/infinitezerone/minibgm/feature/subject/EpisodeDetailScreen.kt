@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -38,7 +37,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,13 +70,10 @@ import com.infinitezerone.minibgm.core.designsystem.component.rememberOverlayHos
 import com.infinitezerone.minibgm.core.designsystem.icon.BgmIcons
 import com.infinitezerone.minibgm.core.model.EpisodeGroup
 import com.infinitezerone.minibgm.core.navigation.EpisodeDetailRoute
-import com.infinitezerone.minibgm.core.navigation.PlayerRoute
 import com.infinitezerone.minibgm.core.navigation.launchStreamingUrl
 import com.infinitezerone.minibgm.core.navigation.launchWebUrl
 import com.infinitezerone.minibgm.feature.subject.R
-import com.infinitezerone.minibgm.feature.subject.components.SubjectSourcesBottomSheet
 import com.infinitezerone.minibgm.feature.subject.components.episodeCommentsSection
-import com.infinitezerone.minibgm.feature.subject.components.rememberDownloadNotificationPermissionRequester
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -102,11 +97,7 @@ fun EpisodeDetailScreen(
     onCharacterClick: (Long) -> Unit,
     onPersonClick: (Long) -> Unit,
     onTopicClick: (Long, String) -> Unit = { _, _ -> },
-    onPlayClick: ((PlayerRoute) -> Unit)? = null,
-    onSourceSearch: ((String) -> Unit)? = null,
-    onManageRules: (() -> Unit)? = null,
     onLoginRequest: () -> Unit = {},
-    onDownloadsClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     viewModel: EpisodeDetailViewModel =
         koinViewModel(
@@ -115,8 +106,6 @@ fun EpisodeDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    // 离线下载的通知栏是唯一的外部门控面，首次下载前必须确保通知权限已就绪
-    val requestDownloadNotification = rememberDownloadNotificationPermissionRequester()
     val haptic = LocalHapticFeedback.current
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
@@ -141,20 +130,9 @@ fun EpisodeDetailScreen(
                         ?: context.getString(event.messageRes)
                 snackbarHostState.showSnackbar(text)
             }
-            is EpisodeDetailUiEvent.OpenSourceSearch ->
-                onSourceSearch?.invoke(
-                    context.resources.getString(event.promptResId, *event.formatArgs.toTypedArray()),
-                )
         }
     }
     val overlayHostState = rememberOverlayHostState()
-    var showSourcesSheet by remember { mutableStateOf(false) }
-
-    LaunchedEffect(showSourcesSheet, uiState.episode?.id) {
-        if (showSourcesSheet) {
-            viewModel.loadTorrentResources(uiState.episode)
-        }
-    }
 
     val handleAppNotInstalled: (String, String) -> Unit = { appName, webUrl ->
         coroutineScope.launch {
@@ -282,7 +260,7 @@ fun EpisodeDetailScreen(
                     contentPadding = PaddingValues(top = 16.dp, bottom = 48.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    // 1. 分集主控卡片：话数徽标、标题、放送元信息、大尺寸播放与打卡主控
+                    // 1. 分集主控卡片：话数徽标、标题、放送元信息与打卡主控
                     item(key = "episode_hero_card") {
                         Card(
                             shape = RoundedCornerShape(16.dp),
@@ -383,131 +361,68 @@ fun EpisodeDetailScreen(
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
                                 )
 
-                                // 双大主控按钮：[ ▶ 播放本集 ] 与 [ ✓ 标记已看 / 已看过 ]
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    if (onPlayClick != null && episode != null) {
-                                        Button(
-                                            onClick = { onPlayClick(viewModel.buildPlayerRoute(episode)) },
-                                            shape = RoundedCornerShape(12.dp),
-                                            modifier = Modifier.weight(1f).height(40.dp),
-                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = BgmIcons.Play,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(18.dp),
-                                            )
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text(
-                                                text = stringResource(R.string.feature_subject_ep_play_current),
-                                                fontWeight = FontWeight.Bold,
-                                                style = MaterialTheme.typography.labelLarge,
-                                            )
-                                        }
-                                    }
-
-                                    if (episode != null) {
-                                        FilledTonalButton(
-                                            onClick = { viewModel.toggleWatched(episode, !uiState.isWatched) },
-                                            shape = RoundedCornerShape(12.dp),
-                                            modifier = Modifier.weight(1f).height(40.dp),
-                                            colors =
+                                if (episode != null) {
+                                    FilledTonalButton(
+                                        onClick = { viewModel.toggleWatched(episode, !uiState.isWatched) },
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier.fillMaxWidth().height(40.dp),
+                                        colors =
+                                            if (uiState.isWatched) {
+                                                ButtonDefaults.filledTonalButtonColors(
+                                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                )
+                                            } else {
+                                                ButtonDefaults.filledTonalButtonColors()
+                                            },
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = if (uiState.isWatched) BgmIcons.Check else BgmIcons.CheckBorder,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text =
                                                 if (uiState.isWatched) {
-                                                    ButtonDefaults.filledTonalButtonColors(
-                                                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                    )
+                                                    stringResource(R.string.feature_subject_ep_status_watched)
                                                 } else {
-                                                    ButtonDefaults.filledTonalButtonColors()
+                                                    stringResource(R.string.feature_subject_ep_mark_watched)
                                                 },
-                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = if (uiState.isWatched) BgmIcons.Check else BgmIcons.CheckBorder,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(18.dp),
-                                            )
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text(
-                                                text =
-                                                    if (uiState.isWatched) {
-                                                        stringResource(R.string.feature_subject_ep_status_watched)
-                                                    } else {
-                                                        stringResource(R.string.feature_subject_ep_mark_watched)
-                                                    },
-                                                fontWeight = FontWeight.Bold,
-                                                style = MaterialTheme.typography.labelLarge,
-                                            )
-                                        }
+                                            fontWeight = FontWeight.Bold,
+                                            style = MaterialTheme.typography.labelLarge,
+                                        )
                                     }
                                 }
 
-                                // 辅助快捷入口：播放源切换与一键批量标记到此集
-                                if (episode != null &&
-                                    (onPlayClick != null || (!uiState.isWatched && episode.isMain && episode.episodeInt > 1))
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically,
+                                if (episode != null && !uiState.isWatched && episode.isMain && episode.episodeInt > 1) {
+                                    Surface(
+                                        onClick = { viewModel.markWatchedUpTo(episode) },
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
                                     ) {
-                                        Surface(
-                                            onClick = { showSourcesSheet = true },
-                                            shape = RoundedCornerShape(8.dp),
-                                            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                         ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                            ) {
-                                                Icon(
-                                                    imageVector = BgmIcons.CloudQueue,
-                                                    contentDescription = null,
-                                                    modifier = Modifier.size(13.dp),
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                )
-                                                Text(
-                                                    text = stringResource(R.string.feature_subject_ep_choose_source),
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                )
-                                            }
-                                        }
-
-                                        if (!uiState.isWatched && episode.isMain && episode.episodeInt > 1) {
-                                            Surface(
-                                                onClick = { viewModel.markWatchedUpTo(episode) },
-                                                shape = RoundedCornerShape(8.dp),
-                                                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
-                                            ) {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                                ) {
-                                                    Icon(
-                                                        imageVector = BgmIcons.FormatListNumbered,
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(13.dp),
-                                                        tint = MaterialTheme.colorScheme.primary,
-                                                    )
-                                                    Text(
-                                                        text =
-                                                            stringResource(
-                                                                R.string.feature_subject_ep_watch_up_to_this,
-                                                                episode.episodeInt,
-                                                            ),
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = MaterialTheme.colorScheme.primary,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                    )
-                                                }
-                                            }
+                                            Icon(
+                                                imageVector = BgmIcons.FormatListNumbered,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(13.dp),
+                                                tint = MaterialTheme.colorScheme.primary,
+                                            )
+                                            Text(
+                                                text =
+                                                    stringResource(
+                                                        R.string.feature_subject_ep_watch_up_to_this,
+                                                        episode.episodeInt,
+                                                    ),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                fontWeight = FontWeight.SemiBold,
+                                            )
                                         }
                                     }
                                 }
@@ -765,68 +680,6 @@ fun EpisodeDetailScreen(
 
     BgmOverlayHost(hostState = overlayHostState) {
         confirmDialog()
-    }
-
-    val currentEpisode = uiState.episode
-    val currentSubject = uiState.subject
-    if (showSourcesSheet && currentSubject != null && currentEpisode != null) {
-        SubjectSourcesBottomSheet(
-            subject = currentSubject,
-            episode = currentEpisode,
-            onDismissRequest = { showSourcesSheet = false },
-            onOpenUrl = { url ->
-                context.launchStreamingUrl(
-                    url = url,
-                    onAppNotInstalled = handleAppNotInstalled,
-                )
-            },
-            onInternalPlayClick =
-                onPlayClick?.let { play ->
-                    { route ->
-                        showSourcesSheet = false
-                        play(route)
-                    }
-                },
-            onAiSourceSearch =
-                if (onSourceSearch != null) {
-                    { viewModel.requestSourceSearch() }
-                } else {
-                    null
-                },
-            onManageRules =
-                onManageRules?.let { manage ->
-                    {
-                        showSourcesSheet = false
-                        manage()
-                    }
-                },
-            playbackRules = uiState.playbackRules,
-            failedSourceReasons = uiState.failedSourceReasons,
-            torrentResources = uiState.torrentResources,
-            isTorrentLoading = uiState.isTorrentLoading,
-            onRequestNotificationPermission = requestDownloadNotification,
-            onRefreshTorrent = { viewModel.refreshTorrentResources() },
-            isTorrentEpisodeFilterIgnored = uiState.isTorrentEpisodeFilterIgnored,
-            onShowAllTorrents = { viewModel.showAllTorrentsWithoutEpisodeFilter() },
-            onRestoreEpisodeFilter = { viewModel.refreshTorrentResources() },
-            onDownloadStarted = {
-                coroutineScope.launch {
-                    val result =
-                        snackbarHostState.showSnackbar(
-                            message = context.resources.getString(R.string.feature_subject_source_torrent_download_started),
-                            actionLabel =
-                                if (onDownloadsClick != null) {
-                                    context.resources.getString(R.string.feature_subject_source_torrent_view_downloads)
-                                } else {
-                                    null
-                                },
-                        )
-                    if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
-                        onDownloadsClick?.invoke()
-                    }
-                }
-            },
-        )
     }
 
     if (uiState.showLoginPromptDialog) {

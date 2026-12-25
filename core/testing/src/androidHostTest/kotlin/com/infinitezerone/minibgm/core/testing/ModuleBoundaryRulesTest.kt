@@ -508,14 +508,11 @@ class ModuleBoundaryRulesTest : ArchitectureRuleTestSupport() {
         val content = platformModuleFile.readText()
         val violations = mutableListOf<String>()
 
-        // 必须显式注册的底层核心契约，杜绝在 UpdateRepositoryImpl / AndroidTorrentRepository 等处调用 get() 时发生 NoDefinitionFoundException
+        // 必须显式注册的底层核心契约，杜绝在 UpdateRepositoryImpl 等处调用 get() 时发生 NoDefinitionFoundException
         val requiredBindings =
             listOf(
                 "single<ApkInstaller>",
                 "single<UpdateRepository>",
-                "single<TorrentRepository>",
-                "single<TorrentStreamEngine>",
-                "single<TorrentIntentDispatcher>",
                 "single<AssetDownloader>",
                 "single<NetworkMonitor>",
                 "single<CrashLogRepository>",
@@ -674,8 +671,7 @@ class ModuleBoundaryRulesTest : ArchitectureRuleTestSupport() {
      * 等算子的 lambda 内严禁 `launch` 协程。
      *
      * 任务流在下载期间每秒都会推送进度，把 `launch` 写进算子等于「每次发射都新起一个协程」：
-     * 无人等待、无界堆积，`DownloadViewModel` 曾因此在下载页每秒并发触发一次全量
-     * `walkTopDown` 扫盘。需要持续刷新时必须改为单条收集协程串行执行——StateFlow 自带
+     * 无人等待、无界堆积。需要持续刷新时必须改为单条收集协程串行执行——StateFlow 自带
      * conflate，扫描期间的发射会被丢弃，天然背压，始终只有一个任务在跑。
      */
     @Test
@@ -712,66 +708,6 @@ class ModuleBoundaryRulesTest : ArchitectureRuleTestSupport() {
         assertTrue(
             violations.isEmpty(),
             "违反 Flow 算子副作用收敛红线：\n" + violations.joinToString("\n"),
-        )
-    }
-
-    /**
-     * 仓库契约参数实现闭环红线：`TorrentFeedRepository.getTorrentResources` 的
-     * `alternativeTitles` 曾是死参数——接口声明、两个调用方都在传，实现体却从未读取。
-     * 迁移自旧专有实现时把别名回退检索与它的单测一起删掉了，只留下签名，
-     * 于是「站点按原名/别名索引、主标题检索为空」时用户看到的是稳定的空列表，
-     * 调用方传参被静默丢弃且全程无任何报错。
-     *
-     * 机械判据：接口声明的每个参数名，在实现体内必须至少出现两次
-     * （一次是 override 签名，一次是真实读取），杜绝只留签名不写实现的假契约。
-     */
-    @Test
-    fun repository_interface_parameters_must_be_read_in_implementation() {
-        val file =
-            File(
-                projectRoot,
-                "core/data/src/commonMain/kotlin/com/infinitezerone/minibgm/core/data/repository/TorrentFeedRepository.kt",
-            )
-        assertTrue(file.isFile, "TorrentFeedRepository.kt 未找到")
-        val content = KotlinSourceScanner.sanitize(file.readText())
-
-        val violations = mutableListOf<String>()
-        val signature =
-            Regex("""suspend fun getTorrentResources\(([\s\S]*?)\)\s*:\s*List<TorrentMediaResource>""")
-                .find(content)
-                ?.groupValues
-                ?.get(1)
-        val implStart = content.indexOf("class TorrentFeedRepositoryImpl")
-        if (signature == null) {
-            violations.add("TorrentFeedRepository.getTorrentResources 接口签名锚点失效，请同步更新红线")
-        }
-        if (implStart < 0) {
-            violations.add("TorrentFeedRepositoryImpl 未找到，红线无法定位实现体")
-        }
-        if (signature != null && implStart >= 0) {
-            val implBody = content.substring(implStart)
-            val paramNames =
-                Regex("""(?m)^\s*(\w+)\s*:""")
-                    .findAll(signature)
-                    .map { it.groupValues[1] }
-                    .toList()
-            if (paramNames.isEmpty()) {
-                violations.add("未能从 getTorrentResources 签名解析出参数名，请同步更新红线")
-            }
-            paramNames.forEach { name ->
-                val reads = Regex("""\b${Regex.escape(name)}\b""").findAll(implBody).count()
-                if (reads < 2) {
-                    violations.add(
-                        "getTorrentResources 参数 `$name` 在 TorrentFeedRepositoryImpl 实现体中未被读取" +
-                            "（仅出现 $reads 次）：接口契约形同虚设，调用方传参会被静默丢弃",
-                    )
-                }
-            }
-        }
-
-        assertTrue(
-            violations.isEmpty(),
-            "违反仓库契约参数实现闭环红线（见 AGENTS.md 领域规则）：\n" + violations.joinToString("\n"),
         )
     }
 
@@ -845,8 +781,7 @@ class ModuleBoundaryRulesTest : ArchitectureRuleTestSupport() {
      * 这类参数是"可选依赖"，危险在于漏传时三层防线同时失效：
      * 1. 编译期不报错（有默认值）；2. Koin 解析不报错（默认值兜住，与 platformDataModule 漏绑触发
      * NoDefinitionFoundException 的形态不同）；3. 单测自己传 fake，同样不报错。结果只在真机上表现为
-     * 整条链路静默退化成「没有这个功能」——SubjectModule 漏传 `playbackHistoryRepository` 时，
-     * 播放历史不落库、换集/换源的「历史兜底续播」全废，且全程无提示。
+     * 整条链路静默退化成「没有这个功能」——漏传可选仓库时，对应能力在真机上直接消失，且全程无提示。
      *
      * 非 null 的默认值（`autoStart: Boolean = true`、`clock: () -> Long = { ... }`）是有意的可选项，
      * 不在本红线约束范围内——这里只钉真正会静默退化的「可选依赖」类别。
@@ -974,33 +909,17 @@ class ModuleBoundaryRulesTest : ArchitectureRuleTestSupport() {
     fun repository_cpu_work_must_leave_the_caller_thread() {
         val violations = mutableListOf<String>()
 
-        val danmakuRepo =
+        val snapshot =
             File(
                 projectRoot,
-                "core/data/src/commonMain/kotlin/com/infinitezerone/minibgm/core/data/repository/DanmakuRepository.kt",
+                "core/network/src/commonMain/kotlin/com/infinitezerone/minibgm/core/network/ScheduleSnapshotService.kt",
             )
-        if (!danmakuRepo.isFile) {
-            violations += "DanmakuRepository.kt 不存在：${danmakuRepo.path}"
+        if (!snapshot.isFile) {
+            violations += "ScheduleSnapshotService.kt 不存在：${snapshot.path}"
         } else {
-            val code = KotlinSourceScanner.sanitize(danmakuRepo.readText())
-            if (!mentionsInsideBlock(code, "withContext(dispatchers.default)", "parseDandanJsonResult")) {
-                violations +=
-                    "DanmakuRepository.kt: 弹幕 JSON 解码/排序必须在 withContext(dispatchers.default) 内" +
-                    "（suspend 不等于离开主线程）"
-            }
-        }
-
-        val pageFetch =
-            File(
-                projectRoot,
-                "core/network/src/commonMain/kotlin/com/infinitezerone/minibgm/core/network/PageFetchService.kt",
-            )
-        if (!pageFetch.isFile) {
-            violations += "PageFetchService.kt 不存在：${pageFetch.path}"
-        } else {
-            val code = KotlinSourceScanner.sanitize(pageFetch.readText())
-            if (!mentionsInsideBlock(code, "withContext(dispatchers.default)", "decodeToString")) {
-                violations += "PageFetchService.kt: 正文读取/解码必须在 withContext(dispatchers.default) 内"
+            val code = KotlinSourceScanner.sanitize(snapshot.readText())
+            if (!code.contains("readLimitedText") || !code.contains("decodeFromString")) {
+                violations += "ScheduleSnapshotService.kt: 快照正文读取与 JSON 解码必须走有上限的 readLimitedText"
             }
         }
 

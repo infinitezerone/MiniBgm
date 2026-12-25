@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "description": "MiniBgm CRAP Score Baseline Technical Debt Ledger. Known high-complexity methods whitelisted until scheduled refactoring. category: platform = Android framework boundary unreachable from JVM host tests; structural = cyclomatic complexity alone exceeds the threshold; coverage-gap = coverable but not yet covered.",
   "version": 2,
-  "updatedAt": "2026-10-14T01:45:00Z",
+  "updatedAt": "2026-12-24T00:00:00Z",
   "threshold": 30.0,
   "methods": [
     {
@@ -36,36 +36,6 @@
       "reason": "AniList weekly airing calendar sync with complex date window aggregation"
     },
     {
-      "class": "com/infinitezerone/minibgm/core/data/download/AndroidTorrentIntentDispatcher",
-      "method": "getAvailableTorrentApps",
-      "category": "platform",
-      "reason": "Requires PackageManager.queryIntentActivities against a live system package manager"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/data/download/TorrentDownloadService",
-      "method": "onStartCommand",
-      "category": "platform",
-      "reason": "Android Service lifecycle entry point, unreachable from JVM host tests"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/data/download/TorrentDownloadService$observeTasks$1$1",
-      "method": "emit",
-      "category": "platform",
-      "reason": "Service-side notification refresh loop bound to the Android notification manager"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/data/download/AndroidTorrentIntentDispatcher",
-      "method": "launchTorrentFile",
-      "category": "platform",
-      "reason": "Intent dispatch to an external BT client requires a live Activity context"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/data/download/AndroidTorrentIntentDispatcher",
-      "method": "launchMagnet",
-      "category": "platform",
-      "reason": "Intent dispatch to an external BT client requires a live Activity context"
-    },
-    {
       "class": "com/infinitezerone/minibgm/core/data/download/AndroidAssetDownloader$downloadAsset$2",
       "method": "invokeSuspend",
       "category": "platform",
@@ -96,36 +66,6 @@
       "reason": "Rust ECH JNI bridge entry; sibling bridge method already baselined"
     },
     {
-      "class": "com/infinitezerone/minibgm/core/data/repository/DanmakuRepositoryImpl",
-      "method": "getDanmaku",
-      "category": "structural",
-      "reason": "CC=48 already exceeds the threshold, so no coverage level can pass; needs decomposition"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/data/repository/PlaybackRuleEngineImpl$executePipeline$2",
-      "method": "invokeSuspend",
-      "category": "structural",
-      "reason": "CC=35 pipeline orchestrator; at 96% coverage the residue is pure complexity, needs extraction"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/data/download/AndroidTorrentStreamEngine$startStream$2",
-      "method": "invokeSuspend",
-      "category": "structural",
-      "reason": "CC=32 stream acquisition orchestration at 90% coverage; extract the retry and state phases"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/model/CommunitySubscriptionKt",
-      "method": "extractSubscriptionCandidate",
-      "category": "structural",
-      "reason": "CC=32 format detector over several subscription dialects; split per-dialect parsers"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/data/download/AndroidTorrentStreamEngine",
-      "method": "extractDebugBundledPlugin",
-      "category": "coverage-gap",
-      "reason": "Debug-only simulated-uninstall path that unzips the plugin from the APK; needs a seam"
-    },
-    {
       "class": "com/infinitezerone/minibgm/core/network/AssetDownloadServiceImpl$streamAsset$3",
       "method": "invokeSuspend",
       "category": "coverage-gap",
@@ -138,40 +78,10 @@
       "reason": "Client-selection facade for loopback versus external streams"
     },
     {
-      "class": "com/infinitezerone/minibgm/core/data/repository/SettingsRepositoryImpl",
-      "method": "refreshPlaybackSubscription",
-      "category": "coverage-gap",
-      "reason": "Subscription refresh merge; covered only by constructing the full validation mock chain"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/data/repository/AndroidTorrentRepository",
-      "method": "cancelDownload",
-      "category": "coverage-gap",
-      "reason": "Cancellation path needs the engine stub wired through the repository fixture"
-    },
-    {
       "class": "com/infinitezerone/minibgm/core/data/repository/UpdateRepositoryImpl",
       "method": "downloadUpdateApk",
       "category": "coverage-gap",
       "reason": "APK download writer; reachable with the existing UpdateRepositoryImplTest fixture"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/data/download/AndroidTorrentStreamEngine$startStream$2$1$4",
-      "method": "invokeSuspend",
-      "category": "coverage-gap",
-      "reason": "Dead-seed watchdog probe inside startStream, only 29% covered"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/data/repository/AndroidTorrentRepository$exportTaskToGallery$2",
-      "method": "invokeSuspend",
-      "category": "platform",
-      "reason": "Exporting video to MediaStore via ContentResolver requires Android framework environment"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/network/di/NetworkModuleKt",
-      "method": "networkModule$lambda$0$11",
-      "category": "coverage-gap",
-      "reason": "Koin factory lambda for PageFetchService configuring HTTP cache"
     },
     {
       "class": "com/infinitezerone/minibgm/core/network/ech/CloudflareRanges",
@@ -186,52 +96,130 @@
       "reason": "Registers ConnectivityManager.NetworkCallback against the live Android platform"
     },
     {
-      "class": "com/infinitezerone/minibgm/core/data/download/AndroidTorrentStreamEngine$installPlugin$2",
-      "method": "invokeSuspend",
-      "category": "platform",
-      "reason": "Plugin installation involving dynamic DEX and native library loading"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/data/playback/M3u8AdSanitizer",
-      "method": "stripHeuristicAdSegments",
-      "category": "structural",
-      "reason": "HLS m3u8 playlist heuristic ad segmentation stripper; CC=37 exceeds threshold structurally at 98.6% coverage"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/data/repository/resolver/parse/TvBoxParseResolverImpl",
-      "method": "extractFlags$MiniBgm_core_data",
-      "category": "structural",
-      "reason": "TVBox flag extractor over complex JSON and query flag permutations"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/data/repository/resolver/parse/TvBoxParseResolverImpl$resolveScriptParse$2$1",
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel$refresh$1",
       "method": "invokeSuspend",
       "category": "coverage-gap",
-      "reason": "Script-based parse execution coroutine in TVBox parse resolver"
+      "reason": "KMP shared subject detail refresh; module currently has no host tests"
     },
     {
-      "class": "com/infinitezerone/minibgm/core/data/repository/resolver/parse/TvBoxParseResolverImpl",
-      "method": "fallbackSniff",
-      "category": "coverage-gap",
-      "reason": "TVBox fallback media sniffing"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/data/repository/resolver/parse/TvBoxParseResolverImpl",
-      "method": "requestHeadersFor$MiniBgm_core_data",
-      "category": "coverage-gap",
-      "reason": "TVBox parse request header builder with custom user-agent and header rules"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/network/PageFetchServiceImpl",
-      "method": "postBody",
-      "category": "coverage-gap",
-      "reason": "HTTP client post body fetcher for TVBox parse APIs"
-    },
-    {
-      "class": "com/infinitezerone/minibgm/core/network/PageFetchServiceImpl$postBody$1",
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel$communitySession$1",
       "method": "invokeSuspend",
       "category": "coverage-gap",
-      "reason": "HTTP client post body coroutine execution loop"
+      "reason": "KMP shared community session; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel",
+      "method": "updateCollectionStatus",
+      "category": "coverage-gap",
+      "reason": "KMP shared collection write path; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel",
+      "method": "toggleEpisodeWatched",
+      "category": "coverage-gap",
+      "reason": "KMP shared episode check-in path; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel",
+      "method": "markWatchedUpTo",
+      "category": "coverage-gap",
+      "reason": "KMP shared batch check-in path; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/search/SharedSearchViewModel",
+      "method": "runSearchSession",
+      "category": "coverage-gap",
+      "reason": "KMP shared search session; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/schedule/SharedScheduleViewModel$uiState$1",
+      "method": "invokeSuspend",
+      "category": "coverage-gap",
+      "reason": "KMP shared schedule uiState combiner; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/collections/SharedUserCollectionsViewModel",
+      "method": "updateCollection",
+      "category": "coverage-gap",
+      "reason": "KMP shared collection update path; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel$detailsSession$1",
+      "method": "invokeSuspend",
+      "category": "coverage-gap",
+      "reason": "KMP shared details session; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel$1$4",
+      "method": "emit",
+      "category": "coverage-gap",
+      "reason": "KMP shared subject detail flow collector; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/schedule/SharedScheduleViewModel",
+      "method": "selectWeekday",
+      "category": "coverage-gap",
+      "reason": "KMP shared weekday selection; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/schedule/ScheduleUiState",
+      "method": "findPageIndexForWeekday",
+      "category": "coverage-gap",
+      "reason": "KMP shared schedule page lookup; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/collections/SharedUserCollectionsViewModel",
+      "method": "incrementEpisodeProgress",
+      "category": "coverage-gap",
+      "reason": "KMP shared episode increment path; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/collections/SharedUserCollectionsViewModel",
+      "method": "loadNextPage",
+      "category": "coverage-gap",
+      "reason": "KMP shared collections paging; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel$loadPersonDetail$1",
+      "method": "invokeSuspend",
+      "category": "coverage-gap",
+      "reason": "KMP shared person detail loader; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel$loadCharacterDetail$1",
+      "method": "invokeSuspend",
+      "category": "coverage-gap",
+      "reason": "KMP shared character detail loader; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel",
+      "method": "decrementWatchedEpisode",
+      "category": "coverage-gap",
+      "reason": "KMP shared episode decrement path; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel",
+      "method": "undoMarkWatchedUpTo",
+      "category": "coverage-gap",
+      "reason": "KMP shared batch check-in undo; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/subject/SharedSubjectDetailViewModel",
+      "method": "incrementWatchedEpisode",
+      "category": "coverage-gap",
+      "reason": "KMP shared episode increment path; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/collections/SharedUserCollectionsViewModel$undoIncrement$1",
+      "method": "invokeSuspend",
+      "category": "coverage-gap",
+      "reason": "KMP shared increment undo; module currently has no host tests"
+    },
+    {
+      "class": "com/infinitezerone/minibgm/shared/presentation/collections/SharedUserCollectionsViewModel$incrementEpisodeProgress$1",
+      "method": "invokeSuspend",
+      "category": "coverage-gap",
+      "reason": "KMP shared episode increment suspend path; module currently has no host tests"
     }
   ]
 }

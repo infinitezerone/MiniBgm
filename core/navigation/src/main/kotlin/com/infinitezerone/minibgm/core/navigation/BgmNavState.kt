@@ -118,19 +118,9 @@ class BgmNavState(
         currentSubStack.apply {
             when (route) {
                 is SubjectDetailRoute -> {
-                    // 当播放器在栈中时（从播放页点击条目名跳转详情），保留播放器以便返回时能无缝回到播放页；
-                    // 其余场景（从列表/时间表选择条目详情）则替换先前已有的条目详情或钻取层级，
+                    // 从列表/时间表选择条目详情时替换先前已有的条目详情或钻取层级，
                     // 避免用户在列表连续点击多个条目时在栈内无限堆叠。
-                    if (currentSubStack.any { it is PlayerRoute }) {
-                        val playerIndex = currentSubStack.indexOfLast { it is PlayerRoute }
-                        val toRemove =
-                            currentSubStack.filterIndexed { index, item ->
-                                item is SubjectDetailRoute || (index > playerIndex && item is DetailChainRoute)
-                            }
-                        removeAll(toRemove.toSet())
-                    } else {
-                        removeAll { it is DetailChainRoute }
-                    }
+                    removeAll { it is DetailChainRoute }
                 }
                 is SubFeatureRoute -> {
                     // 进入新的列表/功能二级页面时，清理先前残留的详情层级；

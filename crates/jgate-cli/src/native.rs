@@ -23,24 +23,6 @@ pub const TARGET_ECH: NativeTarget = NativeTarget {
     lib_name: "libminibgm_ech.so",
 };
 
-pub const TARGET_MPV: NativeTarget = NativeTarget {
-    short_name: "mpv",
-    crate_name: "minibgm-mpv",
-    crate_dir: "crates/minibgm-mpv",
-    platform_api: "24",
-    out_dir: "feature/subject/build/mpv-native/jniLibs",
-    lib_name: "libminibgm_mpv.so",
-};
-
-pub const TARGET_TORRENT: NativeTarget = NativeTarget {
-    short_name: "torrent",
-    crate_name: "minibgm-torrent",
-    crate_dir: "crates/minibgm-torrent",
-    platform_api: "24",
-    out_dir: "core/data/build/torrent-native/jniLibs",
-    lib_name: "libminibgm_torrent.so",
-};
-
 pub fn load_abis(root: &Path) -> Result<Vec<String>, String> {
     let abis_path = root.join("native/abis.txt");
     if !abis_path.is_file() {

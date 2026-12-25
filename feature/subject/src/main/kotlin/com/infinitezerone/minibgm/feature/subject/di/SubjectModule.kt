@@ -1,10 +1,8 @@
 package com.infinitezerone.minibgm.feature.subject.di
 
-import com.infinitezerone.minibgm.core.navigation.PlayerRoute
 import com.infinitezerone.minibgm.feature.subject.EpisodeDetailViewModel
 import com.infinitezerone.minibgm.feature.subject.SubjectDetailViewModel
 import com.infinitezerone.minibgm.feature.subject.TopicDetailViewModel
-import com.infinitezerone.minibgm.feature.subject.player.PlayerViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -19,9 +17,7 @@ val subjectModule =
                 communityRepository = get(),
                 authRepository = get(),
                 settingsRepository = get(),
-                failureStore = get(),
                 searchRepository = getOrNull(),
-                torrentFeedRepository = getOrNull(),
             )
         }
 
@@ -34,8 +30,6 @@ val subjectModule =
                 communityRepository = get(),
                 authRepository = get(),
                 settingsRepository = get(),
-                failureStore = get(),
-                torrentFeedRepository = getOrNull(),
             )
         }
 
@@ -49,25 +43,6 @@ val subjectModule =
                 authRepository = get(),
                 // 必填：漏传会静默退化成"回帖排序不落库"（默认值兜住、Koin 与单测都不报错）
                 settingsRepository = get(),
-            )
-        }
-
-        viewModel { (route: PlayerRoute) ->
-            PlayerViewModel(
-                route = route,
-                collectionRepository = get(),
-                authRepository = get(),
-                settingsRepository = get(),
-                failureStore = get(),
-                subjectRepository = get(),
-                playbackResolverRepository = get(),
-                playbackSourceVerifier = getOrNull(),
-                communityRepository = getOrNull(),
-                danmakuRepository = getOrNull(),
-                torrentStreamEngine = getOrNull(),
-                // 必填：漏传会在生产里静默退化为 null，播放历史不再落库、换集/换源的"历史兜底续播"
-                // 整条死掉，而 Koin 解析（默认 null 参数）与单测（自己传 fake）都不会报错
-                playbackHistoryRepository = get(),
             )
         }
     }

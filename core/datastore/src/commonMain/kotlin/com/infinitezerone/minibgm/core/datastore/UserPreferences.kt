@@ -22,16 +22,6 @@ data class UserPreferences(
     val dynamicColor: Boolean = false,
     /** 是否在主界面底部导航栏旁显示独立 AI 助手入口按钮（默认开启） */
     val showBottomAiButton: Boolean = true,
-    /** 画中画模式开关（开启后播放中划回桌面自动进入小窗） */
-    val pipEnabled: Boolean = true,
-    /** 弹幕显示开关（播放页长期偏好：关闭期间不发起任何弹幕请求，重开时才补拉） */
-    val danmakuEnabled: Boolean = true,
-    /** 弹幕不透明度（0.1f ~ 1.0f，默认 1.0f 全不透明） */
-    val danmakuAlpha: Float = 1.0f,
-    /** 弹幕全屏滚动耗时毫秒数（例如 11000L 慢速，8500L 适中默认，6500L 较快，5000L 快速） */
-    val danmakuDurationMs: Long = 8500L,
-    /** 播放结束自动连播下一集（播放页长期偏好） */
-    val autoNextEnabled: Boolean = true,
     val notifyBeforeAirMinutes: Int = 15,
     /** 开播提醒总开关 */
     val airingReminderEnabled: Boolean = true,
@@ -45,9 +35,9 @@ data class UserPreferences(
     val airingReminderNotifiedKeys: List<String> = emptyList(),
     /** 放送时刻表快照的 HTTP ETag 指纹（用于 304 条件请求，避免全量重复拉取） */
     val scheduleSnapshotEtag: String = "",
-    /** 播放源后台自动同步频率 */
+    /** bangumi-data 元数据与平台映射的后台自动同步频率 */
     val syncInterval: com.infinitezerone.minibgm.core.model.SyncInterval = com.infinitezerone.minibgm.core.model.SyncInterval.WEEKLY,
-    /** 上次成功同步 bangumi-data 播放源的时间戳 (毫秒) */
+    /** 上次成功同步 bangumi-data 的时间戳 (毫秒) */
     val bangumiDataLastSyncTimestamp: Long = 0L,
     /** 上次成功同步「在看」收藏的时间戳 (毫秒) */
     val collectionsLastSyncTimestamp: Long = 0L,
@@ -61,18 +51,10 @@ data class UserPreferences(
     /**
      * 吐槽/评论排序偏好（hot / asc / desc）。
      *
-     * 播放页与分集详情页共用同一条设备侧偏好——同一个评论区组件在两处各持一份会话状态时，
+     * 分集详情页与讨论帖详情页共用同一条设备侧偏好——同一个评论区组件在两处各持一份会话状态时，
      * 用户在一处改成「最新」、另一处仍是「热门」，重启又双双回默认。空串表示尚未设置（按热门）。
      */
     val commentSortOrder: String = "",
-    /**
-     * 关闭字幕（长期偏好：进页即按它把引擎的字幕轨关掉）。
-     *
-     * 只记「关不关」这条立场，不记用户选了哪条轨道——轨道 override 跟着具体媒体走，换源/换集
-     * 由 `PlayerController.resetTrackOverridesOnMediaChange()` 收敛，落库等于把上一部的轨道选择
-     * 带到下一部毫不相干的番上。
-     */
-    val subtitlesDisabled: Boolean = false,
     /** 题材标签排除黑名单 */
     val blockedSubjectTags: List<String> = emptyList(),
     /** 囤番（待全剧终开刷）条目 ID 集合：普通集数静默通知，仅完结最终话提醒 */
@@ -89,34 +71,14 @@ data class UserPreferences(
     val aiConfigProfilesJson: String = "",
     /** 当前启用的 AI 配置方案 id（空串表示未启用任何方案；生效配置始终以 ai* 四字段为准） */
     val aiActiveProfileId: String = "",
-    /** 自定义播放规则列表 JSON 序列化字符串 */
-    val playbackRulesJson: String = "",
-    /** 断点续播位置表 JSON（Map<播放地址, 毫秒>，最多 50 条最近记录；与打卡进度是两套独立数据） */
-    val playbackPositionsJson: String = "",
-    /** 上次成功起播的播放源标识（PlayerSourceTab.id / 规则 id；空串表示尚无记录），用于进页时优先选中 */
-    val lastPlaybackSourceId: String = "",
-    /** 社区/外部播放规则订阅地址（空串表示未配置） */
-    val playbackSubscriptionUrl: String = "",
-    /** 社区 TVBox 聚合解析接口配置列表 JSON (List<TvBoxParse>) */
-    val playbackParsesJson: String = "",
     /** 用户保存的季度导视与探索发现自定义常用筛选标签列表（有序） */
     val customFilterTags: List<String> = emptyList(),
-    /** 弹幕服务端点（空串表示使用默认官方端点） */
-    val danmakuEndpoint: String = "",
-    /** 弹弹play 开放平台应用 ID */
-    val danmakuAppId: String = "",
-    /** 清晰度选择记忆（0 = 自动自适应；>0 = 偏好视频高度，如 1080，下次起播自动匹配最接近档位） */
-    val preferredQualityHeight: Int = 0,
     /** 是否已激活开发者选项（连点版本号7次激活，或开发调试包默认激活） */
     val developerModeEnabled: Boolean = false,
     /** 开发者覆盖：AI 助手功能（null = 跟随默认，true = 强开，false = 强关） */
     val devOverrideEnableAi: Boolean? = null,
-    /** 开发者覆盖：内置播放器功能（null = 跟随默认，true = 强开，false = 强关） */
-    val devOverrideEnablePlayer: Boolean? = null,
     /** 开发者覆盖：详细网络与调试日志 */
     val devVerboseLogging: Boolean = false,
-    /** 开发者覆盖：模拟未安装 BT 原生扩展组件 */
-    val devSimulateTorrentUninstalled: Boolean = false,
     /** 开发者覆盖：加速镜像前缀 */
     val devCustomMirrorPrefix: String = "",
 ) {

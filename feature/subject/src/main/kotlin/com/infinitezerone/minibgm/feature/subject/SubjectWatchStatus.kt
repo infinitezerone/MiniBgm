@@ -6,7 +6,7 @@ import com.infinitezerone.minibgm.core.model.UserCollection
 import com.infinitezerone.minibgm.feature.subject.components.isEpisodeFutureAir
 
 /**
- * 条目分集整体播放与追番状态机：
+ * 条目分集整体追番状态机：
  * 严格基于客观播出事实（AniList/Bgm 播出日期）与用户打卡进度综合推导，
  * 杜绝在未开播、连载追平、全剧完结时粗暴回退至第 1 话的假续看缺陷。
  */

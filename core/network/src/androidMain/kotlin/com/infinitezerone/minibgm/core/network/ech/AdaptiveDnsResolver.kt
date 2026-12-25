@@ -134,7 +134,6 @@ internal object AdaptiveDnsResolver {
             isDomainOrSubdomain(host, "bangumi.tv") ||
             isDomainOrSubdomain(host, "chii.in") ||
             isDomainOrSubdomain(host, "sda1.dev") ||
-            isDomainOrSubdomain(host, "kitsu.io") ||
             isDomainOrSubdomain(host, "cloudflare-dns.com")
 
     fun isEchEligible(host: String): Boolean =

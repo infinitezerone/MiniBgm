@@ -8,7 +8,6 @@ import com.infinitezerone.minibgm.core.model.AssistantChatMessage
 import com.infinitezerone.minibgm.core.model.AssistantSession
 import com.infinitezerone.minibgm.core.model.ChatMessageRole
 import com.infinitezerone.minibgm.core.model.PendingActionCard
-import com.infinitezerone.minibgm.core.model.PlayableEpisodeList
 import com.infinitezerone.minibgm.core.network.BgmHttpClient
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -84,17 +83,12 @@ internal fun AssistantChatMessage.toEntity(sessionId: String): AssistantMessageE
         } else {
             null
         }
-    val sourcesJson =
-        playableSources?.let {
-            runCatching { BgmHttpClient.jsonConfig.encodeToString(it) }.getOrNull()
-        }
     return AssistantMessageEntity(
         id = id,
         role = role.name,
         content = content,
         timestamp = timestamp,
         pendingActionsJson = actionsJson,
-        playableSourcesJson = sourcesJson,
         isError = isError,
         sessionId = sessionId,
     )
@@ -113,17 +107,12 @@ internal fun AssistantMessageEntity.toModel(): AssistantChatMessage {
             ?.let { raw ->
                 runCatching { BgmHttpClient.jsonConfig.decodeFromString<List<PendingActionCard>>(raw) }.getOrNull()
             }.orEmpty()
-    val sources =
-        playableSourcesJson?.takeIf { it.isNotBlank() }?.let { raw ->
-            runCatching { BgmHttpClient.jsonConfig.decodeFromString<PlayableEpisodeList>(raw) }.getOrNull()
-        }
     return AssistantChatMessage(
         id = id,
         role = roleEnum,
         content = content,
         timestamp = timestamp,
         pendingActions = actions,
-        playableSources = sources,
         isError = isError,
     )
 }

@@ -10,8 +10,6 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import com.infinitezerone.minibgm.core.data.crash.CrashLogRecorder
-import com.infinitezerone.minibgm.core.data.download.TorrentNotificationChannels
-import com.infinitezerone.minibgm.core.data.download.TorrentNotificationStrings
 import com.infinitezerone.minibgm.core.data.repository.AuthRepository
 import com.infinitezerone.minibgm.core.data.repository.CollectionRepository
 import com.infinitezerone.minibgm.core.data.repository.SettingsRepository
@@ -32,7 +30,6 @@ import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
-import java.io.File
 
 class MiniBgmApp :
     Application(),
@@ -84,10 +81,7 @@ class MiniBgmApp :
             androidContext(this@MiniBgmApp)
             workManagerFactory()
             modules(
-                appModule(
-                    // HTTP 缓存目录与 ECH 运行时同样落在私有目录：系统可回收，不进用户资产区
-                    httpCacheDirectory = File(cacheDir, "http_cache").absolutePath,
-                ),
+                appModule(),
             )
         }
 
@@ -112,8 +106,6 @@ class MiniBgmApp :
 
         // 初始化后台同步与开播提醒调度（封装在 :sync:work 内部，按偏好动态配置）
         val userPreferences: UserPreferencesDataSource by inject()
-        val torrentNotificationStrings: TorrentNotificationStrings by inject()
-        TorrentNotificationChannels.ensure(this@MiniBgmApp, torrentNotificationStrings)
         Sync.initialize(this@MiniBgmApp, userPreferences, appScope)
 
         // 登录会话建立（含冷启动或多账号切换）后同步一次云端「在看」收藏到本地库：

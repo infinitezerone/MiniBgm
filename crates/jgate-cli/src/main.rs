@@ -378,7 +378,7 @@ fn print_usage() {
 
 子命令 / 模式：
   quick         快速自检模式（秒级执行架构红线，可附加模块微验证）
-  native        原生库编译与指纹校验模式（编译 libminibgm_ech / libminibgm_torrent）
+  native        原生库编译与指纹校验模式（编译 libminibgm_ech）
   stats         转速表：历史一次通过率、分模式统计与失败阶段直方图（数据在 .jgate/history.jsonl）
 
 门禁做什么（默认模式）：
@@ -423,22 +423,20 @@ fn handle_native_mode(root: &Path, args: &[String]) {
             "-c" | "--check" => check_only = true,
             "-h" | "--help" => {
                 println!(
-                    r#"用法：jgate native [选项] [ech|torrent|mpv...]
+                    r#"用法：jgate native [选项] [ech]
 
 选项：
   -f, --force   忽略源码指纹缓存，强制重新调用 cargo-ndk 编译
   -c, --check   仅校验现有 .so 产物与当前源码指纹是否一致（不编译）
   -h, --help    显示本帮助
 
-不指定目标时默认处理全部原生 crate（minibgm-ech、minibgm-torrent 与 minibgm-mpv）。
+不指定目标时默认处理全部原生 crate（minibgm-ech）。
 目标 ABI 集合来自 native/abis.txt（唯一真源）。
 "#
                 );
                 return;
             }
             "ech" | "minibgm-ech" => targets.push(native::TARGET_ECH),
-            "torrent" | "minibgm-torrent" => targets.push(native::TARGET_TORRENT),
-            "mpv" | "minibgm-mpv" => targets.push(native::TARGET_MPV),
             _ => {
                 eprintln!("[jgate native] ❌ 未知参数：{}", arg);
                 std::process::exit(2);
@@ -448,8 +446,6 @@ fn handle_native_mode(root: &Path, args: &[String]) {
 
     if targets.is_empty() {
         targets.push(native::TARGET_ECH);
-        targets.push(native::TARGET_TORRENT);
-        targets.push(native::TARGET_MPV);
     }
 
     let abis = match native::load_abis(root) {
@@ -741,8 +737,8 @@ fn main() {
     }
     // app 模块住着 AppModuleTest（硬红线 20：真实 Koin 容器解析 platformDataModule 与各
     // feature ViewModel）。它横跨全部模块，因此只要有任何模块代码改动就必须复跑；
-    // 只按"改动路径落在哪个模块"推导会漏掉它——feature/user 改动曾让 DownloadViewModel
-    // 构造期扫盘的回归静默通过门禁（该提交的门禁只跑了 :feature:user:testDebugUnitTest）。
+    // 只按"改动路径落在哪个模块"推导会漏掉它——feature 改动曾让 App 装配回归静默通过门禁
+    // （该提交的门禁只跑了触及模块自己的单测）。
     if !modules.is_empty() && !gradle_tasks.iter().any(|t| t == ":app:testDebugUnitTest") {
         gradle_tasks.push(":app:testDebugUnitTest".to_string());
     }

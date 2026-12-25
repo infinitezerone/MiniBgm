@@ -212,18 +212,3 @@ fun Project.registerPrebuiltJniLibsForLibrary(
     }
 }
 
-/**
- * 按构建类型控制按需扩展原生库（`libminibgm_torrent.so`）的打包策略：
- * - `debug` 默认保留内置，使本地修改 Rust 源码并运行 `tools/build-native` 后可直接安装联调（如需模拟未安装态走云端下载，直接在应用内「设置 → 开发者调试面板」一键切换）；
- * - `release` 始终排除该库（瘦身 ~20MB），由 GitHub Release 独立分发 `.so` 资产并经 `System.load` 动态装载。
- */
-fun Project.configureOnDemandNativePackaging() {
-    extensions.configure<com.android.build.api.variant.ApplicationAndroidComponentsExtension> {
-        onVariants { variant ->
-            if (variant.buildType == "release") {
-                variant.packaging.jniLibs.excludes.add("**/libminibgm_torrent.so")
-            }
-        }
-    }
-}
-

@@ -39,7 +39,7 @@ import com.infinitezerone.minibgm.core.designsystem.theme.BgmOpacity
 import com.infinitezerone.minibgm.core.designsystem.theme.BgmShapes
 
 /**
- * 统一的播放来源底栏头部。
+ * 统一的来源底栏头部。
  */
 @Composable
 fun BgmSourcesSheetHeader(
@@ -98,7 +98,7 @@ fun BgmSourcesSheetHeader(
 }
 
 /**
- * 统一的播放来源分组标签。
+ * 统一的来源分组标签。
  */
 @Composable
 fun BgmSourcesSectionLabel(
@@ -126,7 +126,7 @@ fun BgmSourcesSectionLabel(
 }
 
 /**
- * 统一的播放源/平台操作卡片。
+ * 统一的平台操作卡片。
  *
  * 视觉规范：
  * - 形状：[BgmShapes.medium] 圆角
@@ -251,7 +251,7 @@ fun BgmSourcesExpandCard(
 }
 
 /**
- * 统一的播放来源底栏容器（ModalBottomSheet）。
+ * 统一的来源底栏容器（ModalBottomSheet）。
  *
  * 封装了：
  * 1. 统一的动画与状态调度：[hideThenDismiss]

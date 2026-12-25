@@ -56,7 +56,10 @@ object ScheduleDayProjector {
         (rangeStartOffset..rangeEndOffset).map { offset ->
             val date = today.plus(DatePeriod(days = offset))
             val weekday = date.dayOfWeek.isoDayNumber // 1=Mon .. 7=Sun
-            val mm = date.month.number.toString().padStart(2, '0')
+            val mm =
+                date.month.number
+                    .toString()
+                    .padStart(2, '0')
             val dd = date.day.toString().padStart(2, '0')
             ScheduleDay(
                 dateString = date.toString(),
@@ -67,7 +70,11 @@ object ScheduleDayProjector {
             )
         }
 
-    fun currentCstDate(): LocalDate = Clock.System.now().toLocalDateTime(cstTimeZone).date
+    fun currentCstDate(): LocalDate =
+        Clock.System
+            .now()
+            .toLocalDateTime(cstTimeZone)
+            .date
 
     /**
      * 按真实 CST 自然日投影出完整的 [AirSchedule] 列表（保留全部字段供 Android / iOS 共用）。

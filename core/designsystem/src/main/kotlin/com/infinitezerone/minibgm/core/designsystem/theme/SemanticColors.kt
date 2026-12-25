@@ -279,16 +279,12 @@ fun typeRealContainerColor(): Color = if (MaterialTheme.colorScheme.surface.lumi
 fun onTypeRealColor(): Color = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) OnTypeRealDark else OnTypeReal
 
 // ==========================================
-// 播放与资源渠道平台色
+// 官方流媒体平台品牌色
 // ==========================================
 
 /** 哔哩哔哩品牌粉色 */
 val BrandBilibili = Color(0xFFFB7299)
 val OnBrandBilibili = Color(0xFFE0567E)
-
-/** 蜜柑计划品牌青绿色 */
-val BrandMikan = Color(0xFF009688)
-val OnBrandMikan = Color(0xFF00796B)
 
 // ==========================================
 // AI 独立入口彩色光晕色板 (Prismatic AI Glow Palette)

@@ -130,60 +130,20 @@ internal fun AppearanceSettingsCard(
 
 @Composable
 internal fun PlaybackAndContentSettingsCard(
-    pipEnabled: Boolean,
-    onTogglePipEnabled: (Boolean) -> Unit,
     showRestrictedContent: Boolean,
     onToggleShowRestrictedContent: (Boolean) -> Unit,
     syncInterval: SyncInterval,
     onOpenSyncDialog: () -> Unit,
-    onOpenPlaybackRules: (() -> Unit)? = null,
-    onOpenDanmakuSettings: (() -> Unit)? = null,
-    danmakuSummary: String? = null,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         SettingsSectionHeader(text = stringResource(R.string.feature_user_section_playback_content))
         SettingsCardContainer {
-            if (onOpenPlaybackRules != null) {
-                SettingsItemRow(
-                    icon = BgmIcons.PlayCircle,
-                    title = stringResource(R.string.feature_user_title_playback_rules),
-                    subtitle = null,
-                    onClick = onOpenPlaybackRules,
-                )
-                SettingsDivider()
-            }
-
             SettingsItemRow(
                 icon = BgmIcons.Sync,
                 title = stringResource(R.string.feature_user_settings_auto_sync_title),
                 subtitle = syncInterval.displayName,
                 onClick = onOpenSyncDialog,
-            )
-
-            if (onOpenDanmakuSettings != null) {
-                SettingsDivider()
-                SettingsItemRow(
-                    icon = BgmIcons.ChatBubble,
-                    title = stringResource(R.string.feature_user_settings_danmaku_title),
-                    subtitle = danmakuSummary,
-                    onClick = onOpenDanmakuSettings,
-                )
-            }
-
-            SettingsDivider()
-
-            SettingsItemRow(
-                icon = BgmIcons.PictureInPicture,
-                title = stringResource(R.string.feature_user_settings_pip_title),
-                subtitle = null,
-                onClick = { onTogglePipEnabled(!pipEnabled) },
-                trailing = {
-                    Switch(
-                        checked = pipEnabled,
-                        onCheckedChange = onTogglePipEnabled,
-                    )
-                },
             )
 
             SettingsDivider()
@@ -353,7 +313,6 @@ internal fun DataAndStorageSettingsCard(
     onOpenAiSettingsDialog: (() -> Unit)?,
     onClearCache: () -> Unit,
     isClearingCache: Boolean,
-    onOpenDownloads: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val providerDisplay =
@@ -374,16 +333,6 @@ internal fun DataAndStorageSettingsCard(
     Column(modifier = modifier.fillMaxWidth()) {
         SettingsSectionHeader(text = stringResource(R.string.feature_user_section_data_storage))
         SettingsCardContainer {
-            if (onOpenDownloads != null) {
-                SettingsItemRow(
-                    icon = BgmIcons.Download,
-                    title = stringResource(R.string.feature_user_downloads_title),
-                    subtitle = null,
-                    onClick = onOpenDownloads,
-                )
-                SettingsDivider()
-            }
-
             if (onOpenAiSettingsDialog != null) {
                 SettingsItemRow(
                     icon = BgmIcons.Assistant,

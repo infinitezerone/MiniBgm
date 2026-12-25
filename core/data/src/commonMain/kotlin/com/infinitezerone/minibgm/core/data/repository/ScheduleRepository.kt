@@ -107,7 +107,7 @@ interface ScheduleRepository {
 
     /**
      * 后台 / 手动同步：
-     * 下载放送时刻表快照（minibgm-schedule-data CI 快照）补全播放源与中文名，
+     * 下载放送时刻表快照（minibgm-schedule-data CI 快照）补全映射与中文名，
      * 并仲裁回写逐话播出事实。
      */
     suspend fun syncBangumiData(): AppResult<Unit>
@@ -203,7 +203,7 @@ internal class ScheduleRepositoryImpl(
                 val nowMillis = TimeUtils.nowEpochMillis()
                 entities
                     .filter { it.bgmId > 0 && it.isActiveForSchedule(nowMillis) }
-                    .map { it.toModel(json) }
+                    .map { it.toModel() }
             }.flowOn(dispatchers.default)
 
     override suspend fun getSchedulesForDate(
@@ -212,7 +212,7 @@ internal class ScheduleRepositoryImpl(
         allowAdult: Boolean,
     ): List<AirSchedule> =
         withContext(dispatchers.default) {
-            val rawSchedules = scheduleDao.getAllSchedulesList().map { it.toModel(json) }
+            val rawSchedules = scheduleDao.getAllSchedulesList().map { it.toModel() }
             val allSchedules = if (allowAdult) rawSchedules else rawSchedules.filter { !it.isAdult }
             val schedulesByBgmId = allSchedules.associateBy { it.bgmId }
 
@@ -294,7 +294,7 @@ internal class ScheduleRepositoryImpl(
                     val nowMillis = TimeUtils.nowEpochMillis()
                     entities
                         .filter { it.isActiveForSchedule(nowMillis) }
-                        .map { it.toModel(json) }
+                        .map { it.toModel() }
                 }
 
             var hasEmitted = false
@@ -360,7 +360,7 @@ internal class ScheduleRepositoryImpl(
             .getSchedulesByIds(subjectIds)
             .filter { it.bgmId > 0 }
             .sortedByDescending { it.ratingScore }
-            .map { it.toModel(json) }
+            .map { it.toModel() }
     }
 
     private fun resolveFromStoredEvents(
@@ -819,27 +819,23 @@ internal class ScheduleRepositoryImpl(
     private class WeeklyItemContext(
         val item: AniListWeeklyScheduleItem,
         val sItem: ScheduleSnapshotItemDto?,
-        val sitesJson: String,
         val coverUrl: String,
         val titleCn: String,
         val airDate: String,
     )
 
-    /** 组装 [WeeklyItemContext]；播放源序列化与首播日兜底都收在这里 */
+    /** 组装 [WeeklyItemContext]；首播日兜底收在这里 */
     private fun weeklyItemContextOf(
         item: AniListWeeklyScheduleItem,
         sItem: ScheduleSnapshotItemDto?,
-    ): WeeklyItemContext {
-        val sites = sItem?.sites?.mapNotNull { resolveSiteLink(it.site, it.id, it.url) }.orEmpty()
-        return WeeklyItemContext(
+    ): WeeklyItemContext =
+        WeeklyItemContext(
             item = item,
             sItem = sItem,
-            sitesJson = if (sites.isNotEmpty()) json.encodeToString(sites) else "[]",
             coverUrl = item.coverUrl.orEmpty(),
             titleCn = sItem?.titleCn.orEmpty(),
             airDate = snapshotAirDateOf(sItem),
         )
-    }
 
     /**
      * 策略 A：该 anilistId 已绑定到正式条目（`bgmId > 0`），只做元数据补全、不重新绑定。
@@ -852,7 +848,6 @@ internal class ScheduleRepositoryImpl(
         state: WeeklyResolutionState,
         nowMillis: Long,
     ) {
-        val mergedSites = mergeSites(existing.sitesJson, ctx.sitesJson)
         val targetTitleCn = if (ctx.titleCn.isNotBlank()) ctx.titleCn else existing.titleCn
         val targetCoverUrl = if (existing.coverUrl.isBlank() && ctx.coverUrl.isNotBlank()) ctx.coverUrl else existing.coverUrl
         val targetAirDate =
@@ -866,7 +861,6 @@ internal class ScheduleRepositoryImpl(
             targetCoverUrl != existing.coverUrl ||
                 targetTitleCn != existing.titleCn ||
                 targetAirDate != existing.airDate ||
-                mergedSites != existing.sitesJson ||
                 (targetBroadcastRule.isNotBlank() && targetBroadcastRule != existing.broadcastRule)
 
         if (needsUpdate) {
@@ -875,7 +869,6 @@ internal class ScheduleRepositoryImpl(
                     coverUrl = targetCoverUrl,
                     titleCn = targetTitleCn,
                     airDate = targetAirDate,
-                    sitesJson = mergedSites,
                     broadcastRule = if (targetBroadcastRule.isNotBlank()) targetBroadcastRule else existing.broadcastRule,
                 )
             state.entitiesByAnilistId[ctx.item.anilistId] = updated
@@ -899,7 +892,6 @@ internal class ScheduleRepositoryImpl(
                 AniListBgmMappingEntity(
                     anilistId = ctx.item.anilistId,
                     bgmId = bgmId,
-                    sitesJson = ctx.sitesJson,
                     title = ctx.item.titleNative,
                     titleCn = ctx.titleCn,
                     beginIso = ctx.airDate,
@@ -913,7 +905,6 @@ internal class ScheduleRepositoryImpl(
         state.mappingsToPersist += mapping
         val existing = state.entitiesByBgmId[mapping.bgmId]
         val targetTitleCn = if (ctx.titleCn.isNotBlank()) ctx.titleCn else existing?.titleCn?.ifBlank { mapping.titleCn }.orEmpty()
-        val targetSites = mergeSites(existing?.sitesJson.orEmpty(), ctx.sitesJson.ifBlank { mapping.sitesJson })
         val targetBroadcastRule = buildBroadcastRule(ctx.item.isAdult, ctx.item.format)
         val entity =
             existing?.copy(
@@ -921,9 +912,8 @@ internal class ScheduleRepositoryImpl(
                 coverUrl = existing.coverUrl.ifBlank { ctx.item.coverUrl.orEmpty() },
                 titleCn = targetTitleCn,
                 airDate = existing.airDate.ifBlank { mapping.beginIso.substringBefore("T") },
-                sitesJson = targetSites,
                 broadcastRule = if (targetBroadcastRule.isNotBlank()) targetBroadcastRule else existing.broadcastRule,
-            ) ?: mapping.copy(titleCn = targetTitleCn, sitesJson = targetSites).toAirScheduleEntity(ctx.item, nowMillis)
+            ) ?: mapping.copy(titleCn = targetTitleCn).toAirScheduleEntity(ctx.item, nowMillis)
         state.entitiesByBgmId[entity.bgmId] = entity
         state.entitiesByAnilistId[ctx.item.anilistId] = entity
         state.newlyInserted += entity
@@ -955,7 +945,6 @@ internal class ScheduleRepositoryImpl(
                 coverUrl = localMatch.coverUrl.ifBlank { ctx.item.coverUrl.orEmpty() },
                 titleCn = targetTitleCn,
                 airDate = localMatch.airDate.ifBlank { ctx.airDate.substringBefore("T") },
-                sitesJson = mergeSites(localMatch.sitesJson, ctx.sitesJson),
                 broadcastRule = if (targetBroadcastRule.isNotBlank()) targetBroadcastRule else localMatch.broadcastRule,
             )
         state.entitiesByBgmId[updated.bgmId] = updated
@@ -981,7 +970,7 @@ internal class ScheduleRepositoryImpl(
             .associateByTo(mutableMapOf<Long, AniListBgmMappingEntity>()) { it.anilistId }
 
     // titlesRoughlyEqual / canonicalTitleKey / chineseNumberToArabic 已提升为同包顶层，见 ScheduleTitleMatcher.kt；
-    // mergeSites / snapshotAirDateOf / resolveSiteLink 与实体↔模型映射扩展见 ScheduleMappers.kt。
+    // snapshotAirDateOf 与实体↔模型映射扩展见 ScheduleMappers.kt。
 
     private fun reconcileScheduleEntities(
         entities: List<AirScheduleEntity>,
@@ -1151,7 +1140,6 @@ internal class ScheduleRepositoryImpl(
 
         // 标题归一化用的 TITLE_NOISE_REGEX / ROMAN_NUMERAL_REGEX / ROMAN_NUMERALS
         // 已随 canonicalTitleKey 移至 ScheduleTitleMatcher.kt；
-        // SITE_RESOLVERS / buildBilibiliUrl 已随 resolveSiteLink 移至 ScheduleMappers.kt。
 
         /** 非强制刷新的节流阈值：12 小时内不重跑全量管线，杜绝后台无谓唤醒与高频网络请求 */
         const val REFRESH_THROTTLE_MILLIS = 12L * 60L * 60L * 1000L

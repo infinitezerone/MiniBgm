@@ -5,38 +5,27 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.infinitezerone.minibgm.core.common.AppResult
 import com.infinitezerone.minibgm.core.common.onError
-import com.infinitezerone.minibgm.core.data.playback.PlaybackFailureStore
 import com.infinitezerone.minibgm.core.data.repository.AuthRepository
 import com.infinitezerone.minibgm.core.data.repository.CollectionRepository
 import com.infinitezerone.minibgm.core.data.repository.CommunityRepository
 import com.infinitezerone.minibgm.core.data.repository.SettingsRepository
 import com.infinitezerone.minibgm.core.data.repository.SubjectRepository
-import com.infinitezerone.minibgm.core.data.repository.TorrentFeedRepository
 import com.infinitezerone.minibgm.core.designsystem.component.bbcode.BgmBbCodeParser
 import com.infinitezerone.minibgm.core.model.CommentReaction
 import com.infinitezerone.minibgm.core.model.CommunityLikeTarget
 import com.infinitezerone.minibgm.core.model.Episode
 import com.infinitezerone.minibgm.core.model.EpisodeComment
-import com.infinitezerone.minibgm.core.model.PlaybackRuleKind
-import com.infinitezerone.minibgm.core.model.PlaybackSourceRule
 import com.infinitezerone.minibgm.core.model.Subject
-import com.infinitezerone.minibgm.core.model.TorrentMediaResource
 import com.infinitezerone.minibgm.core.model.UserCollection
-import com.infinitezerone.minibgm.core.model.mergeAndDeduplicate
-import com.infinitezerone.minibgm.core.navigation.PlayerRoute
 import com.infinitezerone.minibgm.feature.subject.R
 import com.infinitezerone.minibgm.feature.subject.components.CommentSortOrder
 import com.infinitezerone.minibgm.feature.subject.components.isEpisodeWatched
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -73,12 +62,6 @@ data class EpisodeDetailUiState(
     /** 当前登录用户 id（null = 未登录），用于判定吐槽表态是否为己方 */
     val currentUserId: Long? = null,
     val subject: Subject? = null,
-    val playbackRules: List<PlaybackSourceRule> = emptyList(),
-    /** 近期播放失败归因：key = 播放地址，value = 可读原因（来源显示"打不开"） */
-    val failedSourceReasons: Map<String, String> = emptyMap(),
-    val torrentResources: List<TorrentMediaResource> = emptyList(),
-    val isTorrentLoading: Boolean = false,
-    val isTorrentEpisodeFilterIgnored: Boolean = false,
 )
 
 /** 单集详情页一次性单发事件 */
@@ -88,12 +71,6 @@ sealed interface EpisodeDetailUiEvent {
         val message: String? = null,
         /** 资源文案；message 为空白时使用，UI 侧负责解析 */
         @StringRes val messageRes: Int = 0,
-    ) : EpisodeDetailUiEvent
-
-    /** 找源请求交接给 AI 助手会话：提问文案经 [promptResId] 资源 + [formatArgs] 在 UI 侧解析 */
-    data class OpenSourceSearch(
-        @get:StringRes val promptResId: Int,
-        val formatArgs: List<Any>,
     ) : EpisodeDetailUiEvent
 }
 
@@ -109,12 +86,6 @@ private data class EpisodeData(
 private data class IdentityData(
     val subject: Subject?,
     val currentUserId: Long?,
-)
-
-/** 播放规则/失败归因投影的中间态（私有于 [EpisodeDetailViewModel]） */
-private data class PlaybackData(
-    val playbackRules: List<PlaybackSourceRule>,
-    val failedSourceReasons: Map<String, String>,
 )
 
 /**
@@ -141,22 +112,12 @@ private data class CommentsRefreshIntent(
     val shouldFetchSubject: Boolean,
 )
 
-/** 种子/磁力 BT 资源状态（私有于 [EpisodeDetailViewModel]） */
-private data class TorrentSessionState(
-    val resources: List<TorrentMediaResource> = emptyList(),
-    val isLoading: Boolean = false,
-    val isEpisodeFilterIgnored: Boolean = false,
-)
-
 /** 会话侧提示位（评论状态 + 排序模式 + 登录提示 + 命令层错误位）的合流中间态 */
 private data class SessionData(
     val comments: CommentsUi,
     val sortOrder: CommentSortOrder,
     val showLoginPromptDialog: Boolean,
     val actionError: String?,
-    val torrentResources: List<TorrentMediaResource> = emptyList(),
-    val isTorrentLoading: Boolean = false,
-    val isTorrentEpisodeFilterIgnored: Boolean = false,
 )
 
 /**
@@ -185,8 +146,6 @@ class EpisodeDetailViewModel(
     private val communityRepository: CommunityRepository,
     private val authRepository: AuthRepository,
     private val settingsRepository: SettingsRepository? = null,
-    private val failureStore: PlaybackFailureStore? = null,
-    private val torrentFeedRepository: TorrentFeedRepository? = null,
     private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
     // ── 缓存预热基线：投影在各路仓库流未命中时的回落值，保证进页首帧即有数据 ──
@@ -207,14 +166,11 @@ class EpisodeDetailViewModel(
     /** 评论刷新会话与表态命令共用的落位容器（见 [CommentsUi]） */
     private val commentsUi = MutableStateFlow(CommentsUi())
 
-    /** 种子/磁力 BT 资源状态（列表 + 加载中标记 + 忽略分集过滤标记） */
-    private val torrentState = MutableStateFlow(TorrentSessionState())
-
     /**
-     * 评论排序模式：唯一真源是设备侧偏好（与播放页共用同一条，两页默认值也必须同源）。
+     * 评论排序模式：唯一真源是设备侧偏好（与讨论帖详情页共用同一条，两页默认值也必须同源）。
      *
      * 此前这里是一份 `MutableStateFlow(HOT)` 会话状态：改成「最新」后重进页面即回热门，
-     * 而且同一组件在播放页还有另一份，两处互不知情。
+     * 而且同一组件在讨论帖详情页还有另一份，两处互不知情。
      */
     private val commentSortOrder: Flow<CommentSortOrder> =
         settingsRepository
@@ -255,29 +211,19 @@ class EpisodeDetailViewModel(
                 IdentityData(subject = subject ?: initialSubject, currentUserId = userId)
             },
             combine(
-                settingsRepository?.playbackRules ?: flowOf(emptyList()),
-                failureStore?.recentFailures ?: flowOf(emptyMap()),
-            ) { rules, failures ->
-                PlaybackData(playbackRules = rules, failedSourceReasons = failures)
-            },
-            combine(
                 commentsUi,
                 commentSortOrder,
                 loginPromptVisible,
                 actionError,
-                torrentState,
-            ) { comments, sortOrder, prompt, error, torrent ->
+            ) { comments, sortOrder, prompt, error ->
                 SessionData(
                     comments = comments,
                     sortOrder = sortOrder,
                     showLoginPromptDialog = prompt,
                     actionError = error,
-                    torrentResources = torrent.resources,
-                    isTorrentLoading = torrent.isLoading,
-                    isTorrentEpisodeFilterIgnored = torrent.isEpisodeFilterIgnored,
                 )
             },
-        ) { episodeData, identity, playback, session ->
+        ) { episodeData, identity, session ->
             EpisodeDetailUiState(
                 // 分集就绪即不在加载；缓存全未命中时由首刷落定收口（与旧"settle 置 isLoading=false"等价）
                 isLoading = episodeData.episode == null && !session.comments.hasSettled,
@@ -294,11 +240,6 @@ class EpisodeDetailViewModel(
                 commentsError = session.comments.commentsError,
                 currentUserId = identity.currentUserId,
                 subject = identity.subject,
-                playbackRules = playback.playbackRules,
-                failedSourceReasons = playback.failedSourceReasons,
-                torrentResources = session.torrentResources,
-                isTorrentLoading = session.isTorrentLoading,
-                isTorrentEpisodeFilterIgnored = session.isTorrentEpisodeFilterIgnored,
             )
         }.stateIn(
             viewModelScope,
@@ -384,226 +325,6 @@ class EpisodeDetailViewModel(
                 }
             }
         }
-
-    /**
-     * 把找源请求交接给 AI 助手会话：本页面不做任何检索与抓取，只生成显式触发用的提问文案。
-     */
-    fun requestSourceSearch() {
-        val title =
-            uiState.value.subject
-                ?.displayName
-                ?.ifBlank { "本条目" } ?: "本条目"
-        val episode = uiState.value.episode
-        val target =
-            if (episode == null) {
-                "《$title》"
-            } else {
-                "《$title》 ${episode.guideLabel}"
-            }
-        viewModelScope.launch {
-            _events.send(
-                EpisodeDetailUiEvent.OpenSourceSearch(
-                    R.string.feature_subject_ai_search_prompt,
-                    listOf(target, subjectId),
-                ),
-            )
-        }
-    }
-
-    private var torrentJob: Job? = null
-    private var lastLoadedTorrentEpisodeId: Long? = null
-    private val subjectTorrentPool = mutableListOf<TorrentMediaResource>()
-
-    /**
-     * 检索通用 P2P 种子与磁力链接资源。
-     * 遵循 100% 协议中立：仅当用户启用了 [PlaybackRuleKind.TORRENT] 规则时按需检索，
-     * 未启用或规则为空时零网络请求。
-     */
-    fun loadTorrentResources(
-        episode: Episode? = null,
-        forceRefresh: Boolean = false,
-        ignoreEpisodeFilter: Boolean = false,
-    ) {
-        val targetEpisode = episode ?: uiState.value.episode
-        val subject = uiState.value.subject ?: return
-        val activeTorrentRules = uiState.value.playbackRules.filter { it.isEnabled && it.kind == PlaybackRuleKind.TORRENT }
-        if (activeTorrentRules.isEmpty()) {
-            torrentJob?.cancel()
-            subjectTorrentPool.clear()
-            torrentState.value = TorrentSessionState()
-            return
-        }
-
-        val targetEpisodeId = if (ignoreEpisodeFilter) -999L else (targetEpisode?.id ?: -1L)
-        if (!forceRefresh &&
-            lastLoadedTorrentEpisodeId == targetEpisodeId &&
-            torrentState.value.resources.isNotEmpty() &&
-            torrentState.value.isEpisodeFilterIgnored == ignoreEpisodeFilter
-        ) {
-            // 同一分集已就绪且非强制刷新：0ms 立即复用现有状态，杜绝重复调度与界面闪烁
-            return
-        }
-
-        val primaryEpSort = if (ignoreEpisodeFilter) null else targetEpisode?.episodeNumber
-        val candidateSorts =
-            if (ignoreEpisodeFilter) {
-                emptyList()
-            } else {
-                listOfNotNull(
-                    targetEpisode?.ep?.takeIf { it > 0f },
-                    targetEpisode?.sort?.takeIf { it > 0f && it != targetEpisode.ep },
-                ).distinct().ifEmpty { listOfNotNull(primaryEpSort) }
-            }
-
-        // 核心优化：若已有番剧种子池且非强制刷新，立即尝试同步本地切片分发（0ms 零闪烁、不置空、无网络）
-        if (!forceRefresh && subjectTorrentPool.isNotEmpty()) {
-            val instantMatches =
-                if (ignoreEpisodeFilter) {
-                    subjectTorrentPool
-                } else {
-                    TorrentFeedRepository.filterAndSort(subjectTorrentPool, candidateSorts)
-                }
-            if (instantMatches.isNotEmpty()) {
-                torrentJob?.cancel()
-                lastLoadedTorrentEpisodeId = targetEpisodeId
-                torrentState.value =
-                    TorrentSessionState(
-                        resources = instantMatches,
-                        isLoading = false,
-                        isEpisodeFilterIgnored = ignoreEpisodeFilter,
-                    )
-                return
-            }
-        }
-
-        val title = subject.displayName
-        val altTitles =
-            (
-                listOfNotNull(
-                    subject.name.takeIf { it.isNotBlank() && it != title },
-                    subject.nameCn.takeIf { it.isNotBlank() && it != title },
-                ) + subject.titleAliases
-            ).distinct()
-
-        torrentJob?.cancel()
-        val currentResources = torrentState.value.resources
-        torrentState.value =
-            TorrentSessionState(
-                resources =
-                    if (currentResources.isNotEmpty() &&
-                        lastLoadedTorrentEpisodeId == targetEpisodeId
-                    ) {
-                        currentResources
-                    } else {
-                        emptyList()
-                    },
-                isLoading = true,
-                isEpisodeFilterIgnored = ignoreEpisodeFilter,
-            )
-        lastLoadedTorrentEpisodeId = targetEpisodeId
-
-        torrentJob =
-            viewModelScope.launch {
-                val feedRepo = torrentFeedRepository
-                if (feedRepo == null) {
-                    torrentState.value = torrentState.value.copy(isLoading = false)
-                    return@launch
-                }
-
-                // 首次拉取或强制刷新时，优先拉取番剧全量种子池（candidateSorts 为空），让后续所有分集均可 0ms 纯本地秒开
-                if (subjectTorrentPool.isEmpty() || forceRefresh) {
-                    val fullSubjectResources =
-                        coroutineScope {
-                            activeTorrentRules
-                                .map { rule ->
-                                    async {
-                                        feedRepo.getSubjectTorrentResources(
-                                            title = title,
-                                            alternativeTitles = altTitles,
-                                            subjectId = subjectId,
-                                            rule = rule,
-                                            forceRefresh = forceRefresh,
-                                        )
-                                    }
-                                }.awaitAll()
-                                .flatten()
-                        }
-                    val fullDeduplicated = fullSubjectResources.mergeAndDeduplicate().distinctBy { it.dedupeKey }
-                    subjectTorrentPool.clear()
-                    subjectTorrentPool.addAll(fullDeduplicated)
-                }
-
-                // 从种子池中切片出当前分集
-                val matched =
-                    if (ignoreEpisodeFilter) {
-                        subjectTorrentPool
-                    } else {
-                        TorrentFeedRepository.filterAndSort(subjectTorrentPool, candidateSorts)
-                    }
-
-                // 异常边缘：若单集未在全量 Feed 首屏中命中（如被挤出最新列表），定向对该集进行二阶段检索补漏
-                val finalResources =
-                    if (matched.isEmpty() && candidateSorts.isNotEmpty()) {
-                        val targetedResources =
-                            coroutineScope {
-                                activeTorrentRules
-                                    .map { rule ->
-                                        async {
-                                            feedRepo.getTorrentResources(
-                                                title = title,
-                                                episodeSort = primaryEpSort,
-                                                alternativeTitles = altTitles,
-                                                subjectId = subjectId,
-                                                rule = rule,
-                                                forceRefresh = forceRefresh,
-                                                candidateEpisodeSorts = candidateSorts,
-                                            )
-                                        }
-                                    }.awaitAll()
-                                    .flatten()
-                            }
-                        val targetedDeduplicated = targetedResources.mergeAndDeduplicate().distinctBy { it.dedupeKey }
-                        val existingKeys = subjectTorrentPool.map { it.dedupeKey }.toSet()
-                        subjectTorrentPool.addAll(targetedDeduplicated.filterNot { it.dedupeKey in existingKeys })
-                        targetedDeduplicated
-                    } else {
-                        matched
-                    }
-
-                torrentState.value =
-                    TorrentSessionState(
-                        resources = finalResources,
-                        isLoading = false,
-                        isEpisodeFilterIgnored = ignoreEpisodeFilter,
-                    )
-            }
-    }
-
-    /** 手动刷新当前分集的种子资源（绕过本地内存缓存重新触网拉取） */
-    fun refreshTorrentResources(episode: Episode? = null) {
-        loadTorrentResources(episode = episode, forceRefresh = true, ignoreEpisodeFilter = false)
-    }
-
-    /** 取消当前集数过滤，展示该番剧检索到的全部种子资源（供手工选择兜底） */
-    fun showAllTorrentsWithoutEpisodeFilter(episode: Episode? = null) {
-        loadTorrentResources(episode = episode, forceRefresh = false, ignoreEpisodeFilter = true)
-    }
-
-    /** 为当前分集组装播放器路由（组装逻辑见 [buildEpisodePlayerRoute]） */
-    fun buildPlayerRoute(episode: Episode): PlayerRoute =
-        buildEpisodePlayerRoute(
-            subjectId = subjectId,
-            subjectName =
-                uiState.value.subject
-                    ?.displayName
-                    .orEmpty(),
-            episode = episode,
-            coverUrl =
-                uiState.value.subject
-                    ?.images
-                    ?.bestImage
-                    .orEmpty(),
-        )
 
     /**
      * 刷新单集吐槽短评与分集元数据：发一条刷新意图即可，换挡与在途取消交给 flatMapLatest。

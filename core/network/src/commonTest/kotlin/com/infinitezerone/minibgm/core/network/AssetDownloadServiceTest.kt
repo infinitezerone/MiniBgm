@@ -14,49 +14,13 @@ import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * 回环流判定回归测试。
- *
- * 该判定决定本地 MP4 流走纯流式 CIO 引擎还是 ECH 引擎，误判会让 GB 级本地视频
- * 走全量内存缓冲的 ECH 通道（见 [AssetDownloadServiceImpl.streamAsset]）。
+ * 应用内更新等资产下载的请求预算与续传回归测试。
  */
 class AssetDownloadServiceTest {
-    @Test
-    fun `回环地址被识别为本地流`() {
-        assertTrue(isLoopbackHttpUrl("http://127.0.0.1:8899/stream?hash=abc"))
-        assertTrue(isLoopbackHttpUrl("http://127.0.0.1/stream"))
-        assertTrue(isLoopbackHttpUrl("http://localhost:18080/stream/0"))
-        assertTrue(isLoopbackHttpUrl("http://localhost/stream"))
-        assertTrue(isLoopbackHttpUrl("http://[::1]:8899/stream"))
-        assertTrue(isLoopbackHttpUrl("http://[::1]/stream"))
-    }
-
-    @Test
-    fun `大小写与首尾空白被归一化`() {
-        assertTrue(isLoopbackHttpUrl("  HTTP://127.0.0.1:8899/STREAM  "))
-        assertTrue(isLoopbackHttpUrl("Http://LocalHost:8080/x"))
-    }
-
-    @Test
-    fun `外部地址不被识别为本地流`() {
-        assertFalse(isLoopbackHttpUrl("https://example.com/stream"))
-        assertFalse(isLoopbackHttpUrl("http://example.com/stream"))
-        assertFalse(isLoopbackHttpUrl("http://10.0.0.1:8899/stream"))
-        assertFalse(isLoopbackHttpUrl("http://127.1.1.1:8899/stream"))
-        assertFalse(isLoopbackHttpUrl("http://localhost.evil.com:8899/stream"))
-    }
-
-    @Test
-    fun `缺少端口与路径分隔符的裸地址或空串不判定为本地流`() {
-        assertFalse(isLoopbackHttpUrl(""))
-        assertFalse(isLoopbackHttpUrl("http://127.0.0.1"))
-        assertFalse(isLoopbackHttpUrl("http://localhost"))
-    }
-
     /**
      * 下载请求必须把请求预算显式标记为无限：Ktor 会把 per-request 的 null 回填成
      * client 级默认值（这里故意设成 50ms），而 EchHttpClientEngine 会把这个预算

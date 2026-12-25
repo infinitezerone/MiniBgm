@@ -75,41 +75,6 @@ class UserPreferencesDataSource(
         }
     }
 
-    /** 画中画模式开关（开启后播放中划回桌面自动进入小窗） */
-    suspend fun setPipEnabled(enabled: Boolean) {
-        dataStore.updateData { current ->
-            current.copy(pipEnabled = enabled)
-        }
-    }
-
-    /** 弹幕显示开关（关闭期间播放页不发起任何弹幕请求） */
-    suspend fun setDanmakuEnabled(enabled: Boolean) {
-        dataStore.updateData { current ->
-            current.copy(danmakuEnabled = enabled)
-        }
-    }
-
-    /** 弹幕不透明度（0.1f ~ 1.0f） */
-    suspend fun setDanmakuAlpha(alpha: Float) {
-        dataStore.updateData { current ->
-            current.copy(danmakuAlpha = alpha.coerceIn(0.1f, 1f))
-        }
-    }
-
-    /** 弹幕滚动时长毫秒数 */
-    suspend fun setDanmakuDurationMs(durationMs: Long) {
-        dataStore.updateData { current ->
-            current.copy(danmakuDurationMs = durationMs.coerceAtLeast(1_000L))
-        }
-    }
-
-    /** 播放结束自动连播下一集 */
-    suspend fun setAutoNextEnabled(enabled: Boolean) {
-        dataStore.updateData { current ->
-            current.copy(autoNextEnabled = enabled)
-        }
-    }
-
     suspend fun setNotifyBeforeAirMinutes(minutes: Int) {
         dataStore.updateData { current ->
             current.copy(notifyBeforeAirMinutes = minutes)
@@ -227,17 +192,10 @@ class UserPreferencesDataSource(
         }
     }
 
-    /** 更新吐槽/评论排序偏好（hot / asc / desc；播放页与分集详情页共用） */
+    /** 更新吐槽/评论排序偏好（hot / asc / desc；分集详情页与讨论帖详情页共用） */
     suspend fun setCommentSortOrder(sortKey: String) {
         dataStore.updateData { current ->
             current.copy(commentSortOrder = sortKey)
-        }
-    }
-
-    /** 更新「关闭字幕」长期偏好（只记立场，不记具体轨道） */
-    suspend fun setSubtitlesDisabled(disabled: Boolean) {
-        dataStore.updateData { current ->
-            current.copy(subtitlesDisabled = disabled)
         }
     }
 
@@ -277,42 +235,6 @@ class UserPreferencesDataSource(
         }
     }
 
-    /** 更新自定义播放规则配置 JSON */
-    suspend fun setPlaybackRulesJson(json: String) {
-        dataStore.updateData { current ->
-            current.copy(playbackRulesJson = json)
-        }
-    }
-
-    /** 更新社区/外部播放规则订阅地址 */
-    suspend fun setPlaybackSubscriptionUrl(url: String) {
-        val trimmed = url.trim()
-        dataStore.updateData { current ->
-            current.copy(playbackSubscriptionUrl = trimmed)
-        }
-    }
-
-    /** 更新社区 TVBox 聚合解析接口配置列表 JSON */
-    suspend fun setPlaybackParsesJson(json: String) {
-        dataStore.updateData { current ->
-            current.copy(playbackParsesJson = json)
-        }
-    }
-
-    /** 更新断点续播位置表 JSON（Map<播放地址, 毫秒>，上限与淘汰策略由写入方维护） */
-    suspend fun setPlaybackPositionsJson(json: String) {
-        dataStore.updateData { current ->
-            current.copy(playbackPositionsJson = json)
-        }
-    }
-
-    /** 记录上次成功起播的播放源标识 */
-    suspend fun setLastPlaybackSourceId(id: String) {
-        dataStore.updateData { current ->
-            current.copy(lastPlaybackSourceId = id)
-        }
-    }
-
     /** 切换条目的囤番（待全剧终提醒）状态 */
     suspend fun toggleBingeSubject(subjectId: Long) {
         dataStore.updateData { current ->
@@ -347,26 +269,6 @@ class UserPreferencesDataSource(
         }
     }
 
-    /** 更新弹幕服务配置（端点与应用 ID） */
-    suspend fun setDanmakuSettings(
-        endpoint: String,
-        appId: String,
-    ) {
-        dataStore.updateData { current ->
-            current.copy(
-                danmakuEndpoint = endpoint.trim(),
-                danmakuAppId = appId.trim(),
-            )
-        }
-    }
-
-    /** 记录清晰度选择偏好（0 = 自动自适应；>0 = 偏好视频高度） */
-    suspend fun setPreferredQualityHeight(height: Int) {
-        dataStore.updateData { current ->
-            current.copy(preferredQualityHeight = height)
-        }
-    }
-
     suspend fun setDeveloperModeEnabled(enabled: Boolean) {
         dataStore.updateData { current ->
             current.copy(developerModeEnabled = enabled)
@@ -379,21 +281,9 @@ class UserPreferencesDataSource(
         }
     }
 
-    suspend fun setDevOverrideEnablePlayer(enabled: Boolean?) {
-        dataStore.updateData { current ->
-            current.copy(devOverrideEnablePlayer = enabled)
-        }
-    }
-
     suspend fun setDevVerboseLogging(enabled: Boolean) {
         dataStore.updateData { current ->
             current.copy(devVerboseLogging = enabled)
-        }
-    }
-
-    suspend fun setDevSimulateTorrentUninstalled(enabled: Boolean) {
-        dataStore.updateData { current ->
-            current.copy(devSimulateTorrentUninstalled = enabled)
         }
     }
 

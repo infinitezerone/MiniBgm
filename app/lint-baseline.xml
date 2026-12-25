@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<issues format="6" by="lint 9.3.2" type="baseline" client="gradle" dependencies="false" name="AGP (9.3.2)" variant="all" version="9.3.2">
+<issues format="6" by="lint 9.6.0-rc01" type="baseline" client="gradle" dependencies="false" name="AGP (9.6.0-rc01)" variant="all" version="9.6.0-rc01">
 
     <issue
         id="UnusedAttribute"
@@ -8,68 +8,13 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="67"
+            line="44"
             column="9"/>
     </issue>
 
     <issue
-        id="AndroidGradlePluginVersion"
-        message="A newer version of Gradle than 9.7.1 is available: 9.8.1"
-        errorLine1="distributionUrl=https\://services.gradle.org/distributions/gradle-9.7.1-bin.zip"
-        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="../gradle/wrapper/gradle-wrapper.properties"
-            line="3"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="AndroidGradlePluginVersion"
-        message="A newer version of com.android.application than 9.3.2 is available: 9.4.1. (There is also a newer version of 9.3.𝑥 available, if upgrading to 9.4.1 is difficult: 9.3.3)"
-        errorLine1="agp = &quot;9.3.2&quot;"
-        errorLine2="      ~~~~~~~">
-        <location
-            file="../gradle/libs.versions.toml"
-            line="2"
-            column="7"/>
-    </issue>
-
-    <issue
-        id="AndroidGradlePluginVersion"
-        message="A newer version of com.android.kotlin.multiplatform.library than 9.3.2 is available: 9.4.1. (There is also a newer version of 9.3.𝑥 available, if upgrading to 9.4.1 is difficult: 9.3.3)"
-        errorLine1="agp = &quot;9.3.2&quot;"
-        errorLine2="      ~~~~~~~">
-        <location
-            file="../gradle/libs.versions.toml"
-            line="2"
-            column="7"/>
-    </issue>
-
-    <issue
-        id="AndroidGradlePluginVersion"
-        message="A newer version of com.android.library than 9.3.2 is available: 9.4.1. (There is also a newer version of 9.3.𝑥 available, if upgrading to 9.4.1 is difficult: 9.3.3)"
-        errorLine1="agp = &quot;9.3.2&quot;"
-        errorLine2="      ~~~~~~~">
-        <location
-            file="../gradle/libs.versions.toml"
-            line="2"
-            column="7"/>
-    </issue>
-
-    <issue
-        id="AndroidGradlePluginVersion"
-        message="A newer version of com.android.tools.build:gradle than 9.3.2 is available: 9.4.1. (There is also a newer version of 9.3.𝑥 available, if upgrading to 9.4.1 is difficult: 9.3.3)"
-        errorLine1="agp = &quot;9.3.2&quot;"
-        errorLine2="      ~~~~~~~">
-        <location
-            file="../gradle/libs.versions.toml"
-            line="2"
-            column="7"/>
-    </issue>
-
-    <issue
         id="GradleDependency"
-        message="A newer version of androidx.core:core-ktx than 1.19.0 is available: 1.19.1"
+        message="A newer version of androidx.core:core-ktx than 1.19.0 is available: 1.20.0"
         errorLine1="androidx-core-ktx = &quot;1.19.0&quot;"
         errorLine2="                    ~~~~~~~~">
         <location
@@ -80,7 +25,62 @@
 
     <issue
         id="GradleDependency"
-        message="A newer version of androidx.webkit:webkit than 1.12.1 is available: 1.17.1"
+        message="A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.11.0 is available: 2.11.1"
+        errorLine1="androidx-lifecycle = &quot;2.11.0&quot;"
+        errorLine2="                     ~~~~~~~~">
+        <location
+            file="../gradle/libs.versions.toml"
+            line="6"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.11.0 is available: 2.11.1"
+        errorLine1="androidx-lifecycle = &quot;2.11.0&quot;"
+        errorLine2="                     ~~~~~~~~">
+        <location
+            file="../gradle/libs.versions.toml"
+            line="6"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.11.0 is available: 2.11.1"
+        errorLine1="androidx-lifecycle = &quot;2.11.0&quot;"
+        errorLine2="                     ~~~~~~~~">
+        <location
+            file="../gradle/libs.versions.toml"
+            line="6"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.lifecycle:lifecycle-viewmodel-navigation3 than 2.11.0 is available: 2.11.1"
+        errorLine1="androidx-lifecycle = &quot;2.11.0&quot;"
+        errorLine2="                     ~~~~~~~~">
+        <location
+            file="../gradle/libs.versions.toml"
+            line="6"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.activity:activity-compose than 1.13.0 is available: 1.13.1"
+        errorLine1="androidx-activity-compose = &quot;1.13.0&quot;"
+        errorLine2="                            ~~~~~~~~">
+        <location
+            file="../gradle/libs.versions.toml"
+            line="7"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.webkit:webkit than 1.12.1 is available: 1.18.0"
         errorLine1="androidx-webkit = &quot;1.12.1&quot;"
         errorLine2="                  ~~~~~~~~">
         <location
@@ -91,7 +91,7 @@
 
     <issue
         id="GradleDependency"
-        message="A newer version of androidx.compose:compose-bom than 2026.08.00 is available: 2026.09.00"
+        message="A newer version of androidx.compose:compose-bom than 2026.08.00 is available: 2026.12.00"
         errorLine1="compose-bom = &quot;2026.08.00&quot;"
         errorLine2="              ~~~~~~~~~~~~">
         <location
@@ -157,7 +157,40 @@
 
     <issue
         id="GradleDependency"
-        message="A newer version of androidx.navigation3:navigation3-runtime than 1.1.7 is available: 1.2.0"
+        message="A newer version of androidx.datastore:datastore than 1.2.1 is available: 1.3.0"
+        errorLine1="datastore = &quot;1.2.1&quot;"
+        errorLine2="            ~~~~~~~">
+        <location
+            file="../gradle/libs.versions.toml"
+            line="17"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.datastore:datastore-core than 1.2.1 is available: 1.3.0"
+        errorLine1="datastore = &quot;1.2.1&quot;"
+        errorLine2="            ~~~~~~~">
+        <location
+            file="../gradle/libs.versions.toml"
+            line="17"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.datastore:datastore-core-okio than 1.2.1 is available: 1.3.0"
+        errorLine1="datastore = &quot;1.2.1&quot;"
+        errorLine2="            ~~~~~~~">
+        <location
+            file="../gradle/libs.versions.toml"
+            line="17"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.navigation3:navigation3-runtime than 1.1.7 is available: 1.2.2"
         errorLine1="androidx-navigation3 = &quot;1.1.7&quot;"
         errorLine2="                       ~~~~~~~">
         <location
@@ -168,7 +201,7 @@
 
     <issue
         id="GradleDependency"
-        message="A newer version of androidx.navigation3:navigation3-ui than 1.1.7 is available: 1.2.0"
+        message="A newer version of androidx.navigation3:navigation3-ui than 1.1.7 is available: 1.2.2"
         errorLine1="androidx-navigation3 = &quot;1.1.7&quot;"
         errorLine2="                       ~~~~~~~">
         <location
@@ -211,41 +244,19 @@
     </issue>
 
     <issue
-        id="NewerVersionAvailable"
-        message="A newer version of org.jetbrains.kotlin.multiplatform than 2.4.10 is available: 2.4.21"
-        errorLine1="kotlin = &quot;2.4.10&quot;"
-        errorLine2="         ~~~~~~~~">
+        id="GradleVersion"
+        message="A newer version of Gradle than 9.9.3 is available: 9.9.4"
+        errorLine1="distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.3-bin.zip"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="../gradle/libs.versions.toml"
+            file="../gradle/wrapper/gradle-wrapper.properties"
             line="3"
-            column="10"/>
+            column="17"/>
     </issue>
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of org.jetbrains.kotlin.plugin.compose than 2.4.10 is available: 2.4.21"
-        errorLine1="kotlin = &quot;2.4.10&quot;"
-        errorLine2="         ~~~~~~~~">
-        <location
-            file="../gradle/libs.versions.toml"
-            line="3"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="NewerVersionAvailable"
-        message="A newer version of org.jetbrains.kotlin.plugin.serialization than 2.4.10 is available: 2.4.21"
-        errorLine1="kotlin = &quot;2.4.10&quot;"
-        errorLine2="         ~~~~~~~~">
-        <location
-            file="../gradle/libs.versions.toml"
-            line="3"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="NewerVersionAvailable"
-        message="A newer version of io.ktor:ktor-client-auth than 3.5.2 is available: 3.6.0"
+        message="A newer version of io.ktor:ktor-client-auth than 3.5.2 is available: 3.6.3"
         errorLine1="ktor = &quot;3.5.2&quot;"
         errorLine2="       ~~~~~~~">
         <location
@@ -256,7 +267,7 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of io.ktor:ktor-client-cio than 3.5.2 is available: 3.6.0"
+        message="A newer version of io.ktor:ktor-client-cio than 3.5.2 is available: 3.6.3"
         errorLine1="ktor = &quot;3.5.2&quot;"
         errorLine2="       ~~~~~~~">
         <location
@@ -267,7 +278,7 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of io.ktor:ktor-client-content-negotiation than 3.5.2 is available: 3.6.0"
+        message="A newer version of io.ktor:ktor-client-content-negotiation than 3.5.2 is available: 3.6.3"
         errorLine1="ktor = &quot;3.5.2&quot;"
         errorLine2="       ~~~~~~~">
         <location
@@ -278,7 +289,7 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of io.ktor:ktor-client-core than 3.5.2 is available: 3.6.0"
+        message="A newer version of io.ktor:ktor-client-core than 3.5.2 is available: 3.6.3"
         errorLine1="ktor = &quot;3.5.2&quot;"
         errorLine2="       ~~~~~~~">
         <location
@@ -289,7 +300,7 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of io.ktor:ktor-client-encoding than 3.5.2 is available: 3.6.0"
+        message="A newer version of io.ktor:ktor-client-darwin than 3.5.2 is available: 3.6.3"
         errorLine1="ktor = &quot;3.5.2&quot;"
         errorLine2="       ~~~~~~~">
         <location
@@ -300,7 +311,7 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of io.ktor:ktor-client-logging than 3.5.2 is available: 3.6.0"
+        message="A newer version of io.ktor:ktor-client-encoding than 3.5.2 is available: 3.6.3"
         errorLine1="ktor = &quot;3.5.2&quot;"
         errorLine2="       ~~~~~~~">
         <location
@@ -311,7 +322,7 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of io.ktor:ktor-client-mock than 3.5.2 is available: 3.6.0"
+        message="A newer version of io.ktor:ktor-client-logging than 3.5.2 is available: 3.6.3"
         errorLine1="ktor = &quot;3.5.2&quot;"
         errorLine2="       ~~~~~~~">
         <location
@@ -322,7 +333,7 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of io.ktor:ktor-serialization-kotlinx-json than 3.5.2 is available: 3.6.0"
+        message="A newer version of io.ktor:ktor-client-mock than 3.5.2 is available: 3.6.3"
         errorLine1="ktor = &quot;3.5.2&quot;"
         errorLine2="       ~~~~~~~">
         <location
@@ -333,7 +344,40 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of io.coil-kt.coil3:coil than 3.6.0 is available: 3.6.3"
+        message="A newer version of io.ktor:ktor-serialization-kotlinx-json than 3.5.2 is available: 3.6.3"
+        errorLine1="ktor = &quot;3.5.2&quot;"
+        errorLine2="       ~~~~~~~">
+        <location
+            file="../gradle/libs.versions.toml"
+            line="11"
+            column="8"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of org.jetbrains.kotlinx:kotlinx-serialization-json than 1.11.0 is available: 1.13.0"
+        errorLine1="kotlinx-serialization = &quot;1.11.0&quot;"
+        errorLine2="                        ~~~~~~~~">
+        <location
+            file="../gradle/libs.versions.toml"
+            line="13"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of org.jetbrains.kotlinx:kotlinx-datetime than 0.8.0 is available: 0.9.1"
+        errorLine1="kotlinx-datetime = &quot;0.8.0&quot;"
+        errorLine2="                   ~~~~~~~">
+        <location
+            file="../gradle/libs.versions.toml"
+            line="14"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of io.coil-kt.coil3:coil than 3.6.0 is available: 3.7.0"
         errorLine1="coil = &quot;3.6.0&quot;"
         errorLine2="       ~~~~~~~">
         <location
@@ -344,7 +388,7 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of io.coil-kt.coil3:coil-compose than 3.6.0 is available: 3.6.3"
+        message="A newer version of io.coil-kt.coil3:coil-compose than 3.6.0 is available: 3.7.0"
         errorLine1="coil = &quot;3.6.0&quot;"
         errorLine2="       ~~~~~~~">
         <location
@@ -355,7 +399,7 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of io.coil-kt.coil3:coil-gif than 3.6.0 is available: 3.6.3"
+        message="A newer version of io.coil-kt.coil3:coil-gif than 3.6.0 is available: 3.7.0"
         errorLine1="coil = &quot;3.6.0&quot;"
         errorLine2="       ~~~~~~~">
         <location
@@ -366,7 +410,7 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of io.coil-kt.coil3:coil-network-ktor3 than 3.6.0 is available: 3.6.3"
+        message="A newer version of io.coil-kt.coil3:coil-network-ktor3 than 3.6.0 is available: 3.7.0"
         errorLine1="coil = &quot;3.6.0&quot;"
         errorLine2="       ~~~~~~~">
         <location
@@ -377,7 +421,7 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of com.diffplug.spotless than 7.0.2 is available: 8.10.4"
+        message="A newer version of com.diffplug.spotless than 7.0.2 is available: 8.12.0"
         errorLine1="spotless = &quot;7.0.2&quot;"
         errorLine2="           ~~~~~~~">
         <location
@@ -388,7 +432,7 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of com.diffplug.spotless:spotless-plugin-gradle than 7.0.2 is available: 8.10.4"
+        message="A newer version of com.diffplug.spotless:spotless-plugin-gradle than 7.0.2 is available: 8.12.0"
         errorLine1="spotless = &quot;7.0.2&quot;"
         errorLine2="           ~~~~~~~">
         <location
@@ -410,7 +454,7 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of co.touchlab:kermit than 2.1.0 is available: 2.2.0"
+        message="A newer version of co.touchlab:kermit than 2.1.0 is available: 2.2.1"
         errorLine1="kermit = &quot;2.1.0&quot;"
         errorLine2="         ~~~~~~~">
         <location
@@ -421,67 +465,67 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of io.github.takahirom.roborazzi than 1.43.1 is available: 1.76.0"
+        message="A newer version of io.github.takahirom.roborazzi than 1.43.1 is available: 1.83.0"
         errorLine1="roborazzi = &quot;1.43.1&quot;"
         errorLine2="            ~~~~~~~~">
         <location
             file="../gradle/libs.versions.toml"
-            line="32"
+            line="31"
             column="13"/>
     </issue>
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of io.github.takahirom.roborazzi:roborazzi than 1.43.1 is available: 1.76.0"
+        message="A newer version of io.github.takahirom.roborazzi:roborazzi than 1.43.1 is available: 1.83.0"
         errorLine1="roborazzi = &quot;1.43.1&quot;"
         errorLine2="            ~~~~~~~~">
         <location
             file="../gradle/libs.versions.toml"
-            line="32"
+            line="31"
             column="13"/>
     </issue>
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of io.github.takahirom.roborazzi:roborazzi-compose than 1.43.1 is available: 1.76.0"
+        message="A newer version of io.github.takahirom.roborazzi:roborazzi-compose than 1.43.1 is available: 1.83.0"
         errorLine1="roborazzi = &quot;1.43.1&quot;"
         errorLine2="            ~~~~~~~~">
         <location
             file="../gradle/libs.versions.toml"
-            line="32"
+            line="31"
             column="13"/>
     </issue>
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of io.github.takahirom.roborazzi:roborazzi-gradle-plugin than 1.43.1 is available: 1.76.0"
+        message="A newer version of io.github.takahirom.roborazzi:roborazzi-gradle-plugin than 1.43.1 is available: 1.83.0"
         errorLine1="roborazzi = &quot;1.43.1&quot;"
         errorLine2="            ~~~~~~~~">
         <location
             file="../gradle/libs.versions.toml"
-            line="32"
+            line="31"
             column="13"/>
     </issue>
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of io.github.takahirom.roborazzi:roborazzi-junit-rule than 1.43.1 is available: 1.76.0"
+        message="A newer version of io.github.takahirom.roborazzi:roborazzi-junit-rule than 1.43.1 is available: 1.83.0"
         errorLine1="roborazzi = &quot;1.43.1&quot;"
         errorLine2="            ~~~~~~~~">
         <location
             file="../gradle/libs.versions.toml"
-            line="32"
+            line="31"
             column="13"/>
     </issue>
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of org.robolectric:robolectric than 4.14.1 is available: 4.17"
+        message="A newer version of org.robolectric:robolectric than 4.14.1 is available: 4.18.1"
         errorLine1="robolectric = &quot;4.14.1&quot;"
         errorLine2="              ~~~~~~~~">
         <location
             file="../gradle/libs.versions.toml"
-            line="33"
+            line="32"
             column="15"/>
     </issue>
 
@@ -492,7 +536,7 @@
         errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/infinitezerone/minibgm/ui/BgmApp.kt"
-            line="77"
+            line="91"
             column="31"/>
     </issue>
 
@@ -503,7 +547,7 @@
         errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/infinitezerone/minibgm/ui/BgmApp.kt"
-            line="86"
+            line="100"
             column="32"/>
     </issue>
 
@@ -514,7 +558,7 @@
         errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/infinitezerone/minibgm/ui/BgmApp.kt"
-            line="93"
+            line="107"
             column="31"/>
     </issue>
 
@@ -525,30 +569,8 @@
         errorLine2="                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/infinitezerone/minibgm/navigation/BgmNavHost.kt"
-            line="103"
+            line="90"
             column="62"/>
-    </issue>
-
-    <issue
-        id="LocalContextGetResourceValueCall"
-        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
-        errorLine1="                                                        context.getString("
-        errorLine2="                                                        ^">
-        <location
-            file="src/main/kotlin/com/infinitezerone/minibgm/navigation/BgmNavHost.kt"
-            line="403"
-            column="57"/>
-    </issue>
-
-    <issue
-        id="LocalContextGetResourceValueCall"
-        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
-        errorLine1="                                                            context.getString(R.string.app_ai_search_prompt, title, route.subjectId),"
-        errorLine2="                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/com/infinitezerone/minibgm/navigation/BgmNavHost.kt"
-            line="410"
-            column="61"/>
     </issue>
 
     <issue
@@ -558,7 +580,7 @@
         errorLine2="    ~~~~~~~~">
         <location
             file="src/main/kotlin/com/infinitezerone/minibgm/ui/BgmApp.kt"
-            line="62"
+            line="76"
             column="5"/>
     </issue>
 
@@ -569,7 +591,7 @@
         errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="build.gradle.kts"
-            line="82"
+            line="110"
             column="22"/>
     </issue>
 
@@ -580,7 +602,7 @@
         errorLine2="                                            ~~~~">
         <location
             file="src/main/res/xml/network_security_config.xml"
-            line="31"
+            line="28"
             column="45"/>
     </issue>
 
@@ -589,6 +611,39 @@
         message="This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 31. Merge all the resources in this folder into `mipmap-anydpi`.">
         <location
             file="src/main/res/mipmap-anydpi-v26"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.app_detail_placeholder_title_search` appears to be unused"
+        errorLine1="    &lt;string name=&quot;app_detail_placeholder_title_search&quot;>搜索并查看作品详情&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="18"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.app_detail_placeholder_subtitle_search` appears to be unused"
+        errorLine1="    &lt;string name=&quot;app_detail_placeholder_subtitle_search&quot;>在左侧输入关键词或轻点历史记录\n选择任意条目即可在此处即时展开海报与讨论&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="19"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.app_subject_fallback_title` appears to be unused"
+        errorLine1="    &lt;string name=&quot;app_subject_fallback_title&quot;>当前条目&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="34"
+            column="13"/>
     </issue>
 
     <issue

@@ -131,7 +131,6 @@ class SubjectDetailAdaptiveTest {
                             totalEpisodes = 28,
                             collection = sampleUserCollection,
                             isLoggedIn = true,
-                            onPlayNext = {},
                             onOpenEpisodePicker = {},
                             onIncrementWatched = {},
                             onShare = {},
@@ -141,7 +140,6 @@ class SubjectDetailAdaptiveTest {
             }
         }
 
-        composeTestRule.onNodeWithText("继续观看").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("选集").assertIsDisplayed().assertHasClickAction()
         composeTestRule.onNodeWithContentDescription("分享").assertIsDisplayed().assertHasClickAction()
     }

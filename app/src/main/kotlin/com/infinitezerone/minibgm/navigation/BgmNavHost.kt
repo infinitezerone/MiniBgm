@@ -17,29 +17,20 @@ import androidx.navigation3.ui.NavDisplay
 import coil3.ImageLoader
 import com.infinitezerone.minibgm.BuildConfig
 import com.infinitezerone.minibgm.R
-import com.infinitezerone.minibgm.core.data.repository.PlaybackHistoryRepository
 import com.infinitezerone.minibgm.core.data.repository.SettingsRepository
 import com.infinitezerone.minibgm.core.designsystem.theme.LocalFeatureCapabilities
 import com.infinitezerone.minibgm.core.model.FeatureCapabilities
-import com.infinitezerone.minibgm.core.model.PlaybackHistory
 import com.infinitezerone.minibgm.core.navigation.AssistantRoute
 import com.infinitezerone.minibgm.core.navigation.BgmNavState
-import com.infinitezerone.minibgm.core.navigation.DownloadRoute
-import com.infinitezerone.minibgm.core.navigation.EpisodeDetailRoute
 import com.infinitezerone.minibgm.core.navigation.ExploreRoute
-import com.infinitezerone.minibgm.core.navigation.HistoryRoute
 import com.infinitezerone.minibgm.core.navigation.InAppLoginRoute
 import com.infinitezerone.minibgm.core.navigation.InAppWebRoute
 import com.infinitezerone.minibgm.core.navigation.LinkedSubjectRoute
 import com.infinitezerone.minibgm.core.navigation.LocalSharedTransitionScope
-import com.infinitezerone.minibgm.core.navigation.PlaybackRulesRoute
-import com.infinitezerone.minibgm.core.navigation.PlayerRoute
 import com.infinitezerone.minibgm.core.navigation.ScheduleRoute
 import com.infinitezerone.minibgm.core.navigation.SearchRoute
 import com.infinitezerone.minibgm.core.navigation.SeasonalGuideRoute
 import com.infinitezerone.minibgm.core.navigation.SettingsRoute
-import com.infinitezerone.minibgm.core.navigation.SubjectDetailRoute
-import com.infinitezerone.minibgm.core.navigation.SubjectDownloadDetailRoute
 import com.infinitezerone.minibgm.core.navigation.TagSubjectsRoute
 import com.infinitezerone.minibgm.core.navigation.TopicDetailRoute
 import com.infinitezerone.minibgm.core.navigation.UserRoute
@@ -52,16 +43,11 @@ import com.infinitezerone.minibgm.feature.search.navigation.seasonalGuideEntry
 import com.infinitezerone.minibgm.feature.search.navigation.tagSubjectsEntry
 import com.infinitezerone.minibgm.feature.subject.navigation.episodeDetailEntry
 import com.infinitezerone.minibgm.feature.subject.navigation.linkedSubjectEntry
-import com.infinitezerone.minibgm.feature.subject.navigation.playerEntry
 import com.infinitezerone.minibgm.feature.subject.navigation.subjectEntry
 import com.infinitezerone.minibgm.feature.subject.navigation.topicDetailEntry
-import com.infinitezerone.minibgm.feature.user.navigation.downloadEntry
-import com.infinitezerone.minibgm.feature.user.navigation.historyEntry
 import com.infinitezerone.minibgm.feature.user.navigation.inAppLoginEntry
 import com.infinitezerone.minibgm.feature.user.navigation.inAppWebEntry
-import com.infinitezerone.minibgm.feature.user.navigation.playbackRulesEntry
 import com.infinitezerone.minibgm.feature.user.navigation.settingsEntry
-import com.infinitezerone.minibgm.feature.user.navigation.subjectDownloadDetailEntry
 import com.infinitezerone.minibgm.feature.user.navigation.userEntry
 import com.infinitezerone.minibgm.ui.component.BgmScheduleOverview
 import kotlinx.coroutines.Dispatchers
@@ -84,20 +70,13 @@ fun BgmNavHost(
     val userScrollToTop = remember(navState) { navState.scrollToTopFor(UserRoute) }
     val imageLoader = koinInject<ImageLoader>()
     val settingsRepository = koinInject<SettingsRepository>()
-    val playbackHistoryRepository = koinInject<PlaybackHistoryRepository>()
     val featureCapabilities by settingsRepository.featureCapabilities.collectAsStateWithLifecycle(
         initialValue =
             FeatureCapabilities(
                 isAiAssistantEnabled = BuildConfig.ENABLE_AI_ASSISTANT,
-                isInternalPlayerEnabled = BuildConfig.ENABLE_INTERNAL_PLAYER,
             ),
     )
     val isAiAssistantEnabled = featureCapabilities.isAiAssistantEnabled
-    val isInternalPlayerEnabled = featureCapabilities.isInternalPlayerEnabled
-    val recentHistory by
-        playbackHistoryRepository
-            .observeRecentHistory(limit = 3)
-            .collectAsStateWithLifecycle(initialValue = emptyList())
 
     val directive = rememberBgmPaneDirective()
     val isSplitMode = directive.isSplitLayout
@@ -117,23 +96,6 @@ fun BgmNavHost(
         when (navState.currentKey) {
             is ScheduleRoute ->
                 BgmScheduleOverview(
-                    recentHistory = recentHistory,
-                    onPlayHistory =
-                        if (isInternalPlayerEnabled) {
-                            { history -> navState.navigateTo(history.toPlayerRoute()) }
-                        } else {
-                            null
-                        },
-                    onOpenSubject = { history ->
-                        navState.navigateTo(
-                            SubjectDetailRoute(
-                                subjectId = history.subjectId,
-                                initialName = history.subjectName,
-                                initialCoverUrl = history.coverUrl,
-                                source = "schedule_overview",
-                            ),
-                        )
-                    },
                     onOpenSeasonalGuide = { navState.navigateTo(SeasonalGuideRoute()) },
                     onOpenSearch = { navState.navigateTo(SearchRoute()) },
                     onOpenAssistant =
@@ -168,18 +130,6 @@ fun BgmNavHost(
                                     } else {
                                         null
                                     },
-                                onSourceSearch =
-                                    if (isAiAssistantEnabled) {
-                                        { prompt -> navState.navigateTo(AssistantRoute(prefillPrompt = prompt)) }
-                                    } else {
-                                        null
-                                    },
-                                onPlayClick =
-                                    if (isInternalPlayerEnabled) {
-                                        { route -> navState.navigateTo(route) }
-                                    } else {
-                                        null
-                                    },
                                 onLoginRequest = openLogin,
                                 scrollToTop = scheduleScrollToTop,
                                 metadata = bgmTopLevelPaneMetadata(ScheduleRoute, detailPlaceholder) + bgmTopLevelTransitionMetadata,
@@ -188,12 +138,6 @@ fun BgmNavHost(
                             if (isAiAssistantEnabled) {
                                 assistantEntry(
                                     onSubjectClick = { route -> navState.navigateTo(route) },
-                                    onPlaySource =
-                                        if (isInternalPlayerEnabled) {
-                                            { route -> navState.navigateTo(route) }
-                                        } else {
-                                            { _ -> }
-                                        },
                                     onBackClick = { navState.goBack() },
                                 )
                             }
@@ -224,40 +168,10 @@ fun BgmNavHost(
                             userEntry(
                                 onSubjectClick = { route -> navState.navigateTo(route) },
                                 onSettingsClick = { navState.navigateTo(SettingsRoute) },
-                                onDownloadsClick = { navState.navigateTo(DownloadRoute) },
-                                onHistoryClick = { navState.navigateTo(HistoryRoute) },
                                 onLoginRequest = openLogin,
                                 onOpenTokenPage = openTokenPage,
                                 scrollToTop = userScrollToTop,
                                 metadata = bgmTopLevelPaneMetadata(UserRoute, detailPlaceholder) + bgmTopLevelTransitionMetadata,
-                            )
-
-                            downloadEntry(
-                                onBackClick = { navState.goBack() },
-                                onSubjectClick = { subjectId, subjectName ->
-                                    navState.navigateTo(SubjectDownloadDetailRoute(subjectId = subjectId, subjectName = subjectName))
-                                },
-                                metadata = bgmDetailPane(),
-                            )
-
-                            if (isInternalPlayerEnabled) {
-                                historyEntry(
-                                    onBackClick = { navState.goBack() },
-                                    onPlayHistory = { route -> navState.navigateTo(route) },
-                                    onSubjectClick = { route -> navState.navigateTo(route) },
-                                    metadata = bgmDetailPane(),
-                                )
-                            }
-
-                            subjectDownloadDetailEntry(
-                                onBackClick = { navState.goBack() },
-                                onPlayEpisode =
-                                    if (isInternalPlayerEnabled) {
-                                        { route -> navState.navigateTo(route) }
-                                    } else {
-                                        null
-                                    },
-                                metadata = bgmDetailPane(),
                             )
 
                             // 登录接管页与 bgm 网页浏览页：全屏场景（不参与分栏策略）
@@ -273,13 +187,6 @@ fun BgmNavHost(
 
                             settingsEntry(
                                 onBackClick = { navState.goBack() },
-                                onPlaybackRulesClick =
-                                    if (isInternalPlayerEnabled) {
-                                        { navState.navigateTo(PlaybackRulesRoute) }
-                                    } else {
-                                        null
-                                    },
-                                onDownloadsClick = { navState.navigateTo(DownloadRoute) },
                                 enableAiConfig = isAiAssistantEnabled,
                                 onClearCache = {
                                     withContext(Dispatchers.IO) {
@@ -289,18 +196,6 @@ fun BgmNavHost(
                                 },
                             )
 
-                            if (isInternalPlayerEnabled) {
-                                playbackRulesEntry(
-                                    onBackClick = { navState.goBack() },
-                                    onAiSourceSearch =
-                                        if (isAiAssistantEnabled) {
-                                            { prompt -> navState.navigateTo(AssistantRoute(prefillPrompt = prompt)) }
-                                        } else {
-                                            null
-                                        },
-                                )
-                            }
-
                             subjectEntry(
                                 onBackClick = { navState.goBack() },
                                 onLoginRequest = openLogin,
@@ -308,31 +203,12 @@ fun BgmNavHost(
                                     navState.navigateTo(LinkedSubjectRoute(subjectId))
                                 },
                                 onEpisodeClick = { route -> navState.navigateTo(route) },
-                                onPlayClick =
-                                    if (isInternalPlayerEnabled) {
-                                        { route -> navState.navigateTo(route) }
-                                    } else {
-                                        null
-                                    },
                                 onTagClick = { tag ->
                                     navState.navigateTo(TagSubjectsRoute(tag = tag))
                                 },
                                 onTopicClick = { topicId, title ->
                                     navState.navigateTo(TopicDetailRoute(topicId = topicId, initialTitle = title))
                                 },
-                                onManageRules =
-                                    if (isInternalPlayerEnabled) {
-                                        { navState.navigateTo(PlaybackRulesRoute) }
-                                    } else {
-                                        null
-                                    },
-                                onSourceSearch =
-                                    if (isAiAssistantEnabled) {
-                                        { prompt -> navState.navigateTo(AssistantRoute(prefillPrompt = prompt)) }
-                                    } else {
-                                        null
-                                    },
-                                onDownloadsClick = { navState.navigateTo(DownloadRoute) },
                                 metadata = bgmDetailPane(),
                             )
 
@@ -343,31 +219,12 @@ fun BgmNavHost(
                                     navState.navigateTo(LinkedSubjectRoute(subjectId))
                                 },
                                 onEpisodeClick = { route -> navState.navigateTo(route) },
-                                onPlayClick =
-                                    if (isInternalPlayerEnabled) {
-                                        { route -> navState.navigateTo(route) }
-                                    } else {
-                                        null
-                                    },
                                 onTagClick = { tag ->
                                     navState.navigateTo(TagSubjectsRoute(tag = tag))
                                 },
                                 onTopicClick = { topicId, title ->
                                     navState.navigateTo(TopicDetailRoute(topicId = topicId, initialTitle = title))
                                 },
-                                onManageRules =
-                                    if (isInternalPlayerEnabled) {
-                                        { navState.navigateTo(PlaybackRulesRoute) }
-                                    } else {
-                                        null
-                                    },
-                                onSourceSearch =
-                                    if (isAiAssistantEnabled) {
-                                        { prompt -> navState.navigateTo(AssistantRoute(prefillPrompt = prompt)) }
-                                    } else {
-                                        null
-                                    },
-                                onDownloadsClick = { navState.navigateTo(DownloadRoute) },
                                 metadata = bgmExtraPane(),
                             )
 
@@ -389,25 +246,6 @@ fun BgmNavHost(
                                 onTopicClick = { topicId, title ->
                                     navState.navigateTo(TopicDetailRoute(topicId = topicId, initialTitle = title))
                                 },
-                                onPlayClick =
-                                    if (isInternalPlayerEnabled) {
-                                        { route -> navState.navigateTo(route) }
-                                    } else {
-                                        null
-                                    },
-                                onSourceSearch =
-                                    if (isAiAssistantEnabled) {
-                                        { prompt -> navState.navigateTo(AssistantRoute(prefillPrompt = prompt)) }
-                                    } else {
-                                        null
-                                    },
-                                onManageRules =
-                                    if (isInternalPlayerEnabled) {
-                                        { navState.navigateTo(PlaybackRulesRoute) }
-                                    } else {
-                                        null
-                                    },
-                                onDownloadsClick = { navState.navigateTo(DownloadRoute) },
                                 metadata = bgmExtraPane(),
                             )
 
@@ -421,38 +259,6 @@ fun BgmNavHost(
                                 },
                                 metadata = bgmExtraPane(),
                             )
-
-                            if (isInternalPlayerEnabled) {
-                                playerEntry(
-                                    onBackClick = { navState.goBack() },
-                                    onSubjectClick = { subjectId ->
-                                        navState.navigateTo(SubjectDetailRoute(subjectId))
-                                    },
-                                    onEpisodeDetailClick = { subjectId, episodeId ->
-                                        navState.navigateTo(EpisodeDetailRoute(subjectId = subjectId, episodeId = episodeId))
-                                    },
-                                    onRequestOpenSources =
-                                        if (isAiAssistantEnabled) {
-                                            { route ->
-                                                val title =
-                                                    route.subjectName.ifBlank {
-                                                        context.getString(
-                                                            R.string.app_subject_fallback_title,
-                                                        )
-                                                    }
-                                                navState.navigateTo(
-                                                    AssistantRoute(
-                                                        prefillPrompt =
-                                                            context.getString(R.string.app_ai_search_prompt, title, route.subjectId),
-                                                    ),
-                                                )
-                                            }
-                                        } else {
-                                            null
-                                        },
-                                    onManageRules = { navState.navigateTo(PlaybackRulesRoute) },
-                                )
-                            }
                         },
                     ),
                 onBack = { navState.goBack() },
@@ -465,16 +271,3 @@ fun BgmNavHost(
         }
     }
 }
-
-private fun PlaybackHistory.toPlayerRoute(): PlayerRoute =
-    PlayerRoute(
-        subjectId = subjectId,
-        episodeId = episodeId,
-        streamUrl = streamUrl,
-        episodeName = episodeName,
-        subjectName = subjectName,
-        episodeSort = episodeSort,
-        initialRuleId = sourceId,
-        initialSourceName = sourceName,
-        coverUrl = coverUrl,
-    )

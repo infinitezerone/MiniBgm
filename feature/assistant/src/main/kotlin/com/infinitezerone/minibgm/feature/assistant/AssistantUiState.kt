@@ -5,7 +5,6 @@ import com.infinitezerone.minibgm.core.model.AiConfig
 import com.infinitezerone.minibgm.core.model.AiConfigProfile
 import com.infinitezerone.minibgm.core.model.AssistantSession
 import com.infinitezerone.minibgm.core.model.PendingAction
-import com.infinitezerone.minibgm.core.model.PlayableEpisodeList
 
 enum class MessageRole {
     USER,
@@ -32,15 +31,7 @@ data class AssistantMessage(
     val content: String,
     val timestamp: Long = System.currentTimeMillis(),
     val pendingActions: List<PendingActionCardState> = emptyList(),
-    /** 智能体转交的找源结果：非空时渲染为可播放清单卡片 */
-    val playableSources: PlayableEpisodeList? = null,
     val isError: Boolean = false,
-)
-
-/** WebView 深度解析入口状态：subjectId 来自找源工具的"无结果"回复；null 表示入口不可用 */
-data class DeepResolveState(
-    val subjectId: Long,
-    val isRunning: Boolean = false,
 )
 
 data class AssistantUiState(
@@ -58,10 +49,6 @@ data class AssistantUiState(
     val aiProfiles: List<AiConfigProfile> = emptyList(),
     /** 当前启用的方案 id；空串表示未启用任何方案 */
     val activeProfileId: String = "",
-    /** 播放失败归因（key = 播放地址）：找源卡片据此把打不开的条目标出来 */
-    val failedSources: Map<String, String> = emptyMap(),
-    /** 非 null 时界面展示「WebView 深度解析」入口 */
-    val deepResolve: DeepResolveState? = null,
     /** 当前工具调用活动（null = 无），用于 loading 气泡展示过程 */
     val toolActivity: String? = null,
     /** 本次运行已完成的活动步骤（按顺序），供 loading 气泡展示"第 N 步" */

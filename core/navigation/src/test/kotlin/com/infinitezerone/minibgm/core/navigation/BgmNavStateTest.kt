@@ -112,11 +112,11 @@ class BgmNavStateTest {
     @Test
     fun navigateToAssistantWithDifferentPrefill_replacesExistingAssistant() {
         val state = newState()
-        state.navigateTo(AssistantRoute("找源 A"))
-        state.navigateTo(AssistantRoute("找源 B"))
+        state.navigateTo(AssistantRoute("排期 A"))
+        state.navigateTo(AssistantRoute("排期 B"))
 
         assertEquals(
-            listOf<NavKey>(ScheduleRoute, AssistantRoute("找源 B")),
+            listOf<NavKey>(ScheduleRoute, AssistantRoute("排期 B")),
             state.currentSubStack.toList(),
         )
     }
@@ -264,73 +264,16 @@ class BgmNavStateTest {
     }
 
     @Test
-    fun navigateToPlaybackRules_fromPlayer_preservesPlayerInBackStack() {
+    fun navigateToSubjectDetail_replacesPriorDetailChain() {
         val state = newState()
-        val playerRoute = PlayerRoute(subjectId = 100L, episodeId = 1001L)
-        state.navigateTo(playerRoute)
-        assertEquals(playerRoute, state.currentKey)
-
-        state.navigateTo(PlaybackRulesRoute)
-        assertEquals(PlaybackRulesRoute, state.currentKey)
-
-        state.goBack()
-        assertEquals(playerRoute, state.currentKey)
-    }
-
-    @Test
-    fun navigateToSubjectDetail_fromPlayer_preservesPlayerInBackStack() {
-        val state = newState()
-        val playerRoute = PlayerRoute(subjectId = 100L, episodeId = 1001L)
-        state.navigateTo(playerRoute)
-        assertEquals(playerRoute, state.currentKey)
-
-        state.navigateTo(SubjectDetailRoute(100L))
-        assertEquals(SubjectDetailRoute(100L), state.currentKey)
-
-        state.goBack()
-        assertEquals(playerRoute, state.currentKey)
-
-        state.goBack()
-        assertEquals(ScheduleRoute, state.currentKey)
-    }
-
-    @Test
-    fun navigateToSubjectDetail_fromPlayer_withPriorSubject_reordersForReturnToPlayer() {
-        val state = newState()
-        val priorDetail = SubjectDetailRoute(100L)
-        val playerRoute = PlayerRoute(subjectId = 100L, episodeId = 1001L)
-        state.navigateTo(priorDetail)
-        state.navigateTo(playerRoute)
-
-        state.navigateTo(SubjectDetailRoute(100L))
-        assertEquals(
-            listOf<NavKey>(ScheduleRoute, playerRoute, SubjectDetailRoute(100L)),
-            state.currentSubStack.toList(),
-        )
-
-        state.goBack()
-        assertEquals(playerRoute, state.currentKey)
-
-        state.goBack()
-        assertEquals(ScheduleRoute, state.currentKey)
-    }
-
-    @Test
-    fun navigateToSubjectDetail_fromPlayer_withDetailChain_clearsIntermediateChainAbovePlayer() {
-        val state = newState()
-        val playerRoute = PlayerRoute(subjectId = 100L, episodeId = 1001L)
-        state.navigateTo(playerRoute)
         state.navigateTo(SubjectDetailRoute(100L))
         state.navigateTo(TagSubjectsRoute("搞笑"))
 
         state.navigateTo(SubjectDetailRoute(200L))
         assertEquals(
-            listOf<NavKey>(ScheduleRoute, playerRoute, SubjectDetailRoute(200L)),
+            listOf<NavKey>(ScheduleRoute, SubjectDetailRoute(200L)),
             state.currentSubStack.toList(),
         )
-
-        state.goBack()
-        assertEquals(playerRoute, state.currentKey)
     }
 
     @Test

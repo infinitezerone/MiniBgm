@@ -34,7 +34,7 @@ object AiringReminderPlanner {
 
     /**
      * 开播前提醒：挑选已进入有效窗口且尚未提醒过的单集。
-     * 支持播放源延迟偏移与超时容错区间，杜绝因系统休眠调度抖动导致的漏报。
+     * 支持开播提醒延迟偏移与超时容错区间，杜绝因系统休眠调度抖动导致的漏报。
      */
     fun pickPreAir(
         enabled: Boolean,

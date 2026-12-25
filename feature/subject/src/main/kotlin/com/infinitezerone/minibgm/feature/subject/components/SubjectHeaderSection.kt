@@ -55,7 +55,7 @@ import kotlin.math.roundToInt
 /**
  * 紧凑现代条目头部（首屏高效生产力，高度约 200dp，保留水生弥散光晕与 M3 视觉风格）：
  * 1. 左侧圆角海报（104dp 宽，3:4 大画幅比例，14dp 圆角，背景弥散微光，共享元素锚点）；
- * 2. 右侧紧凑信息栏：大标题、原名、类型/开播年份/总集数、评分金徽章、全站 Rank、主播放 CTA 大胶囊与快捷微操作；
+ * 2. 右侧紧凑信息栏：大标题、原名、类型/开播年份/总集数、评分金徽章、全站 Rank 与快捷微操作；
  * 3. 个人追番进度条与 -1/+1 快捷微调（登录且有在看/进度时自然融入）；
  * 4. 核心制作人员与智能可折叠简介。
  */
@@ -69,10 +69,8 @@ fun SubjectHeaderCard(
     totalEpisodes: Int = 0,
     isLoggedIn: Boolean = false,
     episodes: List<Episode> = emptyList(),
-    onSelectEpisode: ((Episode) -> Unit)? = null,
     onOpenCollectionSheet: (() -> Unit)? = null,
     onTagClick: ((String) -> Unit)? = null,
-    onPlayNext: (() -> Unit)? = null,
     onOpenEpisodePicker: (() -> Unit)? = null,
     onIncrementWatched: (() -> Unit)? = null,
     onDecrementWatched: (() -> Unit)? = null,
@@ -81,7 +79,6 @@ fun SubjectHeaderCard(
     watchStatus: SubjectWatchStatus = SubjectWatchStatus.None,
     onShare: (() -> Unit)? = null,
     onTitleBoundsChanged: (Rect) -> Unit = {},
-    onPlayNextLongClick: (() -> Unit)? = null,
 ) {
     val isEpisodeLike = subjectType == SubjectType.ANIME || subjectType == SubjectType.REAL
     // 明暗判定走当前生效色阶：应用支持强制亮/暗主题覆盖，isSystemInDarkTheme() 会与之相悖
@@ -313,16 +310,12 @@ fun SubjectHeaderCard(
         // 2. 全宽横排操作区（由独立组件 SubjectHeaderActionRow 承接）
         SubjectHeaderActionRow(
             subjectType = subjectType,
-            isEpisodeLike = isEpisodeLike,
             collection = collection,
             isLoggedIn = isLoggedIn,
-            watchStatus = watchStatus,
-            onPlayNext = onPlayNext,
             onOpenEpisodePicker = onOpenEpisodePicker.takeIf { totalEpisodes > 0 || episodes.isNotEmpty() } ?: onOpenEpisodePicker,
             onOpenCollectionSheet = onOpenCollectionSheet,
             onPromptLogin = onPromptLogin,
             onShare = onShare,
-            onPlayNextLongClick = onPlayNextLongClick,
         )
 
         // 2. 个人追番进度自然流（无多余灰框，极简呼吸感）

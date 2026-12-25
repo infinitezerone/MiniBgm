@@ -63,7 +63,6 @@ class MainActivity : ComponentActivity() {
                     initialValue =
                         FeatureCapabilities(
                             isAiAssistantEnabled = BuildConfig.ENABLE_AI_ASSISTANT,
-                            isInternalPlayerEnabled = BuildConfig.ENABLE_INTERNAL_PLAYER,
                         ),
                 )
             val darkTheme =

@@ -110,10 +110,6 @@ class SubjectDetailStateTest {
                         onSelectEpisodeForDetail = {},
                         onEpisodeClick = null,
                         onBatchMarkEpisode = {},
-                        onPlayEpisode = null,
-                        onOpenSources = null,
-                        onOpenEpisodeSources = null,
-                        onPlayNextEpisode = null,
                     )
                 }
             }

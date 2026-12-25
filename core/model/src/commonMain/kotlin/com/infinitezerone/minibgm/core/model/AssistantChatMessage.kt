@@ -31,6 +31,5 @@ data class AssistantChatMessage(
     val content: String,
     val timestamp: Long,
     val pendingActions: List<PendingActionCard> = emptyList(),
-    val playableSources: PlayableEpisodeList? = null,
     val isError: Boolean = false,
 )

@@ -1,7 +1,7 @@
 ## 剧本 12：通用资产下载与落盘互斥规范（Asset Download & File Mutex）
 * **规范先例**：`AssetDownloader.kt`、`AndroidAssetDownloader.kt` 与 `UpdateRepository.kt`
 * **根因警示（来自共享单例 StateFlow 进度踩踏与 RandomAccessFile 冲突复盘）**：
-  * 单例模式下若在接口暴露全局 `StateFlow<DownloadState>`，所有通过该单例并发执行的下载（如更新 APK、BT 原生扩展 .so、Torrent 种子）会互相冲刷进度状态；
+  * 单例模式下若在接口暴露全局 `StateFlow<DownloadState>`，所有通过该单例并发执行的下载（如更新 APK）会互相冲刷进度状态；
   * 若提供无参数的全局 `cancelDownload()`，一处的取消调用会意外重置全局状态为 `Idle`，造成伪取消或误伤其他并发下载任务；
   * 若多个并发协程指向相同的目标落盘路径，由于缺乏路径互斥控制，多个协程会同时打开相同的 `.tmp` 中转文件并发写入，导致文件被严重损坏。
 * **物理防线与操作规范**：

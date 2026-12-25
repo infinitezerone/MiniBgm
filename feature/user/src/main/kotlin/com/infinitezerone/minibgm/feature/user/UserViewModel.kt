@@ -16,7 +16,6 @@ import com.infinitezerone.minibgm.core.data.util.SyncManager
 import com.infinitezerone.minibgm.core.model.AiConfig
 import com.infinitezerone.minibgm.core.model.AppUpdateInfo
 import com.infinitezerone.minibgm.core.model.CollectionType
-import com.infinitezerone.minibgm.core.model.DanmakuConfig
 import com.infinitezerone.minibgm.core.model.DeveloperSettings
 import com.infinitezerone.minibgm.core.model.DownloadState
 import com.infinitezerone.minibgm.core.model.SyncInterval
@@ -55,12 +54,10 @@ data class UserUiState(
     val notifyBeforeAirMinutes: Int = 15,
     val airingNotificationOffsetMinutes: Int = -15,
     val aiConfig: AiConfig = AiConfig(),
-    val danmakuConfig: DanmakuConfig = DanmakuConfig(),
     val airDelayOffsetMinutes: Int = 0,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = false,
     val showBottomAiButton: Boolean = true,
-    val pipEnabled: Boolean = true,
     val showRestrictedContent: Boolean = false,
     val isCheckingUpdate: Boolean = false,
 )
@@ -73,7 +70,7 @@ private data class AuthSlice(
     val isAuthenticating: Boolean,
 )
 
-/** 同步域切片：播放源设置与后台同步状态 */
+/** 同步域切片：放送资料设置与后台同步状态 */
 private data class SyncSlice(
     val settings: UserSettings,
     val workSyncing: Boolean,
@@ -224,22 +221,14 @@ class UserViewModel(
                 notifyBeforeAirMinutes = sync.settings.notifyBeforeAirMinutes,
                 airingNotificationOffsetMinutes = sync.settings.airingNotificationOffsetMinutes,
                 aiConfig = sync.settings.aiConfig,
-                danmakuConfig = sync.settings.danmakuConfig,
                 airDelayOffsetMinutes = sync.airDelayOffsetMinutes,
                 themeMode = sync.settings.themeMode,
                 dynamicColor = sync.settings.dynamicColor,
                 showBottomAiButton = sync.settings.showBottomAiButton,
-                pipEnabled = sync.settings.pipEnabled,
                 showRestrictedContent = sync.settings.showRestrictedContent,
                 isCheckingUpdate = local.isCheckingUpdate,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserUiState(isLoading = true))
-
-    fun setDanmakuConfig(config: DanmakuConfig) {
-        viewModelScope.launch {
-            settingsRepository.setDanmakuConfig(config)
-        }
-    }
 
     /** 检查客户端新版本 */
     suspend fun checkForUpdate(currentVersion: String): AppResult<AppUpdateInfo> {
@@ -394,13 +383,6 @@ class UserViewModel(
         }
     }
 
-    /** 画中画（PiP）开关 */
-    fun setPipEnabled(enabled: Boolean) {
-        viewModelScope.launch {
-            settingsRepository.setPipEnabled(enabled)
-        }
-    }
-
     fun setShowRestrictedContent(enabled: Boolean) {
         viewModelScope.launch {
             settingsRepository.setShowRestrictedContent(enabled)
@@ -483,21 +465,9 @@ class UserViewModel(
         }
     }
 
-    fun setDevOverrideEnablePlayer(enabled: Boolean?) {
-        viewModelScope.launch {
-            settingsRepository.setDevOverrideEnablePlayer(enabled)
-        }
-    }
-
     fun setDevVerboseLogging(enabled: Boolean) {
         viewModelScope.launch {
             settingsRepository.setDevVerboseLogging(enabled)
-        }
-    }
-
-    fun setDevSimulateTorrentUninstalled(enabled: Boolean) {
-        viewModelScope.launch {
-            settingsRepository.setDevSimulateTorrentUninstalled(enabled)
         }
     }
 
@@ -510,9 +480,7 @@ class UserViewModel(
     fun resetAllDevOverrides() {
         viewModelScope.launch {
             settingsRepository.setDevOverrideEnableAi(null)
-            settingsRepository.setDevOverrideEnablePlayer(null)
             settingsRepository.setDevVerboseLogging(false)
-            settingsRepository.setDevSimulateTorrentUninstalled(false)
             settingsRepository.setDevCustomMirrorPrefix("")
         }
     }

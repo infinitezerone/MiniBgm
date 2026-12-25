@@ -93,7 +93,7 @@ class SubjectHeaderCollapseState {
 /**
  * 条目详情主滚动内容：
  * 头部 Hero 卡片（nested scroll 收合）-> 吸顶二级 Tab 栏 -> HorizontalPager 分页内容
- * （概览、讨论），每页独立滚动状态，左右滑动切页。分集是播放工具，由 Bottom Sheet 承接。
+ * （概览、讨论），每页独立滚动状态，左右滑动切页。分集由 Bottom Sheet 承接。
  *
  * 严禁回退为「单个共享 LazyColumn 换 items + stickyHeader 假吸顶 + 尾部自适应留白」：
  * 瞬时矮内容（如讨论页 loading 占位）会把共享滚动钳制弹回，页面剧烈跳动且顶栏标题错折
@@ -121,14 +121,11 @@ internal fun SubjectDetailContent(
     onLoadMoreComments: () -> Unit,
     isTransitionStabilizing: Boolean,
     onCopyComment: ((String) -> Unit)? = null,
-    onPlayNextEpisode: (() -> Unit)? = null,
     onOpenEpisodePicker: (() -> Unit)? = null,
-    onSelectEpisode: ((com.infinitezerone.minibgm.core.model.Episode) -> Unit)? = null,
     onIncrementWatched: (() -> Unit)? = null,
     onDecrementWatched: (() -> Unit)? = null,
     onPromptLogin: (() -> Unit)? = null,
     onShare: (() -> Unit)? = null,
-    onPlayNextLongClick: (() -> Unit)? = null,
     topPadding: Dp = 12.dp,
     headerCollapse: SubjectHeaderCollapseState,
     onTitleBoundsChanged: (Rect) -> Unit = {},
@@ -257,15 +254,12 @@ internal fun SubjectDetailContent(
                         onOpenCollectionSheet = onOpenCollectionSheet,
                         onUpdateCollectionStatus = onUpdateCollectionStatus,
                         onTagClick = onTagClick,
-                        onPlayNextEpisode = onPlayNextEpisode,
                         onOpenEpisodePicker = onOpenEpisodePicker,
-                        onSelectEpisode = onSelectEpisode,
                         onIncrementWatched = onIncrementWatched,
                         onDecrementWatched = onDecrementWatched,
                         onPromptLogin = onPromptLogin,
                         onShare = onShare,
                         onTitleBoundsChanged = onTitleBoundsChanged,
-                        onPlayNextLongClick = onPlayNextLongClick,
                     )
                 }
                 when {
@@ -351,15 +345,12 @@ internal fun SubjectDetailContent(
                             onOpenCollectionSheet = onOpenCollectionSheet,
                             onUpdateCollectionStatus = onUpdateCollectionStatus,
                             onTagClick = onTagClick,
-                            onPlayNextEpisode = onPlayNextEpisode,
                             onOpenEpisodePicker = onOpenEpisodePicker,
-                            onSelectEpisode = onSelectEpisode,
                             onIncrementWatched = onIncrementWatched,
                             onDecrementWatched = onDecrementWatched,
                             onPromptLogin = onPromptLogin,
                             onShare = onShare,
                             onTitleBoundsChanged = onTitleBoundsChanged,
-                            onPlayNextLongClick = onPlayNextLongClick,
                         )
                         Spacer(Modifier.height(SubjectHeaderTabGap))
                     }
@@ -461,15 +452,12 @@ private fun SubjectHeader(
     onOpenCollectionSheet: () -> Unit,
     onUpdateCollectionStatus: ((CollectionType) -> Unit)?,
     onTagClick: (String) -> Unit,
-    onPlayNextEpisode: (() -> Unit)?,
     onOpenEpisodePicker: (() -> Unit)?,
-    onSelectEpisode: ((com.infinitezerone.minibgm.core.model.Episode) -> Unit)? = null,
     onIncrementWatched: (() -> Unit)?,
     onDecrementWatched: (() -> Unit)?,
     onPromptLogin: (() -> Unit)?,
     onShare: (() -> Unit)?,
     onTitleBoundsChanged: (Rect) -> Unit,
-    onPlayNextLongClick: (() -> Unit)? = null,
 ) {
     val watchStatus =
         remember(uiState.episodes, uiState.collection) {
@@ -483,11 +471,9 @@ private fun SubjectHeader(
         totalEpisodes = totalEpisodes,
         isLoggedIn = uiState.isLoggedIn,
         episodes = uiState.episodes,
-        onSelectEpisode = onSelectEpisode,
         onOpenCollectionSheet = onOpenCollectionSheet,
         onUpdateCollectionStatus = onUpdateCollectionStatus,
         onTagClick = onTagClick,
-        onPlayNext = onPlayNextEpisode,
         onIncrementWatched = onIncrementWatched,
         onDecrementWatched = onDecrementWatched,
         onPromptLogin = onPromptLogin,
@@ -495,7 +481,6 @@ private fun SubjectHeader(
         onShare = onShare,
         onOpenEpisodePicker = onOpenEpisodePicker,
         onTitleBoundsChanged = onTitleBoundsChanged,
-        onPlayNextLongClick = onPlayNextLongClick,
         modifier = Modifier.padding(horizontal = 16.dp),
     )
 }

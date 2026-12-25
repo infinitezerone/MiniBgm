@@ -46,7 +46,6 @@ graph TB
     :core:model[model]:::kmp-library
     :core:navigation[navigation]:::android-library
     :core:network[network]:::kmp-library
-    :core:webview[webview]:::android-library
   end
   :shared-presentation[shared-presentation]:::kmp-library
   :app[app]:::android-application
@@ -60,7 +59,6 @@ graph TB
   :app -.-> :core:model
   :app -.-> :core:navigation
   :app -.-> :core:network
-  :app -.-> :core:webview
   :app -.-> :feature:assistant
   :app -.-> :feature:schedule
   :app -.-> :feature:search
@@ -86,9 +84,6 @@ graph TB
   :core:navigation -.-> :core:designsystem
   :core:network -.->|commonMainImplementation| :core:common
   :core:network -.->|commonMainImplementation| :core:model
-  :core:webview -.-> :core:common
-  :core:webview -.-> :core:data
-  :core:webview -.-> :core:model
   :feature:assistant -.-> :core:ai
   :feature:assistant -.-> :core:common
   :feature:assistant -.-> :core:data

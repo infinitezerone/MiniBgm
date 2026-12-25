@@ -16,7 +16,7 @@ import androidx.room3.PrimaryKey
  * 2. **下一话仲裁结果**：[nextEpisode]、[nextEpisodeAtUtc]、[nextEpisodeKind] 三元组——
  *    由多来源播出事件仲裁回写（可信度 actual / scheduled / predicted），是"下一话"的唯一真值；
  * 3. **来源与占位**：[source] 区分 official / bgm_data / anilist_unmapped，其中 anilist_unmapped
- *    为未映射到 bgmId 的占位条目（仅时刻表展示，不可进详情/追番/播放）。
+ *    为未映射到 bgmId 的占位条目（仅时刻表展示，不可进详情或追番）。
  */
 data class AirScheduleEntity(
     @PrimaryKey val bgmId: Long,
@@ -30,7 +30,6 @@ data class AirScheduleEntity(
     val weekday: Int,
     val timeCst: String,
     val timeJst: String,
-    val sitesJson: String,
     /** bangumi-data sites 映射出的 AniList 条目 ID（逐话播出事件来源） */
     val anilistId: Long? = null,
     /** bangumi-data 的周期播出规则（ISO 8601 重复区间），用于推算预计事件 */
@@ -118,7 +117,7 @@ data class UserCollectionEntity(
 
 /**
  * AI 追番助手本地会话历史表：
- * 持久化保存用户的历史提问、智能体回复、HITL 操作提案与找源播放清单。
+ * 持久化保存用户的历史提问、智能体回复与 HITL 操作提案。
  */
 @Entity(
     tableName = "assistant_messages",
@@ -132,7 +131,6 @@ data class AssistantMessageEntity(
     val content: String,
     val timestamp: Long,
     val pendingActionsJson: String? = null,
-    val playableSourcesJson: String? = null,
     val isError: Boolean = false,
     /** 所属会话；多会话引入前的历史消息随破坏性升级整体丢弃 */
     val sessionId: String = "default",
@@ -149,8 +147,6 @@ data class AssistantMessageEntity(
 data class AniListBgmMappingEntity(
     @PrimaryKey val anilistId: Long,
     val bgmId: Long,
-    /** 映射到的 bangumi-data sites（已解析成 SiteLink JSON），可直接作为排期的可播来源 */
-    val sitesJson: String,
     val title: String,
     val titleCn: String,
     val beginIso: String,
@@ -176,95 +172,4 @@ data class AssistantSessionEntity(
     val title: String,
     val createdAt: Long,
     val updatedAt: Long,
-)
-
-/**
- * 弹幕分集的用户纠正覆盖表。
- *
- * dandanplay 标题搜索匹配存在同名番/剧场版/季度混排的残余错误率，
- * 用户在播放器里手动挑选正确分集后在此落库——覆盖是真值最高来源，
- * 后续取弹幕时优先命中，避免同一分集反复纠错。
- * 主键为 bangumi 分集 id（bgm.tv 分集全局唯一），天然锚定 subject+episode 语义。
- */
-@Entity(tableName = "danmaku_episode_override")
-data class DanmakuEpisodeOverrideEntity(
-    /** bangumi.tv 分集 id */
-    @PrimaryKey val episodeId: Long,
-    val subjectId: Long,
-    /** dandanplay 的番剧条目 id */
-    val dandanAnimeId: Long,
-    /** dandanplay 的分集 id（/api/v2/comment/{episodeId} 的取数键） */
-    val dandanEpisodeId: Long,
-    val dandanAnimeTitle: String,
-    val dandanEpisodeTitle: String,
-    val updatedAt: Long,
-)
-
-/**
- * 磁力/BT 下载任务本地持久化实体。
- *
- * 替代旧有的 tasks_manifest.json 裸文本全量覆写反模式，
- * 提供 ACID 事务级原子持久化保证，与 Repository 内部 StateFlow 协同维护下载状态。
- */
-@Entity(
-    tableName = "torrent_tasks",
-    indices = [
-        Index(value = ["status"]),
-        Index(value = ["subjectId"]),
-        Index(value = ["createdTimestamp"]),
-    ],
-)
-data class TorrentTaskEntity(
-    @PrimaryKey val id: String,
-    val title: String,
-    val magnetUrl: String,
-    val torrentUrl: String? = null,
-    val torrentFilePath: String? = null,
-    val status: String,
-    val totalBytes: Long = 0L,
-    val downloadedBytes: Long = 0L,
-    val downloadSpeedBytesPerSec: Long = 0L,
-    val uploadSpeedBytesPerSec: Long = 0L,
-    val connectedPeers: Int = 0,
-    val connectedSeeds: Int = 0,
-    val savePath: String = "",
-    val streamUrl: String = "",
-    val errorMessage: String? = null,
-    val createdTimestamp: Long = 0L,
-    val completionTimestamp: Long? = null,
-    val subjectId: Long = 0L,
-    val subjectName: String = "",
-    val subjectCoverUrl: String = "",
-    val episodeId: Long = 0L,
-    val episodeSort: Float = 0f,
-    val episodeName: String = "",
-)
-
-/**
- * 观看记录持久化实体。
- *
- * 以分集为粒度，记录播放断点、总时长及番剧展示元数据。
- */
-@Entity(
-    tableName = "playback_history",
-    indices = [
-        Index(value = ["subjectId"]),
-        Index(value = ["updatedAt"]),
-    ],
-)
-data class PlaybackHistoryEntity(
-    @PrimaryKey val episodeId: Long,
-    val subjectId: Long,
-    val subjectName: String,
-    val episodeName: String,
-    val episodeSort: Float = 0f,
-    val coverUrl: String = "",
-    val streamUrl: String = "",
-    /** 产生该直链的播放源标识；"direct" 表示伪源（历史直链/本地/BT），空表示旧数据 */
-    val sourceId: String = "",
-    /** 播放源展示名（规则名）；伪源为空，界面回退到「默认直链」 */
-    val sourceName: String = "",
-    val positionMs: Long = 0L,
-    val durationMs: Long = 0L,
-    val updatedAt: Long = 0L,
 )

@@ -11,8 +11,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
  * 为已清除 JVM 专属依赖的 KMP 模块启用 iOS 目标（真机 + Apple Silicon 模拟器）。
  *
  * 显式按模块开启而非在 [configureKotlinMultiplatform] 全局开启，
- * 以便让仍持有 JVM 专属 `commonMain` 依赖的模块（如 `:core:data` 的 jsoup、
- * `:core:testing` 的 junit）继续独立演进，互不阻塞。
+ * 以便让仍持有 JVM 专属依赖的模块（如 `:core:testing` 的 junit）继续独立演进，互不阻塞。
  */
 fun Project.enableIosTargets() {
     extensions.configure<KotlinMultiplatformExtension> {

@@ -52,7 +52,7 @@ enum class SharedSubjectDetailTab {
     COMMUNITY,
 }
 
-/** 跨端条目详情单次语义事件（零 `@StringRes` / 零中文文案 / 零播放器路由）。 */
+/** 跨端条目详情单次语义事件（零 `@StringRes` / 零中文文案）。 */
 sealed interface SharedSubjectDetailEvent {
     data class EpisodeMarked(
         val epNumber: Int,
@@ -94,7 +94,7 @@ sealed interface SharedSubjectDetailEvent {
     ) : SharedSubjectDetailEvent
 }
 
-/** 跨端条目详情纯业务状态快照（不含播放源规则、失败归因与种子资源）。 */
+/** 跨端条目详情纯业务状态快照。 */
 data class SharedSubjectDetailUiState(
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
@@ -153,7 +153,7 @@ private data class RepoSnapshot(
 /**
  * 跨端共享条目详情 ViewModel（无视频纯净版，Android & iOS 可共用）：
  * - 涵盖条目/分集分页与排序、概览/社区懒加载、角色与人物详情、收藏状态与单集/批量打卡及撤销；
- * - 播放源规则、失败归因、种子池、播放器路由与 AI 找源留在 Android `:feature:subject` 宿主层。
+ * - 平台跳转与应用内网页由 Android `:feature:subject` 宿主层承接。
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SharedSubjectDetailViewModel(

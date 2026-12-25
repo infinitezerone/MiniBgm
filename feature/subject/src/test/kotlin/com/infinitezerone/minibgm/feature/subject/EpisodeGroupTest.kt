@@ -67,7 +67,7 @@ class EpisodeGroupTest {
 
         assertFalse(isEpisodeNextToWatch(epSp, watchedCount = 0))
 
-        // 关键防护验证：未播出的未来分集即使编号刚好为下一集，也决不能作为可播放的在看集
+        // 关键防护验证：未播出的未来分集即使编号刚好为下一集，也决不能作为待看的在看集
         val futureEp = Episode(id = 5, type = 0, ep = 2f, sort = 2f, airdate = "2099-01-01")
         assertFalse(isEpisodeNextToWatch(futureEp, watchedCount = 1))
 

@@ -1,12 +1,9 @@
 package com.infinitezerone.minibgm.core.ai.tools
 
 import com.infinitezerone.minibgm.core.ai.tool.BgmToolRegistry
-import com.infinitezerone.minibgm.core.data.repository.PlaybackResolverRepository
-import com.infinitezerone.minibgm.core.model.PlayableSource
 import com.infinitezerone.minibgm.core.testing.repository.FakeCollectionRepository
 import com.infinitezerone.minibgm.core.testing.repository.FakeScheduleRepository
 import com.infinitezerone.minibgm.core.testing.repository.FakeSearchRepository
-import com.infinitezerone.minibgm.core.testing.repository.FakeSettingsRepository
 import com.infinitezerone.minibgm.core.testing.repository.FakeSubjectRepository
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -19,50 +16,6 @@ class ToolRegistryIntegrationTest {
         val scheduleTools = ScheduleTools(FakeScheduleRepository())
         val subjectTools = SubjectTools(FakeSearchRepository(), FakeSubjectRepository())
         val collectionTools = CollectionTools(FakeCollectionRepository())
-        val playableSourceTools =
-            PlayableSourceTools(
-                scheduleRepository = FakeScheduleRepository(),
-                subjectRepository = FakeSubjectRepository(),
-                settingsRepository = FakeSettingsRepository(),
-                playbackResolverRepository =
-                    object : PlaybackResolverRepository {
-                        override suspend fun resolvePages(
-                            pageUrls: List<String>,
-                            epNumber: Float,
-                            siteName: String,
-                            title: String,
-                        ): List<PlayableSource> = emptyList()
-
-                        override suspend fun resolveTemplate(
-                            url: String,
-                            headers: Map<String, String>,
-                            epNumber: Float,
-                            siteName: String,
-                            title: String,
-                        ): List<PlayableSource> = emptyList()
-                    },
-            )
-
-        val diagnosticsTools =
-            PlaybackRuleDiagnosticsTools(
-                playbackResolverRepository =
-                    object : PlaybackResolverRepository {
-                        override suspend fun resolvePages(
-                            pageUrls: List<String>,
-                            epNumber: Float,
-                            siteName: String,
-                            title: String,
-                        ): List<PlayableSource> = emptyList()
-
-                        override suspend fun resolveTemplate(
-                            url: String,
-                            headers: Map<String, String>,
-                            epNumber: Float,
-                            siteName: String,
-                            title: String,
-                        ): List<PlayableSource> = emptyList()
-                    },
-            )
 
         val registry =
             BgmToolRegistry(
@@ -70,8 +23,6 @@ class ToolRegistryIntegrationTest {
                     scheduleTools.tools(),
                     subjectTools.tools(),
                     collectionTools.tools(),
-                    playableSourceTools.tools(),
-                    diagnosticsTools.tools(),
                 ).flatten(),
             )
 
@@ -109,19 +60,12 @@ class ToolRegistryIntegrationTest {
             "不得存在无参动态发现入口，缺地址时只能向用户索要",
         )
 
-        // Diagnostics tools
-        assertTrue(toolNames.contains("inspectPageStructure"))
-        assertTrue(toolNames.contains("testPlaybackRule"))
-        assertTrue(toolNames.contains("proposePlaybackRule"))
-        assertTrue(toolNames.contains("probeSiteAndFindSample"))
-        assertTrue(toolNames.contains("traceNetworkTraffic"))
-        assertTrue(toolNames.contains("recordPlaybackRuleFromStaticPage"))
-
-        // 找源工具：描述必须写明"返回结构化可播数据、且模型只能转述工具结果"
-        assertTrue(toolNames.contains("findPlayableSources"))
-        val playableTool = registry.getTool("findPlayableSources")
-        assertNotNull(playableTool)
-        assertTrue(playableTool.description.contains("structured playback data"))
-        assertTrue(playableTool.description.contains("never invent"))
+        assertFalse(toolNames.contains("findPlayableSources"), "找源工具已从智能体移除")
+        assertFalse(toolNames.contains("testPlaybackRule"), "播放规则诊断工具已从智能体移除")
+        assertFalse(toolNames.contains("proposePlaybackRule"), "播放规则提案工具已从智能体移除")
+        assertFalse(toolNames.contains("inspectPageStructure"), "页面结构探测工具已从智能体移除")
+        assertFalse(toolNames.contains("probeSiteAndFindSample"), "站点探测工具已从智能体移除")
+        assertFalse(toolNames.contains("traceNetworkTraffic"), "网络审计工具已从智能体移除")
+        assertFalse(toolNames.contains("recordPlaybackRuleFromStaticPage"), "静态直读工具已从智能体移除")
     }
 }

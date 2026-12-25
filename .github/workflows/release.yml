@@ -122,16 +122,12 @@ jobs:
       - name: Build APK
         env:
           MINIBGM_OAUTH_PROXY_URL: ${{ secrets.MINIBGM_OAUTH_PROXY_URL }}
-          MINIBGM_DANMAKU_ENDPOINT: ${{ secrets.MINIBGM_DANMAKU_ENDPOINT }}
         run: |
           ARGS=(assembleRelease --stacktrace)
           # ABI 分包默认关闭（debug 只打 1 个包以省掉重复打包），发版必须显式开启
           ARGS+=("-Pminibgm.abiSplits=true")
           if [ -n "$MINIBGM_OAUTH_PROXY_URL" ]; then
             ARGS+=("-Pminibgm.oauthProxyUrl=$MINIBGM_OAUTH_PROXY_URL")
-          fi
-          if [ -n "$MINIBGM_DANMAKU_ENDPOINT" ]; then
-            ARGS+=("-Pminibgm.danmakuEndpoint=$MINIBGM_DANMAKU_ENDPOINT")
           fi
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then
             ARGS+=("-Pminibgm.versionName=${{ steps.version.outputs.versionName }}" "-Pminibgm.versionCode=${{ steps.version.outputs.versionCode }}")
@@ -170,37 +166,7 @@ jobs:
             gzip -9 -c app/build/outputs/mapping/release/mapping.txt \
               > "release-artifacts/MiniBgm-${{ github.ref_name }}-mapping.txt.gz"
           fi
-          # BT 边下边播原生扩展（约 10MB/架构）不内置于基础 APK，作为独立资产随 Release 发布供客户端按需动态下载加载。
-          # 目标 ABI 集合来自唯一真源 native/abis.txt，不要在 workflow 里重复硬编码。
-          while IFS= read -r abi || [ -n "$abi" ]; do
-            abi="$(printf '%s' "$abi" | tr -d '\r' | sed 's/#.*$//' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
-            case "$abi" in '' ) continue ;; esac
-            so_file="core/data/build/torrent-native/jniLibs/${abi}/libminibgm_torrent.so"
-            if [ -f "$so_file" ]; then
-              cp "$so_file" "release-artifacts/libminibgm_torrent-${abi}.so"
-            else
-              echo "::error::缺少按需扩展产物 $so_file"
-              exit 1
-            fi
-          done < native/abis.txt
           ls -la release-artifacts/
-
-      # 客户端内置的是构建期从同一批 .so 算出的 SHA-256 清单。
-      # 这里对最终上传资产做逐字节复核，任何收集/复制漂移都会在发布前 fail-closed。
-      - name: Verify native plugin hashes
-        run: |
-          manifest="core/data/build/generated/nativePluginHashes/native-plugin-sha256.txt"
-          [ -f "$manifest" ] || { echo "::error::缺少原生扩展哈希清单 $manifest"; exit 1; }
-          while read -r abi expected; do
-            [ -n "$abi" ] || continue
-            asset="release-artifacts/libminibgm_torrent-${abi}.so"
-            [ -f "$asset" ] || { echo "::error::缺少原生扩展资产 $asset"; exit 1; }
-            actual=$(sha256sum "$asset" | awk '{print $1}')
-            if [ "$actual" != "$expected" ]; then
-              echo "::error::$asset SHA-256 与 APK 内置清单不一致：expected=$expected actual=$actual"
-              exit 1
-            fi
-          done < "$manifest"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

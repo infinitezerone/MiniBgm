@@ -52,7 +52,6 @@ import com.infinitezerone.minibgm.core.designsystem.component.rememberOverlayHos
 import com.infinitezerone.minibgm.core.designsystem.icon.BgmIcons
 import com.infinitezerone.minibgm.core.designsystem.theme.BgmSpacing
 import com.infinitezerone.minibgm.core.model.AirSchedule
-import com.infinitezerone.minibgm.core.navigation.PlayerRoute
 import com.infinitezerone.minibgm.core.navigation.SubjectDetailRoute
 import com.infinitezerone.minibgm.feature.schedule.R
 import com.infinitezerone.minibgm.feature.schedule.components.ModernDateCapsuleStrip
@@ -63,10 +62,10 @@ import com.infinitezerone.minibgm.feature.schedule.components.ScheduleNowIndicat
 import com.infinitezerone.minibgm.feature.schedule.components.ScheduleTimelineSkeleton
 import com.infinitezerone.minibgm.feature.schedule.components.ScheduleUntimedSection
 import com.infinitezerone.minibgm.feature.schedule.components.TIMELINE_SLOT_SPACING
-import com.infinitezerone.minibgm.shared.presentation.schedule.ScheduleUserMessage
 import com.infinitezerone.minibgm.feature.schedule.components.TimelineSlotRow
 import com.infinitezerone.minibgm.feature.schedule.components.getCurrentMinutesCst
 import com.infinitezerone.minibgm.feature.schedule.components.parseTimeMinutesCst
+import com.infinitezerone.minibgm.shared.presentation.schedule.ScheduleUserMessage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.isActive
@@ -80,8 +79,6 @@ fun ScheduleScreen(
     modifier: Modifier = Modifier,
     onSearchClick: () -> Unit = {},
     onAssistantClick: (() -> Unit)? = null,
-    onSourceSearch: ((String) -> Unit)? = null,
-    onPlayClick: ((PlayerRoute) -> Unit)? = null,
     onLoginRequest: () -> Unit = {},
     scrollToTop: Flow<Unit>? = null,
     viewModel: ScheduleViewModel = koinViewModel(),
@@ -302,7 +299,6 @@ fun ScheduleScreen(
                             allDaySchedules = allDaySchedules,
                             uiState = uiState,
                             onSubjectClick = onSubjectClick,
-                            onPlayClick = onPlayClick,
                             onSwitchToAll = viewModel::toggleOnlyWatching,
                             onToggleWatching = viewModel::toggleWatching,
                             listState = listState,
@@ -338,7 +334,6 @@ private fun DayScheduleList(
     allDaySchedules: List<AirSchedule>,
     uiState: ScheduleUiState,
     onSubjectClick: (SubjectDetailRoute) -> Unit,
-    onPlayClick: ((PlayerRoute) -> Unit)?,
     onSwitchToAll: () -> Unit,
     onToggleWatching: (Long) -> Unit,
     listState: LazyListState,

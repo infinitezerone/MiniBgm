@@ -68,24 +68,6 @@ class DefaultBgmAiAgentServiceTest : KoinTest {
                         com.infinitezerone.minibgm.core.testing.repository
                             .FakeSearchRepository()
                     }
-                    single<com.infinitezerone.minibgm.core.data.repository.PlaybackResolverRepository> {
-                        object : com.infinitezerone.minibgm.core.data.repository.PlaybackResolverRepository {
-                            override suspend fun resolvePages(
-                                pageUrls: List<String>,
-                                epNumber: Float,
-                                siteName: String,
-                                title: String,
-                            ): List<com.infinitezerone.minibgm.core.model.PlayableSource> = emptyList()
-
-                            override suspend fun resolveTemplate(
-                                url: String,
-                                headers: Map<String, String>,
-                                epNumber: Float,
-                                siteName: String,
-                                title: String,
-                            ): List<com.infinitezerone.minibgm.core.model.PlayableSource> = emptyList()
-                        }
-                    }
                 },
             )
         }
@@ -565,7 +547,7 @@ class DefaultBgmAiAgentServiceTest : KoinTest {
                                   "index": 0,
                                   "message": {
                                     "role": "assistant",
-                                    "content": "让我先探测几个主流动漫聚合站，确认它们是否有可播放的源数据：",
+                                    "content": "让我先查询这部作品的条目资料：",
                                     "tool_calls": [
                                       {
                                         "id": "call_123",
@@ -591,7 +573,7 @@ class DefaultBgmAiAgentServiceTest : KoinTest {
                                   "index": 0,
                                   "message": {
                                     "role": "assistant",
-                                    "content": "检索完成，已成功解析到芙莉莲的有效播放地址！"
+                                    "content": "检索完成，已找到芙莉莲的条目资料。"
                                   }
                                 }
                               ]
@@ -613,7 +595,7 @@ class DefaultBgmAiAgentServiceTest : KoinTest {
                 ) { args ->
                     val query = args.string("query")
                     toolExecuted.add(query)
-                    """[{"url":"https://example.com/play/1","title":"芙莉莲 第1集"}]"""
+                    """[{"id":1,"title":"葬送的芙莉莲"}]"""
                 }
 
             fakeSettingsRepository.setAiConfig(
@@ -642,9 +624,9 @@ class DefaultBgmAiAgentServiceTest : KoinTest {
                     },
                 )
 
-            val result = service.execute("帮我找葬送的芙莉莲")
+            val result = service.execute("帮我查葬送的芙莉莲")
             assertIs<AppResult.Success<String>>(result)
-            assertEquals("检索完成，已成功解析到芙莉莲的有效播放地址！", result.data)
+            assertEquals("检索完成，已找到芙莉莲的条目资料。", result.data)
             assertEquals(listOf("葬送的芙莉莲"), toolExecuted)
             assertEquals(2, requestCount, "Agent should complete both turns without halting on intermediate text")
         }

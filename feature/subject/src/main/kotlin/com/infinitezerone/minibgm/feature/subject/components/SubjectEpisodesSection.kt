@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,10 +55,9 @@ import com.infinitezerone.minibgm.core.designsystem.theme.statusDoingContainerCo
 import com.infinitezerone.minibgm.core.model.Episode
 import com.infinitezerone.minibgm.core.model.EpisodeGroup
 import com.infinitezerone.minibgm.core.model.SubjectType
-import com.infinitezerone.minibgm.core.model.toEpisodeLabel
 import com.infinitezerone.minibgm.feature.subject.R
 
-/** 分集/曲目/章节列表头部栏：总数/打卡进度、列表/网格切换与续看播放源通栏卡片 */
+/** 分集/曲目/章节列表头部栏：总数/打卡进度、列表/网格切换 */
 @Composable
 fun EpisodesSectionHeader(
     totalEpisodes: Int,
@@ -68,14 +66,10 @@ fun EpisodesSectionHeader(
     isGridView: Boolean,
     onToggleView: () -> Unit,
     modifier: Modifier = Modifier,
-    onPlayNext: (() -> Unit)? = null,
-    onOpenSources: (() -> Unit)? = null,
     episodeSortDescending: Boolean = false,
     onToggleSort: (() -> Unit)? = null,
-    nextUpEpisodeSort: Float? = null,
     group: EpisodeGroup = EpisodeGroup.MAIN,
     hasMoreEpisodes: Boolean = false,
-    showPlaybackCard: Boolean = false,
 ) {
     val headerTitle =
         when (subjectType) {
@@ -93,9 +87,6 @@ fun EpisodesSectionHeader(
             group = group,
             hasMoreEpisodes = hasMoreEpisodes,
         )
-
-    val isEpisodeLike = subjectType == SubjectType.ANIME || subjectType == SubjectType.REAL
-    val hasPlaybackEntry = isEpisodeLike && (onPlayNext != null || onOpenSources != null)
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -171,149 +162,6 @@ fun EpisodesSectionHeader(
                 )
             }
         }
-
-        // 第二行：续看与播放源通栏卡片（按需展示，避免与顶层个人追番卡片重复）
-        if (showPlaybackCard && hasPlaybackEntry) {
-            Card(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(BgmShapes.medium)
-                        .clickable {
-                            onOpenSources?.invoke() ?: onPlayNext?.invoke() ?: Unit
-                        },
-                shape = BgmShapes.medium,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                colors =
-                    CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    ),
-            ) {
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    // 左侧：续看分集与状态标签
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.weight(1f, fill = false),
-                    ) {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .size(28.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primaryContainer),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = BgmIcons.Play,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            )
-                        }
-
-                        if (nextUpEpisodeSort != null) {
-                            Text(
-                                text =
-                                    stringResource(
-                                        R.string.feature_subject_episodes_continue_format,
-                                        nextUpEpisodeSort.toEpisodeLabel(),
-                                    ),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Surface(
-                                shape = RoundedCornerShape(4.dp),
-                                color = statusDoingContainerColor(),
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.feature_subject_episodes_status_to_watch),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = onStatusDoingContainerColor(),
-                                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
-                                )
-                            }
-                        } else {
-                            Text(
-                                text = stringResource(R.string.feature_subject_episodes_sources_and_rules),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
-
-                    // 右侧：播放源 / 播放下一集
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        if (onOpenSources != null) {
-                            Surface(
-                                onClick = onOpenSources,
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                ) {
-                                    Icon(
-                                        imageVector = BgmIcons.Tv,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(13.dp),
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.feature_subject_ep_sources),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    )
-                                }
-                            }
-                        }
-
-                        if (onPlayNext != null) {
-                            Surface(
-                                onClick = onPlayNext,
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primary,
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                ) {
-                                    Icon(
-                                        imageVector = BgmIcons.Play,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(13.dp),
-                                        tint = MaterialTheme.colorScheme.onPrimary,
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.feature_subject_episodes_play),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onPrimary,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -383,8 +231,6 @@ fun EpisodeListItem(
     onToggleWatched: () -> Unit,
     modifier: Modifier = Modifier,
     isNextToWatch: Boolean = false,
-    onPlayClick: (() -> Unit)? = null,
-    onOpenSources: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
     val isFuture = remember(episode.airdate) { isEpisodeFutureAir(episode) }
@@ -703,48 +549,11 @@ fun EpisodeListItem(
                 }
             }
 
-            // 3. 右侧快捷操作区 (播放入口 + 打卡按钮)
+            // 3. 右侧打卡按钮
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                // 仅当分集已放送时展示播放入口，避免对未播分集展示虚假播放按钮
-                if (!isFuture && (onPlayClick != null || onOpenSources != null)) {
-                    val playDescription =
-                        if (episode.isMain) {
-                            stringResource(R.string.feature_subject_play_episode_format, episode.formattedNumber)
-                        } else {
-                            val group = EpisodeGroup.fromType(episode.type)
-                            stringResource(R.string.feature_subject_play_custom_episode_format, group.label, episode.sort.toInt())
-                        }
-                    val handleAction = onPlayClick ?: onOpenSources
-                    if (handleAction != null) {
-                        BgmCircleActionButton(
-                            onClick = handleAction,
-                            modifier = Modifier.size(36.dp),
-                            size = 36.dp,
-                            containerColor =
-                                if (isNextToWatch) {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHighest
-                                },
-                            contentColor =
-                                if (isNextToWatch) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.primary
-                                },
-                        ) {
-                            Icon(
-                                imageVector = if (onPlayClick != null) BgmIcons.Play else BgmIcons.Tv,
-                                contentDescription = playDescription,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
-                }
-
                 BgmCircleActionButton(
                     onClick = onToggleWatched,
                     modifier = Modifier.size(36.dp),

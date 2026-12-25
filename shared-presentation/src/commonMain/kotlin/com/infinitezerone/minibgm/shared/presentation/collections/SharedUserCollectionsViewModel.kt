@@ -45,8 +45,7 @@ enum class SharedCollectionSubjectFilter(
     ;
 
     companion object {
-        fun fromTypeId(typeId: Int): SharedCollectionSubjectFilter =
-            entries.firstOrNull { it.typeId == typeId } ?: ALL
+        fun fromTypeId(typeId: Int): SharedCollectionSubjectFilter = entries.firstOrNull { it.typeId == typeId } ?: ALL
     }
 }
 

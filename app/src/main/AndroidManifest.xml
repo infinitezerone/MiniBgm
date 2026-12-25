@@ -10,8 +10,6 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <queries>
@@ -26,14 +24,6 @@
         <package android:name="com.qiyi.video" />
         <package android:name="com.tencent.qqlive" />
         <package android:name="com.youku.phone" />
-        <!-- 外部播放器 mpv / VLC（StreamingAppLauncher.isAppInstalled 依赖 getPackageInfo 探测） -->
-        <package android:name="is.xyz.mpv" />
-        <package android:name="org.videolan.vlc" />
-        <!-- 常用磁力/BT 下载客户端 -->
-        <package android:name="com.xunlei.downloadprovider" />
-        <package android:name="com.delphicoder.flud" />
-        <package android:name="com.dv.adm" />
-        <package android:name="com.clouddrive.pikpak" />
 
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -42,21 +32,6 @@
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="animegamer" />
-        </intent>
-        <!-- 任意注册了 video/* ACTION_VIEW 的外部播放器（ExternalPlayerTarget 的唤起目标） -->
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:mimeType="video/*" />
-        </intent>
-        <!-- 磁力链接处理意图 -->
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="magnet" />
-        </intent>
-        <!-- 种子文件处理意图 -->
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:mimeType="application/x-bittorrent" />
         </intent>
     </queries>
 
@@ -85,7 +60,7 @@
                 tools:node="remove" />
         </provider>
 
-        <!-- 安全应用内更新 APK 与插件加载共享 FileProvider -->
+        <!-- 安全应用内更新 APK 共享 FileProvider -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -101,7 +76,6 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
-            android:supportsPictureInPicture="true"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:theme="@style/Theme.App.Starting">
             <intent-filter>
@@ -118,12 +92,6 @@
                     android:scheme="minibgm" />
             </intent-filter>
         </activity>
-
-        <!-- 磁力/BT 后台与前台下载服务 -->
-        <service
-            android:name="com.infinitezerone.minibgm.core.data.download.TorrentDownloadService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
     </application>
 
 </manifest>

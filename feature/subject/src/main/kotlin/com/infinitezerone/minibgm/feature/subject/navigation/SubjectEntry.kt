@@ -4,7 +4,6 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.infinitezerone.minibgm.core.navigation.EpisodeDetailRoute
 import com.infinitezerone.minibgm.core.navigation.LinkedSubjectRoute
-import com.infinitezerone.minibgm.core.navigation.PlayerRoute
 import com.infinitezerone.minibgm.core.navigation.SubjectDetailRoute
 import com.infinitezerone.minibgm.feature.subject.SubjectDetailScreen
 
@@ -13,13 +12,9 @@ fun EntryProviderScope<NavKey>.subjectEntry(
     onBackClick: () -> Unit,
     onSubjectClick: (Long) -> Unit = {},
     onEpisodeClick: (EpisodeDetailRoute) -> Unit = {},
-    onPlayClick: ((PlayerRoute) -> Unit)? = null,
     onTagClick: (String) -> Unit = {},
     onTopicClick: (Long, String) -> Unit = { _, _ -> },
-    onManageRules: (() -> Unit)? = null,
-    onSourceSearch: ((String) -> Unit)? = null,
     onLoginRequest: () -> Unit = {},
-    onDownloadsClick: (() -> Unit)? = null,
     metadata: Map<String, Any> = emptyMap(),
 ) {
     entry<SubjectDetailRoute>(metadata = metadata) { route ->
@@ -33,13 +28,9 @@ fun EntryProviderScope<NavKey>.subjectEntry(
             onBackClick = onBackClick,
             onSubjectClick = onSubjectClick,
             onEpisodeClick = onEpisodeClick,
-            onPlayClick = onPlayClick,
             onTagClick = onTagClick,
             onTopicClick = onTopicClick,
-            onManageRules = onManageRules,
-            onSourceSearch = onSourceSearch,
             onLoginRequest = onLoginRequest,
-            onDownloadsClick = onDownloadsClick,
         )
     }
 }
@@ -49,13 +40,9 @@ fun EntryProviderScope<NavKey>.linkedSubjectEntry(
     onBackClick: () -> Unit,
     onSubjectClick: (Long) -> Unit = {},
     onEpisodeClick: (EpisodeDetailRoute) -> Unit = {},
-    onPlayClick: ((PlayerRoute) -> Unit)? = null,
     onTagClick: (String) -> Unit = {},
     onTopicClick: (Long, String) -> Unit = { _, _ -> },
-    onManageRules: (() -> Unit)? = null,
-    onSourceSearch: ((String) -> Unit)? = null,
     onLoginRequest: () -> Unit = {},
-    onDownloadsClick: (() -> Unit)? = null,
     metadata: Map<String, Any> = emptyMap(),
 ) {
     entry<LinkedSubjectRoute>(metadata = metadata) { route ->
@@ -68,13 +55,9 @@ fun EntryProviderScope<NavKey>.linkedSubjectEntry(
             onBackClick = onBackClick,
             onSubjectClick = onSubjectClick,
             onEpisodeClick = onEpisodeClick,
-            onPlayClick = onPlayClick,
             onTagClick = onTagClick,
             onTopicClick = onTopicClick,
-            onManageRules = onManageRules,
-            onSourceSearch = onSourceSearch,
             onLoginRequest = onLoginRequest,
-            onDownloadsClick = onDownloadsClick,
         )
     }
 }

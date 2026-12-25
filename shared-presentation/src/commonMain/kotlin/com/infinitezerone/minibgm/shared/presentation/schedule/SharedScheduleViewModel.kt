@@ -526,7 +526,11 @@ class SharedScheduleViewModel(
         const val TOTAL_SCHEDULE_DAYS = 13
         val CST_TIME_ZONE: TimeZone = TimeZone.of("Asia/Shanghai")
 
-        fun currentLocalDate(): LocalDate = Clock.System.now().toLocalDateTime(CST_TIME_ZONE).date
+        fun currentLocalDate(): LocalDate =
+            Clock.System
+                .now()
+                .toLocalDateTime(CST_TIME_ZONE)
+                .date
 
         fun calculateDateItems(today: LocalDate): List<WeekdayDateItem> =
             ScheduleDayProjector

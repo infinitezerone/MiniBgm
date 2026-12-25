@@ -51,7 +51,7 @@ data class EpisodeCommentsState(
 )
 
 /**
- * 单集吐槽与评论业务 Delegate（单集详情页与播放器页面共用）：
+ * 单集吐槽与评论业务 Delegate（单集详情页使用）：
  * 统一管理单集短评拉取、楼层兜底格式化、排序重整、鉴权守卫、乐观表态更新与网络失败回滚。
  */
 class EpisodeCommentsDelegate(

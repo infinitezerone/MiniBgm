@@ -22,7 +22,6 @@ class DatabaseEntitiesTest {
                 weekday = 3,
                 timeCst = "23:00",
                 timeJst = "00:00",
-                sitesJson = "[]",
             )
 
         assertEquals("2026-04-01T15:00:00Z", entity.beginUtc)
@@ -45,7 +44,6 @@ class DatabaseEntitiesTest {
                 weekday = 4,
                 timeCst = "18:00",
                 timeJst = "19:00",
-                sitesJson = "[]",
             )
 
         assertEquals("2026-04-02", entity.beginUtc)

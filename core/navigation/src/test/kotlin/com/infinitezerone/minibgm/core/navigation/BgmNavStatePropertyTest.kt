@@ -108,35 +108,6 @@ class BgmNavStatePropertyTest {
         }
     }
 
-    private data class PushPlayer(
-        val seed: Long,
-    ) : Action {
-        override fun applyTo(state: BgmNavState): Boolean {
-            state.navigateTo(
-                PlayerRoute(
-                    subjectId = seed % 50 + 1,
-                    episodeId = seed % 500 + 1,
-                    streamUrl = "https://example.com/video.mp4",
-                ),
-            )
-            return true
-        }
-    }
-
-    private data object PushPlaybackRules : Action {
-        override fun applyTo(state: BgmNavState): Boolean {
-            state.navigateTo(PlaybackRulesRoute)
-            return true
-        }
-    }
-
-    private data object PushHistory : Action {
-        override fun applyTo(state: BgmNavState): Boolean {
-            state.navigateTo(HistoryRoute)
-            return true
-        }
-    }
-
     private data class SwitchTab(
         val index: Int,
     ) : Action {
@@ -156,7 +127,7 @@ class BgmNavStatePropertyTest {
 
     private fun randomActions(rng: Random): List<Action> =
         List(rng.nextInt(10, 40)) {
-            when (rng.nextInt(13)) {
+            when (rng.nextInt(10)) {
                 0 -> PushDetail(rng.nextLong())
                 1 -> PushLinked(rng.nextLong())
                 2 -> PushEpisode(rng.nextLong())
@@ -165,10 +136,7 @@ class BgmNavStatePropertyTest {
                 5 -> PushAssistant
                 6 -> PushSeasonalGuide(rng.nextInt(2020, 2030), rng.nextInt(1, 13))
                 7 -> PushTopic(rng.nextLong())
-                8 -> PushPlayer(rng.nextLong())
-                9 -> PushPlaybackRules
-                10 -> PushHistory
-                11 -> SwitchTab(rng.nextInt())
+                8 -> SwitchTab(rng.nextInt())
                 else -> GoBack
             }
         }
@@ -329,7 +297,7 @@ class BgmNavStatePropertyTest {
                 "seed=$seed: 进入搜索后子栈应以 Tab 根开始，实际 ${state.currentSubStack.toList()}",
                 state.currentSubStack.first() == state.currentTopLevelKey,
             )
-            state.navigateTo(AssistantRoute(prefillPrompt = "帮我找《测试番剧》第 3 话的在线观看页面"))
+            state.navigateTo(AssistantRoute(prefillPrompt = "帮我查《测试番剧》第 3 话的播出信息"))
             assertTrue(
                 "seed=$seed: 进入助手页后详情层级应被清理，实际 ${state.currentSubStack.toList()}",
                 state.currentSubStack.none { it is SubjectDetailRoute },

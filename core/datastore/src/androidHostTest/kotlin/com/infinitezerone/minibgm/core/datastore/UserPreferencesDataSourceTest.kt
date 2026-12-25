@@ -153,47 +153,6 @@ class UserPreferencesDataSourceTest {
         }
 
     @Test
-    fun `setPipEnabled toggles flag without touching other preferences`() =
-        runTest {
-            val (dataSource, dataStore) = createDataSource()
-            assertTrue(dataStore.data.first().pipEnabled, "default should be true")
-
-            dataSource.setPipEnabled(false)
-            assertFalse(dataStore.data.first().pipEnabled)
-
-            dataSource.setPipEnabled(true)
-            assertTrue(dataStore.data.first().pipEnabled)
-        }
-
-    @Test
-    fun `setDanmakuEnabled toggles flag without touching other preferences`() =
-        runTest {
-            val (dataSource, dataStore) = createDataSource()
-            assertTrue(dataStore.data.first().danmakuEnabled, "default should be true")
-
-            dataSource.setDanmakuEnabled(false)
-            assertFalse(dataStore.data.first().danmakuEnabled)
-            assertTrue(dataStore.data.first().autoNextEnabled, "auto next must be preserved")
-
-            dataSource.setDanmakuEnabled(true)
-            assertTrue(dataStore.data.first().danmakuEnabled)
-        }
-
-    @Test
-    fun `setAutoNextEnabled toggles flag without touching other preferences`() =
-        runTest {
-            val (dataSource, dataStore) = createDataSource()
-            assertTrue(dataStore.data.first().autoNextEnabled, "default should be true")
-
-            dataSource.setAutoNextEnabled(false)
-            assertFalse(dataStore.data.first().autoNextEnabled)
-            assertTrue(dataStore.data.first().danmakuEnabled, "danmaku flag must be preserved")
-
-            dataSource.setAutoNextEnabled(true)
-            assertTrue(dataStore.data.first().autoNextEnabled)
-        }
-
-    @Test
     fun `setCommentSortOrder persists sort key without touching other preferences`() =
         runTest {
             val (dataSource, dataStore) = createDataSource()
@@ -201,26 +160,10 @@ class UserPreferencesDataSourceTest {
 
             dataSource.setCommentSortOrder("desc")
             assertEquals("desc", dataStore.data.first().commentSortOrder)
-            assertTrue(dataStore.data.first().danmakuEnabled, "danmaku flag must be preserved")
             assertEquals("rank", dataStore.data.first().exploreSortPreference, "explore sort must be preserved")
 
             dataSource.setCommentSortOrder("asc")
             assertEquals("asc", dataStore.data.first().commentSortOrder)
-        }
-
-    @Test
-    fun `setSubtitlesDisabled persists stance without touching other preferences`() =
-        runTest {
-            val (dataSource, dataStore) = createDataSource()
-            assertFalse(dataStore.data.first().subtitlesDisabled, "default should be false")
-
-            dataSource.setSubtitlesDisabled(true)
-            assertTrue(dataStore.data.first().subtitlesDisabled)
-            assertTrue(dataStore.data.first().danmakuEnabled, "danmaku flag must be preserved")
-            assertEquals("", dataStore.data.first().commentSortOrder, "comment sort must be preserved")
-
-            dataSource.setSubtitlesDisabled(false)
-            assertFalse(dataStore.data.first().subtitlesDisabled)
         }
 
     @Test

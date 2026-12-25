@@ -2,8 +2,6 @@ package com.infinitezerone.minibgm.core.ai
 
 import com.infinitezerone.minibgm.core.ai.tool.BgmToolRegistry
 import com.infinitezerone.minibgm.core.ai.tools.CollectionTools
-import com.infinitezerone.minibgm.core.ai.tools.PlayableSourceTools
-import com.infinitezerone.minibgm.core.ai.tools.PlaybackRuleDiagnosticsTools
 import com.infinitezerone.minibgm.core.ai.tools.ScheduleTools
 import com.infinitezerone.minibgm.core.ai.tools.SubjectTools
 import com.infinitezerone.minibgm.core.ai.wire.AiEndpointException
@@ -51,11 +49,8 @@ class DefaultBgmAiAgentService(
     val scheduleTools: ScheduleTools? = null,
     val subjectTools: SubjectTools? = null,
     val collectionTools: CollectionTools? = null,
-    val playableSourceTools: PlayableSourceTools? = null,
-    val playbackRuleDiagnosticsTools: PlaybackRuleDiagnosticsTools? = null,
     override val pendingActionExecutor: PendingActionExecutor? = null,
     override val pendingActionStore: PendingActionStore? = null,
-    override val playableSourcesStore: PlayableSourcesStore? = null,
     httpClient: HttpClient? = null,
     wireClient: OpenAiWireClient? = null,
     private val coroutineDispatcher: kotlinx.coroutines.CoroutineDispatcher = kotlinx.coroutines.Dispatchers.Default,
@@ -69,10 +64,8 @@ class DefaultBgmAiAgentService(
         scheduleTools = null,
         subjectTools = null,
         collectionTools = null,
-        playableSourceTools = null,
         pendingActionExecutor = null,
         pendingActionStore = null,
-        playableSourcesStore = null,
         agentRunner = { config, prompt, _, _ -> agentRunner(config, prompt) },
     )
 
@@ -88,8 +81,6 @@ class DefaultBgmAiAgentService(
                 scheduleTools?.tools(),
                 subjectTools?.tools(),
                 collectionTools?.tools(),
-                playableSourceTools?.tools(),
-                playbackRuleDiagnosticsTools?.tools(),
             ).flatten(),
         )
 
@@ -586,7 +577,7 @@ internal const val TOOL_RESULT_MAX_CHARS = 12_000
 
 /**
  * 超长工具结果保留首尾、省略中段：首部通常是结构化数据的头部（字段名、前几条记录），
- * 尾部常带收尾信息；两端信息密度最高。store（PendingActionStore/PlayableSourcesStore）
+ * 尾部常带收尾信息；两端信息密度最高。PendingActionStore
  * 拿到的都是裁剪前的完整数据，客户端渲染不受影响。
  */
 internal fun truncateToolResult(result: String): String {
@@ -598,7 +589,7 @@ internal fun truncateToolResult(result: String): String {
 }
 
 internal const val DEFAULT_SUMMARY_FALLBACK =
-    "已尝试多轮处理，但未能得到明确结果。建议补充更具体的名称、地址或要求后重试；涉及播放源导入的操作也可以在 设置 → 播放源 中直接完成。"
+    "已尝试多轮处理，但未能得到明确结果。建议补充更具体的名称或要求后重试。"
 
 internal suspend fun summarizeFinalOutcome(
     config: AiConfig,

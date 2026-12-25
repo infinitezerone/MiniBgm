@@ -36,7 +36,6 @@ import com.infinitezerone.minibgm.core.designsystem.theme.ratingTextColor
 import com.infinitezerone.minibgm.core.model.CollectionType
 import com.infinitezerone.minibgm.core.model.SubjectType
 import com.infinitezerone.minibgm.core.model.UserCollection
-import com.infinitezerone.minibgm.core.model.toEpisodeLabel
 import com.infinitezerone.minibgm.feature.subject.R
 import com.infinitezerone.minibgm.feature.subject.SubjectWatchStatus
 import kotlin.math.roundToInt
@@ -55,7 +54,7 @@ private val STATUS_TYPES =
  * 位于 Header 卡片正下方，作为用户与作品关系的第一交互触点：
  * 1. 顶部：追番状态、个人评分与详细编辑入口；
  * 2. 中部：5 状态一键快速切换胶囊排（想看 / 在看 / 看过 / 搁置 / 抛弃）；
- * 3. 底部（有进度或在看时）：观看进度条、-1/+1 快捷打卡按钮与续看播放直达入口。
+ * 3. 底部（有进度或在看时）：观看进度条与 -1/+1 快捷打卡按钮。
  */
 @Composable
 fun SubjectCollectionCard(
@@ -66,10 +65,7 @@ fun SubjectCollectionCard(
     onOpenCollectionSheet: () -> Unit,
     onUpdateCollectionStatus: (CollectionType) -> Unit,
     modifier: Modifier = Modifier,
-    nextEpSort: Float? = null,
     watchStatus: SubjectWatchStatus = SubjectWatchStatus.None,
-    onPlayNext: (() -> Unit)? = null,
-    onOpenSources: (() -> Unit)? = null,
     onIncrementWatched: (() -> Unit)? = null,
     onDecrementWatched: (() -> Unit)? = null,
     onPromptLogin: (() -> Unit)? = null,
@@ -252,7 +248,7 @@ fun SubjectCollectionCard(
                         modifier = Modifier.padding(vertical = 2.dp),
                     )
 
-                    // 进度文字与续看播放按钮
+                    // 进度文字与快捷打卡
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -301,152 +297,6 @@ fun SubjectCollectionCard(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            when (watchStatus) {
-                                is SubjectWatchStatus.Upcoming -> {
-                                    // 未开播作品不展示起播与分集源选择
-                                }
-                                is SubjectWatchStatus.CaughtUp -> {
-                                    if (onOpenSources != null) {
-                                        Surface(
-                                            onClick = onOpenSources,
-                                            shape = RoundedCornerShape(8.dp),
-                                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                            modifier = Modifier.size(28.dp),
-                                        ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Icon(
-                                                    imageVector = BgmIcons.Tv,
-                                                    contentDescription = stringResource(R.string.feature_subject_ep_sources),
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.size(14.dp),
-                                                )
-                                            }
-                                        }
-                                    }
-                                    if (onPlayNext != null && watchStatus.lastWatchedEpisode != null) {
-                                        FilledTonalButton(
-                                            onClick = onPlayNext,
-                                            shape = RoundedCornerShape(8.dp),
-                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                            modifier = Modifier.height(28.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = BgmIcons.Refresh,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(12.dp),
-                                            )
-                                            Spacer(modifier = Modifier.width(3.dp))
-                                            Text(
-                                                text =
-                                                    stringResource(
-                                                        R.string.feature_subject_rewatch_ep_format,
-                                                        watchStatus.lastWatchedEpisode.formattedNumber,
-                                                    ),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                            )
-                                        }
-                                    }
-                                }
-                                is SubjectWatchStatus.Completed -> {
-                                    if (onOpenSources != null) {
-                                        Surface(
-                                            onClick = onOpenSources,
-                                            shape = RoundedCornerShape(8.dp),
-                                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                            modifier = Modifier.size(28.dp),
-                                        ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Icon(
-                                                    imageVector = BgmIcons.Tv,
-                                                    contentDescription = stringResource(R.string.feature_subject_ep_sources),
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.size(14.dp),
-                                                )
-                                            }
-                                        }
-                                    }
-                                    if (onPlayNext != null) {
-                                        FilledTonalButton(
-                                            onClick = onPlayNext,
-                                            shape = RoundedCornerShape(8.dp),
-                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                            modifier = Modifier.height(28.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = BgmIcons.Refresh,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(12.dp),
-                                            )
-                                            Spacer(modifier = Modifier.width(3.dp))
-                                            Text(
-                                                text = stringResource(R.string.feature_subject_rewatch_from_start),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                            )
-                                        }
-                                    }
-                                }
-                                else -> {
-                                    if (onOpenSources != null) {
-                                        Surface(
-                                            onClick = onOpenSources,
-                                            shape = RoundedCornerShape(8.dp),
-                                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                            modifier = Modifier.size(28.dp),
-                                        ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Icon(
-                                                    imageVector = BgmIcons.Tv,
-                                                    contentDescription = stringResource(R.string.feature_subject_ep_sources),
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.size(14.dp),
-                                                )
-                                            }
-                                        }
-                                    }
-                                    if (onPlayNext != null) {
-                                        val playLabel =
-                                            when (watchStatus) {
-                                                is SubjectWatchStatus.ContinueWatching ->
-                                                    stringResource(
-                                                        R.string.feature_subject_resume_watch,
-                                                        watchStatus.nextEpisode.formattedNumber,
-                                                    )
-                                                else ->
-                                                    if (nextEpSort != null && nextEpSort > 0) {
-                                                        stringResource(R.string.feature_subject_resume_watch, nextEpSort.toEpisodeLabel())
-                                                    } else {
-                                                        stringResource(R.string.feature_subject_cd_play)
-                                                    }
-                                            }
-                                        FilledTonalButton(
-                                            onClick = onPlayNext,
-                                            shape = RoundedCornerShape(8.dp),
-                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                            modifier = Modifier.height(28.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = BgmIcons.Play,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(12.dp),
-                                            )
-                                            Spacer(modifier = Modifier.width(3.dp))
-                                            Text(
-                                                text = playLabel,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
                     }
 
                     // 进度条

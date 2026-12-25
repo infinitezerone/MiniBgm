@@ -15,8 +15,7 @@ import com.infinitezerone.minibgm.feature.subject.SubjectDetailUiState
 /**
  * 条目页的统一分集选择浮层。
  *
- * 沿用分集工作区的分组、排序、视图切换与按需分页；点击分集后由调用方在同一个
- * Overlay request 内切换到播放源，而不是再弹第二层抽屉。
+ * 沿用分集工作区的分组、排序、视图切换与按需分页；点击分集后打开分集详情。
  */
 @Composable
 internal fun SubjectEpisodesBottomSheet(
@@ -81,10 +80,6 @@ internal fun SubjectEpisodesBottomSheet(
             onSelectEpisodeForDetail = onOpenEpisodeDetails,
             onEpisodeClick = onSelectEpisode,
             onBatchMarkEpisode = onBatchMarkEpisode,
-            onPlayEpisode = null,
-            onOpenSources = null,
-            onOpenEpisodeSources = null,
-            onPlayNextEpisode = null,
             bottomPadding = 8.dp,
         )
     }

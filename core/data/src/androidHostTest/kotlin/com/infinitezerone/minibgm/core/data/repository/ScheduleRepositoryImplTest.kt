@@ -45,7 +45,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.Json
 import org.junit.Rule
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -406,7 +405,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 7,
                                 timeCst = "",
                                 timeJst = "",
-                                sitesJson = "[]",
                             ),
                         ),
                     )
@@ -472,7 +470,6 @@ class ScheduleRepositoryImplTest {
 
             val updated = dao.getAllSchedulesList().first { it.bgmId == 1001L }
             assertEquals("无职转生", updated.titleCn)
-            assertTrue(updated.sitesJson.contains("哔哩哔哩"))
             assertEquals("12:00", updated.timeCst)
         }
 
@@ -534,7 +531,6 @@ class ScheduleRepositoryImplTest {
             )
             assertEquals(189046L, webOnly.anilistId)
             assertEquals(AirScheduleEntity.SOURCE_BGM_DATA, webOnly.source)
-            assertTrue(webOnly.sitesJson.contains("巴哈姆特"))
         }
 
     @Test
@@ -652,7 +648,6 @@ class ScheduleRepositoryImplTest {
             val webOnly = stored.first { it.bgmId == 633836L }
             assertEquals("https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx189046.jpg", webOnly.coverUrl)
             assertEquals("Re：从零开始的异世界生活 第四季 夺还篇", webOnly.titleCn)
-            assertTrue(webOnly.sitesJson.contains("哔哩哔哩"))
         }
 
     @Test
@@ -697,7 +692,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 3,
                                 timeCst = "22:00",
                                 timeJst = "23:00",
-                                sitesJson = "[]",
                                 anilistId = 189046L,
                                 broadcastRule = "R/$beginIso/P7D",
                             ),
@@ -778,7 +772,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 3,
                                 timeCst = "21:00",
                                 timeJst = "22:00",
-                                sitesJson = "[]",
                                 anilistId = 189046L,
                                 broadcastRule = "R/$beginIso/P7D",
                             ),
@@ -847,7 +840,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 5,
                                 timeCst = "16:00",
                                 timeJst = "17:00",
-                                sitesJson = "[]",
                                 anilistId = 210482L,
                                 broadcastRule = "format=ONA",
                             ),
@@ -893,7 +885,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 3,
                                 timeCst = "22:00",
                                 timeJst = "23:00",
-                                sitesJson = "[]",
                                 broadcastRule = "R/$ruleStartIso/P7D",
                             ),
                         ),
@@ -940,7 +931,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 7,
                                 timeCst = "10:00",
                                 timeJst = "11:00",
-                                sitesJson = "[]",
                                 source = AirScheduleEntity.SOURCE_OFFICIAL,
                                 nextEpisode = 1,
                                 nextEpisodeAtUtc = TimeUtils.isoUtcFromEpochMillis(twoMonthsAgo),
@@ -958,7 +948,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 6,
                                 timeCst = "18:00",
                                 timeJst = "19:00",
-                                sitesJson = "[]",
                                 source = AirScheduleEntity.SOURCE_OFFICIAL,
                                 nextEpisode = 0,
                                 nextEpisodeAtUtc = "",
@@ -976,7 +965,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 1,
                                 timeCst = "23:00",
                                 timeJst = "24:00",
-                                sitesJson = "[]",
                                 source = AirScheduleEntity.SOURCE_OFFICIAL,
                                 nextEpisode = 10,
                                 nextEpisodeAtUtc = TimeUtils.isoUtcFromEpochMillis(nowMillis + 24 * 3600 * 1000),
@@ -1039,7 +1027,6 @@ class ScheduleRepositoryImplTest {
                                 timeCst = "00:35",
                                 timeJst = "01:35",
                                 anilistId = 207809L,
-                                sitesJson = "[]",
                             ),
                         ),
                     )
@@ -1110,7 +1097,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 6,
                                 timeCst = "23:55",
                                 timeJst = "00:55",
-                                sitesJson = "[]",
                                 anilistId = 176662L,
                             ),
                         ),
@@ -1181,7 +1167,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 3,
                                 timeCst = "",
                                 timeJst = "",
-                                sitesJson = "[]",
                                 anilistId = 159309L,
                             ),
                         ),
@@ -1228,7 +1213,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 6,
                                 timeCst = "",
                                 timeJst = "",
-                                sitesJson = "[]",
                                 broadcastRule = "",
                                 totalEpisodes = 1340,
                                 nextEpisode = 11206, // 历史遗留的脏数据
@@ -1279,7 +1263,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 6,
                                 timeCst = "00:00",
                                 timeJst = "01:00",
-                                sitesJson = "[]",
                                 broadcastRule = "",
                                 totalEpisodes = 9,
                                 nextEpisode = 74, // 历史脏数据
@@ -1343,7 +1326,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 1,
                                 timeCst = "18:00",
                                 timeJst = "19:00",
-                                sitesJson = "[]",
                             ),
                             AirScheduleEntity(
                                 bgmId = 1002L,
@@ -1355,7 +1337,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 2,
                                 timeCst = "20:00",
                                 timeJst = "21:00",
-                                sitesJson = "[]",
                             ),
                         ),
                     )
@@ -1433,7 +1414,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 3,
                                 timeCst = "21:00",
                                 timeJst = "22:00",
-                                sitesJson = "[]",
                                 nextEpisode = 7,
                                 nextEpisodeAtUtc = upcomingAirUtc,
                                 nextEpisodeKind = AirEventKind.SCHEDULED,
@@ -1448,7 +1428,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 1,
                                 timeCst = "10:00",
                                 timeJst = "11:00",
-                                sitesJson = "[]",
                                 nextEpisode = 1,
                                 nextEpisodeAtUtc = pastAirUtc,
                             ),
@@ -1510,7 +1489,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 1,
                                 timeCst = "12:00",
                                 timeJst = "13:00",
-                                sitesJson = "[]",
                                 anilistId = 99999L,
                                 source = AirScheduleEntity.SOURCE_BGM_DATA,
                             ),
@@ -1571,7 +1549,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 3,
                                 timeCst = "20:00",
                                 timeJst = "21:00",
-                                sitesJson = "[]",
                                 anilistId = 101L,
                                 source = AirScheduleEntity.SOURCE_BGM_DATA,
                             ),
@@ -1586,7 +1563,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 4,
                                 timeCst = "18:00",
                                 timeJst = "19:00",
-                                sitesJson = "[]",
                                 anilistId = 102L,
                                 source = AirScheduleEntity.SOURCE_BGM_DATA,
                             ),
@@ -1672,7 +1648,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = TimeUtils.cstWeekdayOfEpoch(sixDaysAgoMillis),
                                 timeCst = "23:00",
                                 timeJst = "00:00",
-                                sitesJson = "[]",
                                 anilistId = 901L,
                                 broadcastRule = "format=OVA;adult=true",
                                 source = AirScheduleEntity.SOURCE_BGM_DATA,
@@ -1693,7 +1668,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 4,
                                 timeCst = "23:00",
                                 timeJst = "00:00",
-                                sitesJson = "[]",
                                 anilistId = 902L,
                                 broadcastRule = "format=OVA;adult=true",
                                 source = AirScheduleEntity.SOURCE_BGM_DATA,
@@ -1839,7 +1813,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 1,
                                 timeCst = "10:00",
                                 timeJst = "11:00",
-                                sitesJson = "[]",
                                 source = AirScheduleEntity.SOURCE_OFFICIAL,
                             ),
                             AirScheduleEntity(
@@ -1852,7 +1825,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 1,
                                 timeCst = "12:00",
                                 timeJst = "13:00",
-                                sitesJson = "[]",
                                 source = AirScheduleEntity.SOURCE_BGM_DATA,
                                 nextEpisodeAtUtc = futureAirUtc,
                             ),
@@ -1866,7 +1838,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 1,
                                 timeCst = "14:00",
                                 timeJst = "15:00",
-                                sitesJson = "[]",
                                 source = AirScheduleEntity.SOURCE_BGM_DATA,
                                 nextEpisodeAtUtc = pastAirUtc,
                             ),
@@ -1883,7 +1854,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 1,
                                 timeCst = "16:00",
                                 timeJst = "17:00",
-                                sitesJson = "[]",
                                 source = AirScheduleEntity.SOURCE_BGM_DATA,
                                 nextEpisodeAtUtc = "",
                             ),
@@ -1900,7 +1870,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 1,
                                 timeCst = "18:00",
                                 timeJst = "19:00",
-                                sitesJson = "[]",
                                 source = AirScheduleEntity.SOURCE_BGM_DATA,
                                 nextEpisodeAtUtc = pastAirUtc,
                             ),
@@ -1969,7 +1938,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 1,
                                 timeCst = "20:00",
                                 timeJst = "21:00",
-                                sitesJson = "[]",
                                 anilistId = 201L,
                                 source = AirScheduleEntity.SOURCE_BGM_DATA,
                             ),
@@ -2029,7 +1997,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 1,
                                 timeCst = "10:00",
                                 timeJst = "11:00",
-                                sitesJson = "[]",
                                 source = AirScheduleEntity.SOURCE_OFFICIAL,
                                 anilistId = 301L,
                             ),
@@ -2043,7 +2010,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 1,
                                 timeCst = "12:00",
                                 timeJst = "13:00",
-                                sitesJson = "[]",
                                 source = AirScheduleEntity.SOURCE_BGM_DATA,
                                 anilistId = 302L,
                             ),
@@ -2143,7 +2109,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 7,
                                 timeCst = "",
                                 timeJst = "",
-                                sitesJson = "[]",
                             ),
                         ),
                     )
@@ -2172,10 +2137,10 @@ class ScheduleRepositoryImplTest {
 
             // 关键断言 1：管线期间中间态从未对外发流——闸门放开后只多发一次
             assertEquals(initialEmissions + 1, emissions.size)
-            // 关键断言 2（DAO 层）：快照已为 2001 补全 bilibili 播放源
+            // 关键断言 2（DAO 层）：快照已为 2001 写入正式条目
             val stored = dao.getAllSchedulesList()
             assertEquals(1, stored.size)
-            assertTrue(stored.any { it.bgmId == 2001L && it.sitesJson.contains("bilibili") })
+            assertTrue(stored.any { it.bgmId == 2001L })
             // 关键断言 3：对外流与 DAO 最终态一致（不存在更晚的中间态外发）
             assertEquals(emissions.last(), repo.getAllSchedulesStream().first())
         }
@@ -2255,7 +2220,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 7,
                                 timeCst = "",
                                 timeJst = "",
-                                sitesJson = "[]",
                             ),
                         ),
                     )
@@ -2396,7 +2360,6 @@ class ScheduleRepositoryImplTest {
             assertNotNull(sbr)
             assertEquals(210482L, sbr.anilistId)
             assertEquals("飙马野郎 JOJO的奇妙冒险 第二&第三赛段", sbr.titleCn)
-            assertTrue(sbr.sitesJson.contains("netflix"))
             // 快照映射落库供后续复用
             assertNotNull(mappingDao.mappings.value.firstOrNull { it.anilistId == 210482L })
         }
@@ -2475,7 +2438,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 5,
                                 timeCst = "",
                                 timeJst = "",
-                                sitesJson = "[]",
                             ),
                         ),
                     )
@@ -2527,7 +2489,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 5,
                                 timeCst = "",
                                 timeJst = "",
-                                sitesJson = "[]",
                             ),
                         ),
                     )
@@ -2627,7 +2588,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 1,
                                 timeCst = "",
                                 timeJst = "",
-                                sitesJson = "[]",
                             ),
                             AirScheduleEntity(
                                 bgmId = 555710L,
@@ -2639,7 +2599,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 1,
                                 timeCst = "",
                                 timeJst = "",
-                                sitesJson = "[]",
                             ),
                         ),
                     )
@@ -2753,7 +2712,6 @@ class ScheduleRepositoryImplTest {
         weekday = 1,
         timeCst = "",
         timeJst = "",
-        sitesJson = "[]",
     )
 
     private fun airEventEntity(
@@ -2800,7 +2758,6 @@ class ScheduleRepositoryImplTest {
             weekday = 1,
             timeCst = "",
             timeJst = "",
-            sitesJson = "[]",
             totalEpisodes = totalEpisodes,
             source = source,
         )
@@ -2921,7 +2878,7 @@ class ScheduleRepositoryImplTest {
             assertTrue(sisterBreeder.broadcastRule.contains("adult=true"))
             assertTrue(sisterBreeder.broadcastRule.contains("format=OVA"))
 
-            val model = sisterBreeder.toModel(Json { ignoreUnknownKeys = true })
+            val model = sisterBreeder.toModel()
             assertTrue(model.isAdult)
             assertEquals("OVA", model.format)
 
@@ -3061,7 +3018,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 4,
                                 timeCst = "20:00",
                                 timeJst = "21:00",
-                                sitesJson = "[]",
                                 broadcastRule = "",
                             ),
                             AirScheduleEntity(
@@ -3074,7 +3030,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 4,
                                 timeCst = "21:00",
                                 timeJst = "22:00",
-                                sitesJson = "[]",
                                 broadcastRule = "adult=true",
                             ),
                             AirScheduleEntity(
@@ -3087,7 +3042,6 @@ class ScheduleRepositoryImplTest {
                                 weekday = 4,
                                 timeCst = "22:00",
                                 timeJst = "23:00",
-                                sitesJson = "[]",
                                 broadcastRule = "",
                             ),
                         ),

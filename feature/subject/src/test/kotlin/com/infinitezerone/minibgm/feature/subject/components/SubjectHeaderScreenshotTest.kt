@@ -62,7 +62,6 @@ class SubjectHeaderScreenshotTest {
                         totalEpisodes = 28,
                         collection = sampleUserCollection,
                         isLoggedIn = true,
-                        onPlayNext = {},
                         onOpenEpisodePicker = {},
                         onIncrementWatched = {},
                         onShare = {},
@@ -92,7 +91,6 @@ class SubjectHeaderScreenshotTest {
                         totalEpisodes = 28,
                         collection = sampleUserCollection,
                         isLoggedIn = true,
-                        onPlayNext = {},
                         onOpenEpisodePicker = {},
                         onIncrementWatched = {},
                         onShare = {},
@@ -122,7 +120,6 @@ class SubjectHeaderScreenshotTest {
                         totalEpisodes = 28,
                         collection = sampleUserCollection,
                         isLoggedIn = true,
-                        onPlayNext = {},
                         onOpenEpisodePicker = {},
                         onIncrementWatched = {},
                         onShare = {},
@@ -188,10 +185,6 @@ class SubjectHeaderScreenshotTest {
                         onSelectEpisodeForDetail = {},
                         onEpisodeClick = {},
                         onBatchMarkEpisode = {},
-                        onPlayEpisode = {},
-                        onOpenSources = {},
-                        onOpenEpisodeSources = {},
-                        onPlayNextEpisode = {},
                     )
                 }
             }

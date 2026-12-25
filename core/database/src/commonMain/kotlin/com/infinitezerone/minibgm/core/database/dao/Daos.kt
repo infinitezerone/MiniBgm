@@ -11,9 +11,6 @@ import com.infinitezerone.minibgm.core.database.entity.AniListBgmMappingEntity
 import com.infinitezerone.minibgm.core.database.entity.AssistantMessageEntity
 import com.infinitezerone.minibgm.core.database.entity.AssistantSessionEntity
 import com.infinitezerone.minibgm.core.database.entity.BangumiDataMonthEtagEntity
-import com.infinitezerone.minibgm.core.database.entity.DanmakuEpisodeOverrideEntity
-import com.infinitezerone.minibgm.core.database.entity.PlaybackHistoryEntity
-import com.infinitezerone.minibgm.core.database.entity.TorrentTaskEntity
 import com.infinitezerone.minibgm.core.database.entity.UserCollectionEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -149,7 +146,7 @@ interface AniListMappingDao {
     @Query("SELECT * FROM anilist_bgm_mapping WHERE anilistId IN (:anilistIds)")
     suspend fun getMappingsByAniListIds(anilistIds: List<Long>): List<AniListBgmMappingEntity>
 
-    /** 一个 bgmId 可对应多个 anilistId（拆季/多条目），按 bgmId 取回全部映射行（含 sitesJson 桥） */
+    /** 一个 bgmId 可对应多个 anilistId（拆季/多条目），按 bgmId 取回全部映射行 */
     @Query("SELECT * FROM anilist_bgm_mapping WHERE bgmId = :bgmId")
     suspend fun getMappingsByBgmId(bgmId: Long): List<AniListBgmMappingEntity>
 
@@ -294,72 +291,4 @@ interface AssistantSessionDao {
 
     @Query("DELETE FROM assistant_sessions WHERE id = :sessionId")
     suspend fun deleteSession(sessionId: String)
-}
-
-/**
- * 弹幕分集用户纠正覆盖：取弹幕前先查这里，命中即按用户挑选的分集取数。
- */
-@Dao
-interface DanmakuOverrideDao {
-    @Query("SELECT * FROM danmaku_episode_override WHERE episodeId = :episodeId")
-    suspend fun getOverride(episodeId: Long): DanmakuEpisodeOverrideEntity?
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertOverride(override: DanmakuEpisodeOverrideEntity)
-
-    @Query("DELETE FROM danmaku_episode_override WHERE episodeId = :episodeId")
-    suspend fun deleteOverride(episodeId: Long)
-}
-
-/**
- * 磁力/BT 下载任务本地持久化 DAO。
- */
-@Dao
-interface TorrentTaskDao {
-    @Query("SELECT * FROM torrent_tasks ORDER BY createdTimestamp ASC")
-    suspend fun getAllTasks(): List<TorrentTaskEntity>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertTask(task: TorrentTaskEntity)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertTasks(tasks: List<TorrentTaskEntity>)
-
-    @Query("DELETE FROM torrent_tasks WHERE id = :taskId")
-    suspend fun deleteTask(taskId: String)
-}
-
-/**
- * 观看记录本地持久化 DAO。
- */
-@Dao
-interface PlaybackHistoryDao {
-    @Query("SELECT * FROM playback_history ORDER BY updatedAt DESC LIMIT :limit")
-    fun observeRecentHistory(limit: Int = 100): Flow<List<PlaybackHistoryEntity>>
-
-    @Query("SELECT * FROM playback_history WHERE episodeId = :episodeId")
-    suspend fun getByEpisodeId(episodeId: Long): PlaybackHistoryEntity?
-
-    @Query("SELECT * FROM playback_history WHERE subjectId = :subjectId ORDER BY updatedAt DESC LIMIT 1")
-    suspend fun getLatestBySubjectId(subjectId: Long): PlaybackHistoryEntity?
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertHistory(history: PlaybackHistoryEntity)
-
-    @Query("DELETE FROM playback_history WHERE episodeId = :episodeId")
-    suspend fun deleteByEpisodeId(episodeId: Long)
-
-    @Query("DELETE FROM playback_history WHERE subjectId = :subjectId")
-    suspend fun deleteBySubjectId(subjectId: Long)
-
-    @Query("DELETE FROM playback_history")
-    suspend fun clearAllHistory()
-
-    /**
-     * 保持记录在上限内（如 200 条），清理过期的老记录
-     */
-    @Query(
-        "DELETE FROM playback_history WHERE episodeId NOT IN (SELECT episodeId FROM playback_history ORDER BY updatedAt DESC LIMIT :keepCount)",
-    )
-    suspend fun trimOldHistory(keepCount: Int = 200)
 }
