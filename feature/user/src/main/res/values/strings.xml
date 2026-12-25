@@ -9,10 +9,7 @@
     <string name="feature_user_action_share">分享</string>
     <string name="feature_user_action_paste">粘贴</string>
     <string name="feature_user_action_edit">编辑</string>
-    <string name="feature_user_action_delete">删除</string>
     <string name="feature_user_action_add">添加</string>
-    <string name="feature_user_action_import">导入</string>
-    <string name="feature_user_action_subscribe">订阅</string>
     <string name="feature_user_action_collapse">收起</string>
     <string name="feature_user_action_expand">展开</string>
     <string name="feature_user_action_login">登录</string>
@@ -44,7 +41,7 @@
     <string name="feature_user_logout_all_confirm">退出设备上保存的全部 %1$d 个账号？退出后需重新登录。</string>
     <string name="feature_user_logout_all_action">退出全部</string>
     <string name="feature_user_app_not_installed_title">未安装 %1$s 客户端</string>
-    <string name="feature_user_app_not_installed_message">未检测到 %1$s 客户端，是否在应用内使用浏览器打开该播放源？</string>
+    <string name="feature_user_app_not_installed_message">未检测到 %1$s 客户端，是否在应用内使用浏览器打开该链接？</string>
     <string name="feature_user_empty_filtered">暂无符合「%1$s」条件的条目</string>
     <string name="feature_user_empty_category">暂无该分类收藏</string>
     <string name="feature_user_collections_load_failed">加载收藏失败</string>
@@ -265,7 +262,7 @@
     <string name="feature_user_dev_category_logging">运行日志与排查</string>
     <string name="feature_user_dev_category_network">网络与镜像加速</string>
     <string name="feature_user_dev_custom_mirror_title">GitHub 加速前缀</string>
-    <string name="feature_user_dev_custom_mirror_desc">用于原生组件包与订阅规则加速下载，仅匹配 GitHub 资源</string>
+    <string name="feature_user_dev_custom_mirror_desc">用于应用内更新安装包加速下载，仅匹配 GitHub 资源</string>
     <string name="feature_user_dev_mirror_preset_direct">直连 (默认)</string>
     <string name="feature_user_dev_custom_mirror_placeholder">例如 https://ghproxy.net/</string>
     <string name="feature_user_dev_category_diagnostics">系统与诊断</string>

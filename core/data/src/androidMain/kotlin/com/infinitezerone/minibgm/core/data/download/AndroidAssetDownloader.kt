@@ -57,7 +57,7 @@ class AndroidAssetDownloader(
     ): Flow<DownloadState> =
         flow {
             // 显式入参优先；缺省时回落到开发者面板设置——历史上这个设置只写不读，
-            // 面板里填的前缀对更新包与 BT 扩展的下载全部静默失效。
+            // 面板里填的前缀对更新包下载会静默失效。
             val effectiveMirrorPrefix =
                 customMirrorPrefix
                     ?.takeIf { it.isNotBlank() }

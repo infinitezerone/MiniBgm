@@ -5,7 +5,7 @@ import com.infinitezerone.minibgm.shared.presentation.subject.SharedSubjectDetai
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/** SwiftUI 侧轻量分集模型（无视频/播放源字段）。 */
+/** SwiftUI 侧轻量分集模型。 */
 data class IosEpisodeItem(
     val id: Long,
     val number: Int,
@@ -47,7 +47,7 @@ data class IosSubjectDetailUiState(
 
 /**
  * Swift Export 薄适配器：100% 委托给 `:shared-presentation` 的 [SharedSubjectDetailViewModel]，
- * 无视频、无种子、无播放源字段；仅将共享状态映射为扁平 Swift DTO。
+ * 仅将共享状态映射为扁平 Swift DTO。
  */
 class IosSubjectDetailViewModel internal constructor(
     private val shared: SharedSubjectDetailViewModel,

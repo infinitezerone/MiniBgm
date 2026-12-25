@@ -671,8 +671,7 @@ class ModuleBoundaryRulesTest : ArchitectureRuleTestSupport() {
      * 等算子的 lambda 内严禁 `launch` 协程。
      *
      * 任务流在下载期间每秒都会推送进度，把 `launch` 写进算子等于「每次发射都新起一个协程」：
-     * 无人等待、无界堆积，`DownloadViewModel` 曾因此在下载页每秒并发触发一次全量
-     * `walkTopDown` 扫盘。需要持续刷新时必须改为单条收集协程串行执行——StateFlow 自带
+     * 无人等待、无界堆积。需要持续刷新时必须改为单条收集协程串行执行——StateFlow 自带
      * conflate，扫描期间的发射会被丢弃，天然背压，始终只有一个任务在跑。
      */
     @Test
@@ -782,8 +781,7 @@ class ModuleBoundaryRulesTest : ArchitectureRuleTestSupport() {
      * 这类参数是"可选依赖"，危险在于漏传时三层防线同时失效：
      * 1. 编译期不报错（有默认值）；2. Koin 解析不报错（默认值兜住，与 platformDataModule 漏绑触发
      * NoDefinitionFoundException 的形态不同）；3. 单测自己传 fake，同样不报错。结果只在真机上表现为
-     * 整条链路静默退化成「没有这个功能」——SubjectModule 漏传 `playbackHistoryRepository` 时，
-     * 播放历史不落库、换集/换源的「历史兜底续播」全废，且全程无提示。
+     * 整条链路静默退化成「没有这个功能」——漏传可选仓库时，对应能力在真机上直接消失，且全程无提示。
      *
      * 非 null 的默认值（`autoStart: Boolean = true`、`clock: () -> Long = { ... }`）是有意的可选项，
      * 不在本红线约束范围内——这里只钉真正会静默退化的「可选依赖」类别。

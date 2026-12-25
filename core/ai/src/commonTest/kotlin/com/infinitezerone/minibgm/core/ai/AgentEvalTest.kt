@@ -35,7 +35,7 @@ import kotlin.time.Duration.Companion.minutes
  *   MINIBGM_EVAL_KEY       API 密钥（可选，本地 Ollama 留空）
  *   MINIBGM_EVAL_PROVIDER  provider（默认 openai）
  *
- * 断言是启发式的：工具路由（应调用/不得调用）、回答长度、以及「绝不编造播放直链」的底线。
+ * 断言是启发式的：工具路由（应调用/不得调用）、回答长度、以及「绝不编造未返回事实」的底线。
  * 他测不了「回答好不好」，能守住「退没退化」。
  */
 class AgentEvalTest : KoinTest {

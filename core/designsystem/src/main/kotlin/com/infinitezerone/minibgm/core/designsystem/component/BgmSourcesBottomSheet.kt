@@ -126,7 +126,7 @@ fun BgmSourcesSectionLabel(
 }
 
 /**
- * 统一的播放源/平台操作卡片。
+ * 统一的平台操作卡片。
  *
  * 视觉规范：
  * - 形状：[BgmShapes.medium] 圆角

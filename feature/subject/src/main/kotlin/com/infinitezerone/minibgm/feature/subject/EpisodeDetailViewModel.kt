@@ -167,10 +167,10 @@ class EpisodeDetailViewModel(
     private val commentsUi = MutableStateFlow(CommentsUi())
 
     /**
-     * 评论排序模式：唯一真源是设备侧偏好（与播放页共用同一条，两页默认值也必须同源）。
+     * 评论排序模式：唯一真源是设备侧偏好（与讨论帖详情页共用同一条，两页默认值也必须同源）。
      *
      * 此前这里是一份 `MutableStateFlow(HOT)` 会话状态：改成「最新」后重进页面即回热门，
-     * 而且同一组件在播放页还有另一份，两处互不知情。
+     * 而且同一组件在讨论帖详情页还有另一份，两处互不知情。
      */
     private val commentSortOrder: Flow<CommentSortOrder> =
         settingsRepository

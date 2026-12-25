@@ -93,7 +93,7 @@ class SubjectHeaderCollapseState {
 /**
  * 条目详情主滚动内容：
  * 头部 Hero 卡片（nested scroll 收合）-> 吸顶二级 Tab 栏 -> HorizontalPager 分页内容
- * （概览、讨论），每页独立滚动状态，左右滑动切页。分集是播放工具，由 Bottom Sheet 承接。
+ * （概览、讨论），每页独立滚动状态，左右滑动切页。分集由 Bottom Sheet 承接。
  *
  * 严禁回退为「单个共享 LazyColumn 换 items + stickyHeader 假吸顶 + 尾部自适应留白」：
  * 瞬时矮内容（如讨论页 loading 占位）会把共享滚动钳制弹回，页面剧烈跳动且顶栏标题错折

@@ -518,6 +518,12 @@ class FeatureDomainRulesTest : ArchitectureRuleTestSupport() {
                 "minibgm-torrent",
                 "libminibgm_torrent",
                 "libmpv",
+                "sitesJson",
+                "SiteLink",
+                "stremio",
+                "mikan",
+                "PictureInPicture",
+                "FOREGROUND_SERVICE",
             )
         val scanRoots = listOf("app", "core", "feature", "shared-presentation", "shared-ios", "iosApp", "settings.gradle.kts", "Cargo.toml")
         scanRoots.forEach { rootName ->

@@ -63,7 +63,7 @@
 - 新代码优先使用 `BgmMotion.spatialSpring`、`BgmMotion.effectsSpring`、`BgmMotion.m3StandardTween` 和 `BgmMotion.functionalTween`。
 - 弹簧默认 `Scheme.Expressive + Speed.Default`；系统组件或需要更克制的过渡时显式选 `Scheme.Standard`，不要逐页面手调阻尼与刚度。
 - 位置、尺寸、旋转属于 spatial；透明度、颜色属于 effects。effects 不允许过冲。
-- 进度、弹幕、骨架、滚动和手势跟随属于 functional，使用 `functionalTween` 或线性时间轴，不使用弹簧。
+- 进度、骨架、滚动和手势跟随属于 functional，使用 `functionalTween` 或线性时间轴，不使用弹簧。
 - `BgmMotion.standardTween`、`standardSpring`、`snappySpring` 只作为旧调用兼容层；新代码不要继续扩大使用面。
 - `BgmMotion.standardEasing` 仍是 M2 的 FastOutSlowIn。需要严格 M3 曲线的调用点应显式使用 `m3StandardTween`，不要依赖默认值。
 

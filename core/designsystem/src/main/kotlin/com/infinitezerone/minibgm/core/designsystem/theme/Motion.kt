@@ -23,7 +23,7 @@ import androidx.compose.animation.core.tween
  * 使用边界：
  * - 位置、尺寸、旋转等空间变化用 [spatialSpring]；
  * - 透明度、颜色等视效变化用 [effectsSpring]；
- * - 进度、弹幕、骨架、滚动、手势跟随等功能性动效用 [functionalTween] 或线性时间轴；
+ * - 进度、骨架、滚动、手势跟随等功能性动效用 [functionalTween] 或线性时间轴；
  * - 不要把所有动画都弹簧化。
  */
 object BgmMotion {

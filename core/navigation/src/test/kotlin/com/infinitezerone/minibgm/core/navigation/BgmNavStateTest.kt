@@ -112,11 +112,11 @@ class BgmNavStateTest {
     @Test
     fun navigateToAssistantWithDifferentPrefill_replacesExistingAssistant() {
         val state = newState()
-        state.navigateTo(AssistantRoute("找源 A"))
-        state.navigateTo(AssistantRoute("找源 B"))
+        state.navigateTo(AssistantRoute("排期 A"))
+        state.navigateTo(AssistantRoute("排期 B"))
 
         assertEquals(
-            listOf<NavKey>(ScheduleRoute, AssistantRoute("找源 B")),
+            listOf<NavKey>(ScheduleRoute, AssistantRoute("排期 B")),
             state.currentSubStack.toList(),
         )
     }

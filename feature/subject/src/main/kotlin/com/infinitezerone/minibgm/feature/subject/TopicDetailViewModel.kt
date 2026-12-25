@@ -99,11 +99,11 @@ class TopicDetailViewModel(
             }
 
     /**
-     * 回帖排序：唯一真源是与播放页 / 分集详情页**共用**的那条设备侧偏好。
+     * 回帖排序：唯一真源是与分集详情页**共用**的那条设备侧偏好。
      *
      * 未表态（空串）时回落讨论帖自己的阅读默认「正序」（论坛按楼层读），用户一旦在任意一处选过排序，
-     * 三处共享同一个选择——此前这里是一份 `MutableStateFlow(ASCENDING)` 会话态：改成「最新」后
-     * 退出帖子即回正序，而且与播放页里的同一组件互不知情。
+     * 两处共享同一个选择——此前这里是一份 `MutableStateFlow(ASCENDING)` 会话态：改成「最新」后
+     * 退出帖子即回正序，而且与分集详情页里的同一组件互不知情。
      */
     private val sortOrder: Flow<CommentSortOrder> =
         settingsRepository

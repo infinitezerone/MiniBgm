@@ -3,7 +3,7 @@ package com.infinitezerone.minibgm.core.model
 import kotlinx.serialization.Serializable
 
 /**
- * 播放源后台自动同步频率
+ * 放送资料后台自动同步频率
  */
 @Serializable
 enum class SyncInterval(

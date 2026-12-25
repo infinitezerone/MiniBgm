@@ -1,6 +1,5 @@
 package com.infinitezerone.minibgm.ui
 
-import android.app.Activity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -76,7 +75,6 @@ fun BgmApp(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val activity = context as? Activity
     val isAuthenticating by authRepository.isAuthenticating.collectAsStateWithLifecycle()
     val isOnline by networkMonitor.isOnline.collectAsStateWithLifecycle(initialValue = true)
     var wasOffline by remember { mutableStateOf(false) }
@@ -172,23 +170,21 @@ fun BgmApp(
             Scaffold(
                 containerColor = Color.Transparent,
                 snackbarHost = {
-                    if (activity?.isInPictureInPictureMode != true) {
-                        SnackbarHost(
-                            hostState = snackbarHostState,
-                            modifier =
-                                Modifier
-                                    .navigationBarsPadding()
-                                    .padding(bottom = snackbarBottomPadding),
-                            snackbar = { BgmSnackbar(it) },
-                        )
-                    }
+                    SnackbarHost(
+                        hostState = snackbarHostState,
+                        modifier =
+                            Modifier
+                                .navigationBarsPadding()
+                                .padding(bottom = snackbarBottomPadding),
+                        snackbar = { BgmSnackbar(it) },
+                    )
                 },
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 modifier = Modifier.fillMaxSize(),
             ) { innerPadding ->
                 if (isWideScreen) {
                     if (!showNavigationRail) {
-                        // 播放器 / 登录接管 / 内嵌网页：宽屏也必须全屏，不保留 NavigationRail
+                        // 登录接管 / 内嵌网页：宽屏也必须全屏，不保留 NavigationRail
                         Box(
                             modifier =
                                 Modifier
@@ -200,7 +196,7 @@ fun BgmApp(
                                 modifier = Modifier.fillMaxSize(),
                             )
 
-                            if (isAuthenticating && activity?.isInPictureInPictureMode != true) {
+                            if (isAuthenticating) {
                                 OAuthProcessingDialog()
                             }
                         }
@@ -227,7 +223,7 @@ fun BgmApp(
                                     modifier = Modifier.fillMaxSize(),
                                 )
 
-                                if (isAuthenticating && activity?.isInPictureInPictureMode != true) {
+                                if (isAuthenticating) {
                                     OAuthProcessingDialog()
                                 }
                             }
@@ -298,7 +294,7 @@ fun BgmApp(
                             }
                         }
 
-                        if (isAuthenticating && activity?.isInPictureInPictureMode != true) {
+                        if (isAuthenticating) {
                             OAuthProcessingDialog()
                         }
                     }

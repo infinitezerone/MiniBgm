@@ -4,7 +4,6 @@ import com.infinitezerone.minibgm.core.model.AirSchedule
 import com.infinitezerone.minibgm.core.model.CollectionCount
 import com.infinitezerone.minibgm.core.model.Episode
 import com.infinitezerone.minibgm.core.model.Rating
-import com.infinitezerone.minibgm.core.model.SiteLink
 import com.infinitezerone.minibgm.core.model.Subject
 import com.infinitezerone.minibgm.core.model.SubjectImages
 import com.infinitezerone.minibgm.core.model.Tag
@@ -95,11 +94,6 @@ val sampleAirScheduleList =
             weekday = 5,
             timeCst = "22:00",
             timeJst = "23:00",
-            siteLinks =
-                listOf(
-                    SiteLink(siteName = "bilibili", displayName = "哔哩哔哩", playUrl = "https://www.bilibili.com"),
-                    SiteLink(siteName = "bahamut", displayName = "巴哈姆特", playUrl = "https://ani.gamer.com.tw"),
-                ),
             nextEpisodeNumber = 1,
             isAiring = true,
         ),

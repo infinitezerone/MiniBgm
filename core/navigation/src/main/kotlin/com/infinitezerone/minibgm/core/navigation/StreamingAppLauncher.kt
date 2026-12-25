@@ -8,7 +8,7 @@ import android.net.Uri
 import com.infinitezerone.minibgm.core.common.intent.StreamingIntentResolver
 
 /**
- * 播放源启动结果
+ * 官方流媒体启动结果
  */
 sealed interface StreamingLaunchResult {
     /** 成功唤起官方客户端 */
@@ -30,7 +30,7 @@ sealed interface StreamingLaunchResult {
 }
 
 /**
- * 播放源智能探测与原生 App 唤醒分发器：
+ * 官方流媒体智能探测与原生 App 唤醒分发器：
  * 优先探测并一键唤起官方 App 直达播放页；未安装时友好降级为内置 Chrome Custom Tabs / 浏览器。
  */
 object StreamingAppLauncher {
@@ -53,7 +53,7 @@ object StreamingAppLauncher {
     ): String? = packageNames.firstOrNull { isAppInstalled(context, it) }
 
     /**
-     * 智能启动播放源：
+     * 智能启动官方流媒体：
      * 若匹配到官方播放平台且手机已安装对应客户端，直接唤起客户端；
      * 若匹配到官方平台但未安装客户端：
      *   - 若提供了 [onAppNotInstalled]，调用该回调由 UI 自行展示确认弹窗（用户点击确认后再降级网页）；

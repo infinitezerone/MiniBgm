@@ -16,7 +16,7 @@ import androidx.room3.PrimaryKey
  * 2. **下一话仲裁结果**：[nextEpisode]、[nextEpisodeAtUtc]、[nextEpisodeKind] 三元组——
  *    由多来源播出事件仲裁回写（可信度 actual / scheduled / predicted），是"下一话"的唯一真值；
  * 3. **来源与占位**：[source] 区分 official / bgm_data / anilist_unmapped，其中 anilist_unmapped
- *    为未映射到 bgmId 的占位条目（仅时刻表展示，不可进详情/追番/播放）。
+ *    为未映射到 bgmId 的占位条目（仅时刻表展示，不可进详情或追番）。
  */
 data class AirScheduleEntity(
     @PrimaryKey val bgmId: Long,
@@ -30,7 +30,6 @@ data class AirScheduleEntity(
     val weekday: Int,
     val timeCst: String,
     val timeJst: String,
-    val sitesJson: String,
     /** bangumi-data sites 映射出的 AniList 条目 ID（逐话播出事件来源） */
     val anilistId: Long? = null,
     /** bangumi-data 的周期播出规则（ISO 8601 重复区间），用于推算预计事件 */
@@ -148,8 +147,6 @@ data class AssistantMessageEntity(
 data class AniListBgmMappingEntity(
     @PrimaryKey val anilistId: Long,
     val bgmId: Long,
-    /** 映射到的 bangumi-data sites（已解析成 SiteLink JSON），可直接作为排期的可播来源 */
-    val sitesJson: String,
     val title: String,
     val titleCn: String,
     val beginIso: String,

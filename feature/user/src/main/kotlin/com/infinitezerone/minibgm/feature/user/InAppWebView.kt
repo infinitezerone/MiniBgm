@@ -328,7 +328,7 @@ internal fun applyLoopbackProxy(
     }
 }
 
-/** 清除 WebView 代理设置。该设置是全局的，离开页面必须清理，否则会波及播放捕获用的 WebView。 */
+/** 清除 WebView 代理设置。该设置是全局的，离开页面必须清理，否则会波及其他 WebView。 */
 internal fun clearLoopbackProxy() {
     if (isProxyOverrideSupported()) {
         runCatching {

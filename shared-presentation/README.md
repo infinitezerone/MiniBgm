@@ -8,7 +8,7 @@
 - `SharedSubjectDetailViewModel`（条目详情、分集分页、概览/社区懒加载、打卡与撤销）
 
 ## 约束
-- 严禁依赖 Android SDK、Jetpack Compose、`java.time.*`、`@StringRes` / `R.string` 或视频/种子/播放器模块。
+- 严禁依赖 Android SDK、Jetpack Compose、`java.time.*`、`@StringRes` / `R.string`。
 - 一次性提示一律下发纯语义事件（sealed interface），本地化文案由 Android / iOS UI 层各自解析。
 
 ## Module dependency graph

@@ -48,17 +48,17 @@ class AdaptiveDnsResolverTest {
     @Test
     fun registerEchHost_persists_new_host_and_updates_eligibility() {
         AdaptiveDnsResolver.init(tempDir)
-        assertFalse(AdaptiveDnsResolver.isEchEligible("mikanani.me"))
+        assertFalse(AdaptiveDnsResolver.isEchEligible("example.com"))
 
-        AdaptiveDnsResolver.registerEchHost("MikanAni.me")
-        assertTrue(AdaptiveDnsResolver.isEchEligible("mikanani.me"))
-        assertTrue(AdaptiveDnsResolver.isEchEligible("sub.mikanani.me"))
+        AdaptiveDnsResolver.registerEchHost("Example.COM")
+        assertTrue(AdaptiveDnsResolver.isEchEligible("example.com"))
+        assertTrue(AdaptiveDnsResolver.isEchEligible("sub.example.com"))
 
         // 校验磁盘文件已持久化
         val hostsFile = File(tempDir, "ech_dynamic_hosts.txt")
         assertTrue(hostsFile.exists())
         val lines = hostsFile.readLines().map { it.trim() }
-        assertTrue(lines.contains("mikanani.me"))
+        assertTrue(lines.contains("example.com"))
     }
 
     @Test

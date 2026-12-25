@@ -212,10 +212,3 @@ fun Project.registerPrebuiltJniLibsForLibrary(
     }
 }
 
-/**
- * 按需原生扩展打包已随 torrent `.so` 移除；保留空实现以免改动 application 约定插件调用点。
- */
-fun Project.configureOnDemandNativePackaging() {
-    // ECH 原生库随 APK 内置，不再排除任何按需下载的 `.so`。
-}
-

@@ -6,7 +6,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
@@ -14,16 +13,12 @@ import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.automirrored.filled.ViewList
-import androidx.compose.material.icons.automirrored.filled.VolumeMute
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.BrightnessLow
 import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -45,18 +40,12 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.FastForward
-import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Forum
-import androidx.compose.material.icons.filled.Forward10
-import androidx.compose.material.icons.filled.Fullscreen
-import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.History
@@ -68,33 +57,26 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonAdd
-import androidx.compose.material.icons.filled.PictureInPictureAlt
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material.icons.filled.PlusOne
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Replay
-import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -128,7 +110,6 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.Tv
-import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
@@ -186,7 +167,6 @@ object BgmIcons {
     val Game: ImageVector = Icons.Filled.SportsEsports
     val Music: ImageVector = Icons.Filled.MusicNote
     val Movie: ImageVector = Icons.Filled.Movie
-    val VideoLibrary: ImageVector = Icons.Outlined.VideoLibrary
 
     // ---- 4. 收藏与追踪交互 ----
     val Bookmark: ImageVector = Icons.Filled.Bookmark
@@ -227,31 +207,16 @@ object BgmIcons {
     val FilterList: ImageVector = Icons.Filled.FilterList
     val Sort: ImageVector = Icons.AutoMirrored.Filled.Sort
     val SwapVert: ImageVector = Icons.Filled.SwapVert
-    val List: ImageVector = Icons.AutoMirrored.Filled.List
     val ViewList: ImageVector = Icons.AutoMirrored.Filled.ViewList
     val GridView: ImageVector = Icons.Filled.GridView
     val ViewCarousel: ImageVector = Icons.Filled.ViewCarousel
     val FormatListNumbered: ImageVector = Icons.Filled.FormatListNumbered
     val CleaningServices: ImageVector = Icons.Filled.CleaningServices
 
-    // ---- 6. 播放器与多媒体控制 ----
+    // ---- 6. 仍在使用的媒体动作 ----
     val Play: ImageVector = Icons.Filled.PlayArrow
     val PlayCircle: ImageVector = Icons.Filled.PlayCircleOutline
-    val Pause: ImageVector = Icons.Filled.Pause
     val Stop: ImageVector = Icons.Filled.Stop
-    val SkipNext: ImageVector = Icons.Filled.SkipNext
-    val Forward10: ImageVector = Icons.Filled.Forward10
-    val Replay10: ImageVector = Icons.Filled.Replay10
-    val FastForward: ImageVector = Icons.Filled.FastForward
-    val FastRewind: ImageVector = Icons.Filled.FastRewind
-    val Replay: ImageVector = Icons.Filled.Replay
-    val Fullscreen: ImageVector = Icons.Filled.Fullscreen
-    val FullscreenExit: ImageVector = Icons.Filled.FullscreenExit
-    val PictureInPicture: ImageVector = Icons.Filled.PictureInPictureAlt
-    val VolumeUp: ImageVector = Icons.AutoMirrored.Filled.VolumeUp
-    val VolumeMute: ImageVector = Icons.AutoMirrored.Filled.VolumeMute
-    val Subtitles: ImageVector = Icons.Filled.Subtitles
-    val Audiotrack: ImageVector = Icons.Filled.Audiotrack
 
     // ---- 7. 社区与交流 ----
     val ChatBubble: ImageVector = Icons.Filled.ChatBubble
@@ -274,24 +239,18 @@ object BgmIcons {
     val Visibility: ImageVector = Icons.Filled.Visibility
     val VisibilityOff: ImageVector = Icons.Filled.VisibilityOff
     val Lock: ImageVector = Icons.Filled.Lock
-    val LockOpen: ImageVector = Icons.Filled.LockOpen
     val Key: ImageVector = Icons.Filled.Key
-    val FolderOpen: ImageVector = Icons.Filled.FolderOpen
     val CloudQueue: ImageVector = Icons.Filled.CloudQueue
     val CloudOff: ImageVector = Icons.Filled.CloudOff
     val BrokenImage: ImageVector = Icons.Filled.BrokenImage
     val Bolt: ImageVector = Icons.Filled.Bolt
     val Trending: ImageVector = Icons.Filled.LocalFireDepartment
     val DarkMode: ImageVector = Icons.Filled.DarkMode
-    val BrightnessLow: ImageVector = Icons.Filled.BrightnessLow
     val Palette: ImageVector = Icons.Filled.Palette
     val Language: ImageVector = Icons.Filled.Language
     val ZoomIn: ImageVector = Icons.Filled.ZoomIn
 
     // ---- 9. 兼容性别名 ----
-    val PlayArrow: ImageVector = Play
     val PlayCircleOutline: ImageVector = PlayCircle
-    val AutoAwesome: ImageVector = Assistant
     val LocalFireDepartment: ImageVector = Trending
-    val PictureInPictureAlt: ImageVector = PictureInPicture
 }

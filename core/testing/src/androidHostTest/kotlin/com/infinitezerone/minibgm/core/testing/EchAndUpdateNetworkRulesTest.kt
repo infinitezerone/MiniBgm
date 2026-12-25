@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /** 域规则文件：从 ArchitectureRulesTest 拆出（测试名即规则名，复盘在各测试 KDoc）。 */
-class TorrentNetworkRulesTest : ArchitectureRuleTestSupport() {
+class EchAndUpdateNetworkRulesTest : ArchitectureRuleTestSupport() {
     /**
      * ECH 引擎必须把「自有请求超时」翻译成 Ktor 的 `HttpRequestTimeoutException`（IOException）。
      *

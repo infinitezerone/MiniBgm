@@ -170,7 +170,7 @@ fun SubjectHeaderSkeleton(
             }
         }
 
-        // 全宽横排操作区骨架：左侧主播放 CTA 胶囊（40dp 高） + 右侧 3 个 40dp 实体微操作圆盘
+        // 全宽横排操作区骨架：左侧主操作胶囊（40dp 高） + 右侧 3 个 40dp 实体微操作圆盘
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),

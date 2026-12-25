@@ -51,8 +51,8 @@ object BgmHttpClient {
         enableLogging: Boolean = false,
         loggerTag: String = "Bgm/Network",
     ) {
-        // ContentNegotiation 必须装在基础配置上：unauth client（AniList / bangumi-data / bilibili
-        // / 社区订阅）也走它，否则 setBody(obj) 与 response.body<T>() 都会因找不到转换器而失败。
+        // ContentNegotiation 必须装在基础配置上：unauth client（AniList / bangumi-data / 社区接口）
+        // 也走它，否则 setBody(obj) 与 response.body<T>() 都会因找不到转换器而失败。
         install(ContentNegotiation) {
             json(jsonConfig)
         }
@@ -75,7 +75,7 @@ object BgmHttpClient {
                 randomizationMs = 500,
             )
         }
-        // 基座默认超时：unauth client（AniList / bangumi-data / bilibili / 订阅 / 第三方页面抓取）
+        // 基座默认超时：unauth client（AniList / bangumi-data / 更新检查）
         // 服务的恰恰是响应最不可控的端点，绝不能裸奔；业务 client 在 create() 里装 15s 覆盖此默认
         install(HttpTimeout) {
             requestTimeoutMillis = 30_000

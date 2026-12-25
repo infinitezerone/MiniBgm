@@ -903,12 +903,12 @@ class AssistantViewModelTest {
             advanceUntilIdle()
 
             agentService.executeResult = AppResult.Success("回答")
-            viewModel.sendMessage("帮我找芙莉莲的播放源")
+            viewModel.sendMessage("帮我查芙莉莲的收藏进度")
             advanceUntilIdle()
 
             val sessions = fakeRepo.getSessions().first()
             assertEquals(1, sessions.size)
-            assertEquals("帮我找芙莉莲的播放源", sessions.first().title, "首条提问应自动命名会话")
+            assertEquals("帮我查芙莉莲的收藏进度", sessions.first().title, "首条提问应自动命名会话")
         }
 
     @Test
@@ -920,10 +920,10 @@ class AssistantViewModelTest {
             advanceUntilIdle()
             val sessionId = viewModel.uiState.value.activeSessionId
 
-            viewModel.renameSession(sessionId, "  我的找源记录  ")
+            viewModel.renameSession(sessionId, "  我的收藏记录  ")
             advanceUntilIdle()
             assertEquals(
-                "我的找源记录",
+                "我的收藏记录",
                 fakeRepo
                     .getSessions()
                     .first()
@@ -935,7 +935,7 @@ class AssistantViewModelTest {
             viewModel.renameSession(sessionId, "   ")
             advanceUntilIdle()
             assertEquals(
-                "我的找源记录",
+                "我的收藏记录",
                 fakeRepo
                     .getSessions()
                     .first()

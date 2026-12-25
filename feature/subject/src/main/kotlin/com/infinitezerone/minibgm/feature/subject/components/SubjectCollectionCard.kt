@@ -54,7 +54,7 @@ private val STATUS_TYPES =
  * 位于 Header 卡片正下方，作为用户与作品关系的第一交互触点：
  * 1. 顶部：追番状态、个人评分与详细编辑入口；
  * 2. 中部：5 状态一键快速切换胶囊排（想看 / 在看 / 看过 / 搁置 / 抛弃）；
- * 3. 底部（有进度或在看时）：观看进度条、-1/+1 快捷打卡按钮与续看播放直达入口。
+ * 3. 底部（有进度或在看时）：观看进度条与 -1/+1 快捷打卡按钮。
  */
 @Composable
 fun SubjectCollectionCard(
@@ -248,7 +248,7 @@ fun SubjectCollectionCard(
                         modifier = Modifier.padding(vertical = 2.dp),
                     )
 
-                    // 进度文字与续看播放按钮
+                    // 进度文字与快捷打卡
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
